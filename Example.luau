@@ -1,11 +1,11 @@
--- Built by Olivia — https://discord.gg/ojailbreaks
--- FlowUI | Angel • Standalone example. The complete library is embedded once.
--- Search for BEGIN EXAMPLE to jump directly to the editable demo.
+local env = getgenv()
+if type(env.BrawlersClickerCleanup) == "function" then env.BrawlersClickerCleanup() end
+local old = env.FlowUIReview
+if old and old.Window then
+    if old.Window.Gui then old.Window.Gui.Enabled = false end
+    old.Window:Destroy(true)
+end
 local Library = (function()
--- Built by Olivia — https://discord.gg/ojailbreaks
--- FlowUI | Angel 1.0 • Source.luau
--- Standard API: Library:CreateWindow(options). Styled API: Library:CreateAngelWindow(options, setup).
--- Data for pickers, portraits and progress comes from the caller. See Example.luau.
 -- OuroFlow UI library (the fork by joustingmatch that AZOTH v1-v3.4 was built on).
 -- Recovered 2026-10-27 from the author's own Example.luau, which embeds the full
 -- library (lines 3-19583 of the example). The upstream repo was deleted by its
@@ -23,7 +23,7 @@ local StatsService = game:GetService("Stats")
 
 local LocalPlayer = Players.LocalPlayer
 
-local Library: {[string]: any} = {}
+local Library = {}
 
 Library.Flags = {}
 Library.Windows = {}
@@ -1850,7 +1850,7 @@ function Tab:Slider(opts)
         Parent = frame,
     })
 
-    local self_: {[string]: any} = { Value = numbers.snap(opts.Default or min) }
+    local self_ = { Value = numbers.snap(opts.Default or min) }
     local dragging = false
     chipButton.MouseEnter:Connect(function()
         tween(chipStroke, { Color = Theme.StrokeHover }, 0.12)
@@ -2319,7 +2319,7 @@ function Tab:Dropdown(opts)
         Parent = list,
     })
 
-    local self_: {[string]: any} = { Open = false }
+    local self_ = { Open = false }
     local selected = {}
     local filter = ""
     -- The list is virtual: only the rows in view exist, and they are reused
@@ -3421,7 +3421,7 @@ function Tab:ColorPicker(opts)
         Parent = panel,
     })
 
-    local self_: {[string]: any} = { Open = false }
+    local self_ = { Open = false }
     local hue, sat, val = Color3.toHSV(opts.Default or Theme.Accent)
     local dragTarget = nil
 
@@ -3628,7 +3628,7 @@ function Tab:Stepper(opts)
         reserveRight(titleLabel, descLabel, group.AbsoluteSize.X / self.Window.Scale.Scale + (compact and 24 or 20))
     end)
 
-    local self_: {[string]: any} = { Value = numbers.snap(opts.Default or min) }
+    local self_ = { Value = numbers.snap(opts.Default or min) }
     local snap = numbers.snap
     local fromButton = false
     local function render()
@@ -3800,8 +3800,8 @@ function Tab:OrderList(opts)
     local metrics = metricsOf(self)
     local compact = metrics.Compact
     local window = self.Window
-    local ROW = opts.RowHeight or (TOUCH and 40 or 32)
-    local GAP = opts.RowGap or 4
+    local ROW = TOUCH and 40 or 32
+    local GAP = 4
     local STEP = ROW + GAP
     local GRIP = TOUCH and 34 or 26
     local ARROW = TOUCH and 30 or 22
@@ -3916,7 +3916,7 @@ function Tab:OrderList(opts)
         tween(icon.Object, { [icon.Color] = color, [icon.Fade] = transparency }, duration)
     end
 
-    local self_ = { _destroyed = false, _listeners = {} }
+    local self_ = {}
     local entries = {}
     -- The last order Set asked for, including items not in the list right now,
     -- so a saved order still applies once Refresh brings those items in.
@@ -4385,7 +4385,7 @@ local function executorReport(opts)
         { "readfile", readfile },
         { "getcustomasset", getcustomasset },
         { "setclipboard", setclipboard or toclipboard },
-        { "request", request or http_request },
+        { "request", request or http_request or (syn and syn.request) },
     }
     local missing = {}
     for _, entry in ipairs(capabilities) do
@@ -4523,7 +4523,7 @@ local REGION_NAMES = {
 
 local function detectRegion(callback)
     task.spawn(function()
-        local requester = request or http_request or (http and http.request)
+        local requester = request or http_request or (syn and syn.request) or (http and http.request)
         local region
         if type(requester) == "function" then
             pcall(function()
@@ -5014,6 +5014,11 @@ function Library.Window(_, opts)
         end
     end))
 
+    pcall(function()
+        if typeof(syn) == "table" and typeof(syn.protect_gui) == "function" then
+            syn.protect_gui(gui)
+        end
+    end)
     gui.Parent = opts.Parent or defaultParent()
 
     scale.Scale = 0.9
@@ -5148,7 +5153,6 @@ function Library:Notify(opts)
     if window then
         return window:Notify(opts)
     end
-    return nil
 end
 
 function Library:Confirm(opts)
@@ -5156,7 +5160,6 @@ function Library:Confirm(opts)
     if window then
         return window:Confirm(opts)
     end
-    return nil
 end
 
 function Library:Dialog(opts)
@@ -5164,7 +5167,6 @@ function Library:Dialog(opts)
     if window then
         return window:Dialog(opts)
     end
-    return nil
 end
 
 local function isShown(object, stopAt, point)
@@ -5304,7 +5306,6 @@ function Window:_tooltipCard()
     end
     panel:GetPropertyChangedSignal("AbsoluteSize"):Connect(fit)
     local tip = {
-        Touch = false, Snap = false, Position = nil :: Vector2?,
         Holder = holder,
         Scale = tipScale,
         Pad = PAD,
@@ -5721,7 +5722,7 @@ function Window:_sidebarResize(sidebar, width)
             want = value
         end
         local room = self.Body.AbsoluteSize.X / self.Scale.Scale - 300
-        value = math.floor(math.clamp(value, 104, math.max(math.min(300, room), 104)))
+        value = math.floor(math.clamp(value, 150, math.max(math.min(300, room), 150)))
         self.SidebarWidth = value
         sidebar.Size = UDim2.new(0, value, 1, 0)
         self.Content.Position = UDim2.fromOffset(value + 1, 0)
@@ -6410,7 +6411,7 @@ function Window:_showLoader(opts)
                 params.Font = body.FontFace
                 params.Size = body.TextSize
                 params.Width = WIDTH - PAD * 2 - 8
-                return (game:GetService("TextService") :: TextService):GetTextBoundsAsync(params)
+                return game:GetService("TextService"):GetTextBoundsAsync(params)
             end)
             return ok and size and math.ceil(size.Y) + 2 or body.TextBounds.Y
         end
@@ -8401,7 +8402,7 @@ function Window:_resolveBackground(source)
         local path = folder .. "/" .. key .. "_" .. #source .. "." .. ext
         if not isfile(path) then
             local ok, body = pcall(function()
-                local request = http_request or request
+                local request = (syn and syn.request) or http_request or request
                 if request then
                     local response = request({ Url = source, Method = "GET" })
                     return response and response.Body
@@ -8576,7 +8577,7 @@ local function shortId(id)
 end
 
 local function copyToClipboard(text)
-    local setter = setclipboard or toclipboard
+    local setter = setclipboard or toclipboard or (Clipboard and Clipboard.set)
     if type(setter) ~= "function" then
         return false
     end
@@ -8836,7 +8837,7 @@ function Tab:_columns()
         }), 10)
         return frame
     end
-    local set = { Holder = holder, Left = column(1), Right = column(2), Counts = { 0, 0 }, Stacked = false, Gap = -1 }
+    local set = { Holder = holder, Left = column(1), Right = column(2), Counts = { 0, 0 }, Stacked = false }
     local window = self.Window
     -- Narrow windows stack the right column under the left one.
     local function relayout()
@@ -9034,7 +9035,7 @@ function Tab:Groupbox(opts, icon)
     -- A groupbox named "Menu" gets the built-in "Minimize UI on Start" toggle,
     -- so existing scripts pick it up without calling CreateMinimizeOnStart.
     -- It lands above the first button (usually Unload), or at the end.
-    if type(group.Name) == "string" and string.lower(group.Name:match("^%s*(.-)%s*$") or "") == "menu" then
+    if type(group.Name) == "string" and string.lower(group.Name:match("^%s*(.-)%s*$")) == "menu" then
         task.defer(function()
             if window._destroyed or window._minimizeOnStartToggle or not box.Parent then
                 return
@@ -9830,7 +9831,6 @@ function Tab:Tabbox(opts)
     })
 
     local tabbox = {
-        Current = nil,
         Name = opts.Name or "Tabbox",
         Window = window,
         Parent = owner,
@@ -10406,7 +10406,7 @@ function Tab:ConfigManager(opts)
     opts = normalize(opts, { Title = "Name" })
     local host = managerHost(self, opts, "Configs", "folder")
     local window = self.Window
-    local manager: {[string]: any} = {}
+    local manager = {}
     local list, status, modeList
 
     local function notify(ok, title, detail)
@@ -10562,7 +10562,6 @@ function Tab:ConfigManager(opts)
             refreshStatus()
         end
         notify(ok, ok and "Config saved" or "Save failed", ok and name or tostring(err))
-        return ok
     end
 
     function manager:Load(name)
@@ -10791,7 +10790,7 @@ function Tab:ThemeManager(opts)
     opts = normalize(opts, { Title = "Name" })
     local host = managerHost(self, opts, "Themes", "palette")
     local window = self.Window
-    local manager: {[string]: any} = {}
+    local manager = {}
     local themes, status, defaultRow, presets
     local weather, weatherMode, dim, transparent, dragSkeleton, islandStyle
     local background, backgroundInput, backgroundOpacity, backgroundLabel
@@ -11733,7 +11732,7 @@ function Tab:StatusList(opts)
     })
 
     local rowObjects, rows, signature, raw = {}, {}, nil, {}
-    local handle = { _listeners = {}, _destroyed = false, _userVisible = opts.Visible ~= false }
+    local handle = { _listeners = {} }
 
     -- Fits the list to its first MaxRows rows, measured, so wrapped rows count
     -- at their real height. Past MaxRows the list scrolls.
@@ -12738,7 +12737,7 @@ function Tab:Table(opts)
         local maxShown = math.max(math.floor(tonumber(column.MaxRows) or 6), 1)
 
         local function poolEntry()
-            local entry = { Selected = false, Option = nil }
+            local entry = {}
             local button = create("TextButton", {
                 Size = UDim2.new(1, 0, 0, itemHeight),
                 BackgroundColor3 = Theme.Surface3,
@@ -13075,7 +13074,7 @@ function Tab:Table(opts)
             SortOrder = Enum.SortOrder.LayoutOrder,
             Parent = cellsFrame,
         })
-        local entry = { Frame = rowFrame, Marker = marker, Cells = {}, Hover = false, Highlighted = false, Rest = 1, Data = nil, Index = 0 }
+        local entry = { Frame = rowFrame, Marker = marker, Cells = {}, Hover = false }
         for order, column in ipairs(columns) do
             local cell = create("Frame", {
                 Size = UDim2.new(column.UDim.Scale, column.UDim.Offset, 1, 0),
@@ -13674,7 +13673,7 @@ function Tab:Log(opts)
         end
         local text = Library._rich(entry.Text)
         if timestamps then
-            text = ('<font color="#%s">%s</font>  %s'):format(Theme.Muted:ToHex(), tostring(os.date(opts.TimeFormat or "%H:%M:%S", entry.Time)), text)
+            text = ('<font color="#%s">%s</font>  %s'):format(Theme.Muted:ToHex(), os.date(opts.TimeFormat or "%H:%M:%S", entry.Time), text)
         end
         line.Text = text
         line.TextColor3 = Library._color(entry.Color) or Theme.Text
@@ -13837,7 +13836,6 @@ function Tab:_setupSubTabs()
         Parent = page,
     })
     local ui = {
-        Moving = false,
         Strip = strip,
         Row = row,
         Highlight = highlight,
@@ -17389,7 +17387,6 @@ local WEATHER = {
     Sakura = { Petal = true, Count = 46, Glow = Color3.fromRGB(255, 150, 190), GlowAmount = 0.1 },
     Fireflies = { Image = Assets.Glow, Count = 34, Glow = Color3.fromRGB(70, 150, 60), GlowAmount = 0.16 },
     Matrix = {
-        List = nil :: {string}?,
         Text = true,
         Count = 38,
         Glow = Color3.fromRGB(30, 200, 90),
@@ -18504,9 +18501,8 @@ function Window:_buildMiniBar()
     -- each shape is clamped on screen, so the wide card slides in from an edge
     -- and the pill goes back to its spot when it folds.
     local saved = self:_readConfigSettings().IslandPosition
-    if type(saved) == "table" then
-        local x, y = tonumber(saved.X), tonumber(saved.Y)
-        if x and y then self._islandAnchor = Vector2.new(math.clamp(x, 0, 1), math.clamp(y, 0, 1)) end
+    if type(saved) == "table" and tonumber(saved.X) and tonumber(saved.Y) then
+        self._islandAnchor = Vector2.new(math.clamp(tonumber(saved.X), 0, 1), math.clamp(tonumber(saved.Y), 0, 1))
     end
     local positionTween
     local function anchorPixels()
@@ -19636,7 +19632,7 @@ function Library.FormatHealth(value)
         local rounded = math.floor(number + 0.5)
         return rounded < 1000 and tostring(rounded) or "1K"
     end
-    local suffixes = { "", "K", "M", "B", "T", "Qd", "Qn", "Sx", "Sp", "Oc", "No", "Dc" }
+    local suffixes = { "", "K", "M", "B", "T", "Qa", "Qi" }
     local tier = math.floor(math.log10(number) / 3)
     if tier >= #suffixes then
         return string.format("%.2e", number):gsub("e%+?0*(%d+)", "e%1"):gsub("%.00e", "e")
@@ -19644,461 +19640,152 @@ function Library.FormatHealth(value)
     local scaled = number / 1000 ^ tier
     if scaled >= 999.95 then tier += 1; scaled /= 1000 end
     if tier >= #suffixes then return string.format("%.1e", number):gsub("e%+", "e") end
-    local formatted = string.format("%.1f", math.floor(scaled * 10 + .5) / 10)
+    local formatted = string.format(scaled >= 10 and "%.1f" or "%.2f", scaled)
     formatted = formatted:gsub("(%..-)0+$", "%1"):gsub("%.$", "")
     return formatted .. suffixes[tier + 1]
 end
 
--- Only the display copy is changed. Combat effects can be far from the rig.
 function Library._previewEnemy(host, model)
-    if typeof(model) ~= "Instance" or not model:IsA("Model") or not model.Parent then return false end
-    local world, camera, clone
+    if typeof(model) ~= "Instance" or not model:IsA("Model") then return false end
+    local world, camera
     local ok = pcall(function()
-        clone = assert(model:Clone(), "Missing rig")
-        for _, obj in ipairs(clone:GetDescendants()) do
-            if obj:IsA("BasePart") then
-                obj.Anchored = true
-                obj.CanCollide = false
-                obj.CastShadow = false
-                obj.LocalTransparencyModifier = 0
-            elseif obj:IsA("LuaSourceContainer") or obj:IsA("Sound") or obj:IsA("ParticleEmitter")
-                or obj:IsA("Trail") or obj:IsA("Beam") or obj:IsA("BillboardGui") or obj:IsA("SurfaceGui")
-                or obj:IsA("Highlight") or obj:IsA("Light") then obj:Destroy() end
+        local clone = model:Clone()
+        assert(clone, "Model is not archivable")
+        for _, object in ipairs(clone:GetDescendants()) do
+            if object:IsA("BasePart") then
+                object.Anchored = true; object.CanCollide = false; object.CastShadow = false
+            elseif object:IsA("LuaSourceContainer") or object:IsA("Sound")
+                or object:IsA("ParticleEmitter") or object:IsA("Trail") or object:IsA("Beam")
+                or object:IsA("BillboardGui") or object:IsA("SurfaceGui") then object:Destroy() end
         end
-        local head = clone:FindFirstChild("Head", true)
-        local root = clone:FindFirstChild("UpperTorso", true) or clone:FindFirstChild("Torso", true)
-            or clone:FindFirstChild("HumanoidRootPart", true) or clone:FindFirstChild("Head", true) or clone.PrimaryPart
-        if not root or not root:IsA("BasePart") then root = clone:FindFirstChildWhichIsA("BasePart", true) end
-        assert(root, "Empty rig")
-        local look = (head and head:IsA("BasePart") and head or root).CFrame.LookVector
-        local yaw = math.atan2(-look.X, -look.Z)
-        local basis = CFrame.new(root.Position)*CFrame.Angles(0,yaw,0)
-        clone:PivotTo(CFrame.Angles(0,math.pi,0)*basis:ToObjectSpace(clone:GetPivot()))
-        local span = math.max(1,root.Size.Magnitude)
-        local inf = math.huge
-        local lo,hi=Vector3.new(inf,inf,inf),Vector3.new(-inf,-inf,-inf)
-        local count=0
-        for _,part in ipairs(clone:GetDescendants()) do
-            if part:IsA("BasePart") and part.Transparency < 1 then
-                local name=part.Name:lower()
-                local far=(part.Position-root.Position).Magnitude > math.max(10,span*3.8)
-                local effect = name=="hit" or name=="hitbox" or name=="hurtbox" or name=="humanoidrootpart" or name=="vfx"
-                if far or effect or part.Transparency>=.96 or part.Size.Magnitude>span*5 then
-                    part.Transparency=1
-                else
-                    local cf,half=part.CFrame,part.Size*.5
-                    local function abs(v) return Vector3.new(math.abs(v.X),math.abs(v.Y),math.abs(v.Z)) end
-                    local box=abs(cf.RightVector)*half.X+abs(cf.UpVector)*half.Y+abs(cf.LookVector)*half.Z
-                    lo=lo:Min(cf.Position-box)
-                    hi=hi:Max(cf.Position+box)
-                    count+=1
-                end
+        world = Instance.new("WorldModel"); world.Parent = host
+        clone.Parent = world
+        clone:PivotTo(CFrame.Angles(0, math.pi, 0))
+        -- Ignore invisible rig/collision parts. Center horizontally on the rig,
+        -- so an asymmetric accessory does not push the character off-center.
+        local minimum, maximum = Vector3.new(math.huge, math.huge, math.huge), Vector3.new(-math.huge, -math.huge, -math.huge)
+        local found = false
+        for _, part in ipairs(clone:GetDescendants()) do
+            if part:IsA("BasePart") and part.Transparency < 1 and part.Name ~= "HumanoidRootPart" then
+                part.LocalTransparencyModifier = 0
+                for x = -1, 1, 2 do for y = -1, 1, 2 do for z = -1, 1, 2 do
+                    local point = part.CFrame:PointToWorldSpace(part.Size * Vector3.new(x, y, z) * 0.5)
+                    minimum = minimum:Min(point); maximum = maximum:Max(point); found = true
+                end end end
             end
         end
-        assert(count>0 and (hi-lo).Y>.25,"Incomplete rig")
-        local center=(hi+lo)*.5
-        local extent=(hi-lo)*.5
-        world=Instance.new("WorldModel")
-        clone.Parent=world
-        world.Parent=host
-        camera=Instance.new("Camera")
-        camera.FieldOfView=26
-        camera.FieldOfViewMode=Enum.FieldOfViewMode.Vertical
+        assert(found, "Model has no visible parts")
+        local center = (minimum + maximum) * 0.5
+        local root = clone:FindFirstChild("HumanoidRootPart", true) or clone:FindFirstChild("Torso", true) or clone.PrimaryPart
+        if root and root:IsA("BasePart") then center = Vector3.new(root.Position.X, center.Y, root.Position.Z) end
+        local extent = Vector3.new(math.max(maximum.X - center.X, center.X - minimum.X), (maximum.Y - minimum.Y) * 0.5, math.max(maximum.Z - center.Z, center.Z - minimum.Z))
+        camera = Instance.new("Camera")
+        camera.FieldOfView = 34
+        camera.FieldOfViewMode = Enum.FieldOfViewMode.Vertical
         local function fit()
             if not host.Parent then return end
-            local size=host.AbsoluteSize
-            local aspect=(size.X>0 and size.Y>0) and size.X/size.Y or 1
-            local aim=center
-            local dist=math.max(extent.Y,extent.X/aspect)*1.08/math.tan(math.rad(13))+extent.Z
-            if head and head:IsA("BasePart") and head.Size.Y>0 and (head.Position-root.Position).Magnitude<span*2.5 then
-                local h=math.max(head.Size.Y,root.Size.Y*.52)
-                aim=head.Position-Vector3.new(0,h*.52,0)
-                dist=h*math.max(1.83,1.58/aspect)/math.tan(math.rad(13))+.35*h
-            end
-            camera.CFrame=CFrame.lookAt(aim+Vector3.new(0,.018*dist,dist),aim)
+            local size = host.AbsoluteSize
+            local aspect = size.X > 0 and size.Y > 0 and size.X / size.Y or 1
+            local tangent = math.tan(math.rad(camera.FieldOfView * 0.5))
+            local distance = math.max(extent.Y / tangent, extent.X / (tangent * aspect)) * 1.12 + extent.Z
+            camera.CFrame = CFrame.lookAt(center + Vector3.new(0, 0, math.max(distance, 0.1)), center)
         end
-        camera.Parent=host
-        host.CurrentCamera=camera
+        camera.Parent = host; host.CurrentCamera = camera
+        local resizeConnection = host:GetPropertyChangedSignal("AbsoluteSize"):Connect(fit)
+        world.Destroying:Connect(function() resizeConnection:Disconnect() end)
         fit()
-        local link=host:GetPropertyChangedSignal("AbsoluteSize"):Connect(fit)
-        world.Destroying:Connect(function() link:Disconnect() end)
     end)
     if not ok then
+        if world then world:Destroy() end
         if camera then camera:Destroy() end
-        if world then world:Destroy() elseif clone then clone:Destroy() end
     end
     return ok
 end
 
-
-Library.RarityRadialAsset = (function()
--- Generated by create-radial.mjs. A smooth, wide alpha mask shared by all rarities.
-local cached
-return function()
-    if cached then return cached end
-    local ok, asset = pcall(function()
-        local file = "AngelHub/Assets/rarity-radial-v3.png"
-        writefile(file, crypt.base64decode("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"))
-        return getcustomasset(file)
-    end)
-    if ok and type(asset) == "string" then cached = asset end
-    return cached
-end
-
-end)()
 function Tab:EnemySelector(opts)
     opts = normalize(opts, { Title = "Name", CurrentValue = "Default", Values = "Enemies" })
     local owner, window = self, self.Window
-    local frame, triggerStroke = card(self, "TextButton", 44, opts)
-    frame:SetAttribute("EnemySelectorTrigger",true)
-    local layout = frame.Parent:FindFirstChildOfClass("UIListLayout")
-    if layout then layout.HorizontalAlignment = Enum.HorizontalAlignment.Center end
-    frame.Size = UDim2.new(1,-28,0,44)
-    create("UISizeConstraint",{MaxSize=Vector2.new(258,44),Parent=frame})
-    triggerStroke.Name = "SelectorStroke"
-    local triggerBadge = create("Frame", {Name="SelectorIconBadge",Position=UDim2.fromOffset(10,9),Size=UDim2.fromOffset(26,26),BackgroundColor3=Theme.Surface3,BorderSizePixel=0,Parent=frame})
-    corner(triggerBadge, UDim.new(0,8))
-    local triggerIcon = create("ImageLabel", {Name="SelectorIcon",Position=UDim2.fromOffset(6,6),Size=UDim2.fromOffset(14,14),BackgroundTransparency=1,ImageColor3=Theme.Accent,Parent=triggerBadge})
-    applyIcon(triggerIcon, opts.MapCards and "map" or opts.Fighters and "users" or "crosshair")
-    local caption = label({Name="SelectorCaption",Position=UDim2.fromOffset(46,4),Size=UDim2.new(1,-118,0,13),Text=opts.Name or "Enemies",TextSize=10,FontFace=Fonts.Regular,TextColor3=Theme.Muted,TextTruncate=Enum.TextTruncate.AtEnd,Parent=frame})
-    local summary = label({Name="SelectorSummary",Position=UDim2.fromOffset(46,18),Size=UDim2.new(1,-118,0,20),Text="Select",TextSize=12,FontFace=Fonts.Medium,TextColor3=Theme.Text,TextTruncate=Enum.TextTruncate.AtEnd,Parent=frame})
-    local selectedCount = label({Name="SelectorCount",AnchorPoint=Vector2.new(1,.5),Position=UDim2.new(1,-36,.5,0),Size=UDim2.fromOffset(24,22),Text="",TextSize=11,FontFace=Fonts.Medium,TextXAlignment=Enum.TextXAlignment.Center,BackgroundColor3=Theme.Surface2,BackgroundTransparency=0,TextTruncate=Enum.TextTruncate.AtEnd,Parent=frame})
-    corner(selectedCount, UDim.new(0,7))
-    local chevronArea = create("Frame",{Name="SelectorChevronArea",AnchorPoint=Vector2.new(1,.5),Position=UDim2.new(1,-8,.5,0),Size=UDim2.fromOffset(20,22),BackgroundColor3=Theme.Surface,BackgroundTransparency=1,BorderSizePixel=0,Parent=frame})
-    corner(chevronArea,UDim.new(0,7))
-    local chevron = create("ImageLabel", {Name="SelectorChevron",AnchorPoint=Vector2.new(.5,.5),Position=UDim2.fromScale(.5,.5),Size=UDim2.fromOffset(12,12),BackgroundTransparency=1,ImageColor3=Theme.Muted,Parent=chevronArea})
-    applyIcon(chevron,"chevron-down")
-    local control: {[string]: any} = { Value = {}, Open = false, _listeners = {} }
+    local frame = card(self, "TextButton", 44, opts)
+    local caption = label({ Position = UDim2.fromOffset(14, 0), Size = UDim2.new(1, -160, 1, 0), Text = opts.Name or "Inimigos", Parent = frame })
+    local summary = label({ AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -14, 0, 0), Size = UDim2.fromOffset(130, 44), Text = "Selecionar", TextSize = 12, TextColor3 = Theme.Accent, TextXAlignment = Enum.TextXAlignment.Right, Parent = frame })
+    local control = { Value = {}, Open = false, _listeners = {} }
     local selected, records, byId, cards = {}, {}, {}, {}
-    local picks = {}
-    local query, category = "", "All"
-    local lastPhysicalWorld
-    local emptyLabel=opts.EmptyLabel or "Select"
+    local query, category = "", "Todos"
     local panel, grid, gridLayout, filters, search, counter, empty, dialog
-    local sheet, footer, footerSummary, footerHint, footerActions
-    local providerClock, portraitClock, sourceTab = 0, 0, self
+    local providerClock, sourceTab = 0, self
     while sourceTab.Parent and sourceTab.Parent.Window do sourceTab = sourceTab.Parent end
-    local style, palette, portraitTones = {}, {}, {}
-    local function syncStyle()
-        local theme = Library.Theme or Theme
-        local function color(key, fallback)
-            return typeof(theme[key]) == "Color3" and theme[key] or fallback
-        end
-        style.Backdrop = color("Background", Color3.fromRGB(15,15,15))
-        style.Sheet = color("Surface", style.Backdrop)
-        style.Surface = color("Surface2", style.Sheet)
-        style.Raised = color("Surface3", style.Surface)
-        style.Stroke = color("Stroke", style.Raised)
-        style.Hover = color("StrokeHover", style.Stroke)
-        style.Text = color("Text", Color3.new(1,1,1))
-        style.Muted = color("Muted", style.Text:Lerp(style.Sheet,.45))
-        style.Accent = color("Accent", style.Text)
-        style.Success = color("Success", style.Accent)
-        style.Warning = color("Warning", style.Accent)
-        style.Error = color("Error", style.Accent)
-        style.Ink = color("AccentDark", style.Backdrop)
-        palette.Common = Color3.fromRGB(167,185,210)
-        palette.Uncommon = Color3.fromRGB(78,230,155)
-        palette.Rare = Color3.fromRGB(82,164,255)
-        palette.Epic = Color3.fromRGB(185,114,255)
-        palette.Legendary = Color3.fromRGB(255,202,83)
-        palette.Mythical = Color3.fromRGB(255,111,153)
-        palette.Secret = Color3.fromRGB(245,111,232)
-        portraitTones.Common = Color3.fromRGB(87,119,164)
-        portraitTones.Uncommon = Color3.fromRGB(27,155,166)
-        portraitTones.Rare = Color3.fromRGB(42,203,230)
-        portraitTones.Epic = Color3.fromRGB(231,97,204)
-        portraitTones.Legendary = Color3.fromRGB(224,116,35)
-        portraitTones.Mythical = Color3.fromRGB(173,60,128)
-        portraitTones.Secret = Color3.fromRGB(107,86,233)
-        portraitTones.Easy, portraitTones.Medium, portraitTones.Hard = Color3.fromRGB(32,183,112), Color3.fromRGB(241,169,47), Color3.fromRGB(230,52,72)
-        portraitTones.Elite, portraitTones.Boss, portraitTones["Final Boss"] = portraitTones.Legendary, portraitTones.Mythical, portraitTones.Secret
-        palette.Easy, palette.Medium, palette.Hard = Color3.fromRGB(77,233,147), Color3.fromRGB(255,211,84), Color3.fromRGB(255,91,103)
-        palette.Elite, palette.Boss, palette["Final Boss"] = palette.Legendary, palette.Mythical, palette.Secret
-    end
-    syncStyle()
-    local function accentInk()
-        return style.Accent.R * .2126 + style.Accent.G * .7152 + style.Accent.B * .0722 > .62 and style.Ink or style.Text
-    end
-    local triggerHovered = false
-    local futureColors = {Color3.fromRGB(186,126,255),Color3.fromRGB(73,218,245)}
-    local futureIndex = 0
-    local function assignTier(entry)
-        if opts.MapCards or opts.Fighters then return end
-        local tier=entry.Tier or entry.Role
-        if type(tier)~="string" or tier=="" or palette[tier] then return end
-        local key=tier:lower():gsub("^%s+",""):gsub("%s+$","")
-        for name,color in pairs(palette) do
-            if name:lower()==key then
-                palette[tier],portraitTones[tier]=color,portraitTones[name]
-                return
-            end
-        end
-        futureIndex = futureIndex % #futureColors + 1
-        palette[tier],portraitTones[tier]=futureColors[futureIndex],futureColors[futureIndex]
-    end
-    local function paintTrigger()
-        if not frame.Parent then return end
-        syncStyle()
-        local count = #picks
-        local width = frame.AbsoluteSize.X / math.max(window.Scale.Scale,.01)
-        local iconVisible = width >= 170
-        triggerBadge.Visible = iconVisible
-        selectedCount.Visible = count > 0 and width >= 132
-        selectedCount.Text = tostring(count)
-        local left = iconVisible and 46 or 10
-        local badgeWidth = count >= 100 and 30 or 24
-        local reserve = selectedCount.Visible and badgeWidth + 48 or 34
-        selectedCount.Size = UDim2.fromOffset(badgeWidth,22)
-        caption.Position, summary.Position = UDim2.fromOffset(left,4), UDim2.fromOffset(left,18)
-        caption.Size, summary.Size = UDim2.new(1,-left-reserve,0,13), UDim2.new(1,-left-reserve,0,20)
-        frame.BackgroundTransparency = 0
-        frame.BackgroundColor3 = control.Open and style.Surface:Lerp(style.Accent,.045) or triggerHovered and style.Surface:Lerp(style.Text,.025) or style.Surface
-        triggerStroke.Color = control.Open and style.Accent or triggerHovered and style.Hover or style.Stroke
-        triggerStroke.Transparency = control.Open and .3 or triggerHovered and .5 or .68
-        triggerBadge.BackgroundColor3 = style.Surface:Lerp(style.Accent,.065)
-        triggerIcon.ImageColor3 = style.Accent:Lerp(style.Text,.18)
-        selectedCount.BackgroundColor3, selectedCount.TextColor3 = style.Surface:Lerp(style.Accent,.09), style.Accent:Lerp(style.Text,.25)
-        chevronArea.BackgroundTransparency = 1
-        caption.TextColor3, summary.TextColor3 = style.Muted, count > 0 and style.Text or style.Muted
-        chevron.ImageColor3, chevron.Rotation = control.Open and style.Accent or style.Muted, control.Open and 180 or 0
-    end
-    local function surface(parent, properties, radius)
-        properties.Parent, properties.BorderSizePixel = parent, 0
-        properties.BackgroundColor3 = properties.BackgroundColor3 or style.Surface
-        local object = create("Frame", properties)
-        corner(object, UDim.new(0, radius or 10))
-        return object
-    end
-    local function textLabel(parent, properties)
-        properties.Parent = parent
-        properties.TextColor3 = properties.TextColor3 or style.Text
-        return label(properties)
-    end
-    local function action(parent, title, properties, callback, primary)
-        local button, text = softButton(parent, title, properties, callback)
-        if not button then return button, text end
-        local function paint(hovered)
-            syncStyle()
-            local base = primary and Theme.Accent or style.Raised
-            button.BackgroundTransparency = 0
-            tween(button, { BackgroundColor3 = hovered and base:Lerp(style.Text, .08) or base }, .12)
-            if text then
-                text.TextColor3 = primary and accentInk() or style.Text
-                text.FontFace, text.TextSize = Fonts.Medium, title == "×" and 18 or 11
-            end
-        end
-        paint(false)
-        button.MouseEnter:Connect(function() paint(true) end)
-        button.MouseLeave:Connect(function() paint(false) end)
-        onTheme(button, function() paint(false) end)
-        return button, text
-    end
+    local palette = {
+        Common = Color3.fromRGB(170, 178, 189), Rare = Color3.fromRGB(64, 158, 255),
+        Epic = Color3.fromRGB(193, 113, 255), Legendary = Color3.fromRGB(255, 190, 75),
+        Mythical = Color3.fromRGB(255, 98, 112), Secret = Color3.fromRGB(244, 119, 218),
+        Easy = Color3.fromRGB(170, 178, 189), Medium = Color3.fromRGB(64, 158, 255),
+        Hard = Color3.fromRGB(193, 113, 255), Elite = Color3.fromRGB(255, 190, 75),
+        Boss = Color3.fromRGB(255, 98, 112), ["Final Boss"] = Color3.fromRGB(244, 119, 218),
+    }
     local refreshCards, closePanel, applyFilter
     local function connect(signal, callback)
         local connection = signal:Connect(callback)
         table.insert(control._listeners, function() connection:Disconnect() end)
         return connection
     end
-    local function values() return table.clone(picks) end
-    local function pick(id)
-        if selected[id] then return end
-        selected[id]=true
-        table.insert(picks,id)
-    end
-    local function unpick(id)
-        selected[id]=nil
-        local index=table.find(picks,id)
-        if index then table.remove(picks,index) end
-    end
-    local function updateCounter()
-        if not counter then return end
-        local visible, pageSelected = 0, 0
-        for _,e in ipairs(records) do
-            local row=cards[e.Id]
-            if row and row.Frame.Visible then visible+=1 end
-            if selected[e.Id] and (not opts.WorldPages or category==e.Category) then pageSelected+=1 end
-        end
-        local noun = query~="" and (visible==1 and " result" or " results")
-            or opts.MapCards and (visible==1 and " map" or " maps") or (visible==1 and " enemy" or " enemies")
-        counter.Text = (category ~= "All" and category ~= "" and (category .. "  ·  ") or "") .. visible .. noun
-        if footerSummary then
-            footerSummary.Text = #picks .. " selected" .. (#picks > pageSelected and ("  ·  " .. pageSelected .. " on this page") or "")
-            footerSummary.TextColor3 = #picks > 0 and style.Text or style.Muted
-        end
+    local function values()
+        local list = {}
+        for id, on in pairs(selected) do if on then table.insert(list, id) end end
+        table.sort(list)
+        return list
     end
     local function emit(silent)
         control.Value = values()
-        local count=#control.Value
-        local first = byId[control.Value[1]]
-        local firstName = first and first.Name or (control.Value[1] and tostring(control.Value[1]):gsub("^%d+%s*·%s*", "")) or emptyLabel
-        summary.Text = count == 0 and emptyLabel or firstName .. (count > 1 and (" +" .. tostring(count - 1)) or "")
-        paintTrigger()
-        updateCounter()
+        local activeSelected = 0
+        for _, entry in ipairs(records) do if selected[entry.Id] then activeSelected += 1 end end
+        summary.Text = activeSelected == 0 and "Selecionar" or tostring(activeSelected) .. " selecionados"
+        if counter then counter.Text = #records .. " tipos · " .. activeSelected .. " selecionados" end
         for id, row in pairs(cards) do
             local on = selected[id] == true
-            row.Check.Visible = on
-            row.Check.Text = ""
-            row.Order.Visible = on and opts.ShowPriority == true and count > 1
-            row.Order.Text = "#" .. tostring(table.find(picks,id) or "")
+            row.Check.Text = on and "✓" or ""
             row.Paint()
         end
         if not silent then safeCall(opts.Callback, table.clone(control.Value)) end
     end
     local function matches(entry)
-        return (category == "All" or entry.Category == category)
-            and (query == "" or string.find(string.lower(table.concat({entry.Name,entry.Id,tostring(entry.World or ""),tostring(entry.Tier or ""),tostring(entry.Role or "")}," ")), query, 1, true) ~= nil)
+        return (category == "Todos" or entry.Category == category)
+            and (query == "" or string.find(string.lower(entry.Name .. " " .. entry.Id .. " " .. tostring(entry.World or "")), query, 1, true) ~= nil)
     end
-    local fitting = false
     local function fitGrid()
         if not grid or not grid.Parent then return end
-        if fitting then return end
-        fitting = true
-        local scale = math.max(window.Scale.Scale, 0.01)
-        local width = math.max(0, grid.AbsoluteSize.X / scale - 20)
-        local columns = opts.MapCards and (width < 300 and 1 or 2)
-            or (width < 280 and 1 or width < 430 and 2 or width < 620 and 3 or 4)
-        local availableWidth = math.floor((width - 12 * (columns - 1)) / columns)
-        local w = opts.MapCards and math.max(80,availableWidth) or math.clamp(availableWidth,128,190)
-        local height = opts.MapCards and 194 or opts.Fighters and 202 or 164
-        local desired = UDim2.fromOffset(w, height)
-        if gridLayout.CellSize ~= desired then gridLayout.CellSize = desired end
-        local count = 0
-        for _, row in pairs(cards) do if row.Frame.Visible then count += 1 end end
-        local rows = math.ceil(count / columns)
-        local contentHeight = rows > 0 and rows * height + math.max(0, rows - 1) * 12 or 140
-        grid.CanvasSize = UDim2.fromOffset(0, contentHeight + 20)
-        if sheet and panel and footer then
-            local gridTop = opts.MapCards and 112 or 152
-            local sheetWidth = sheet.AbsoluteSize.X / scale
-            local narrow = sheetWidth < 480
-            local footerHeight = narrow and 90 or 64
-            local available = math.max(0, panel.AbsoluteSize.Y / scale - 16)
-            local wanted = math.min(available, gridTop + contentHeight + footerHeight + 32)
-            sheet.Size = UDim2.new(1, -16, 0, wanted)
-            footer.Size = UDim2.new(1, 0, 0, footerHeight)
-            grid.Size = UDim2.new(1, -32, 0, math.max(0, wanted - gridTop - footerHeight - 12))
-            footerSummary.Size = UDim2.new(1, narrow and -32 or -310, 0, 19)
-            footerHint.Visible = not narrow
-            local y = narrow and 43 or 16
-            footerActions.Select.AnchorPoint = Vector2.new(narrow and 0 or 1, 0)
-            footerActions.Select.Position = narrow and UDim2.fromOffset(16, y) or UDim2.new(1, -174, 0, y)
-            footerActions.Clear.AnchorPoint = Vector2.new(narrow and 0 or 1, 0)
-            footerActions.Clear.Position = narrow and UDim2.fromOffset(128, y) or UDim2.new(1, -112, 0, y)
-            footerActions.Done.Position = UDim2.new(1, -16, 0, y)
-        end
-        fitting = false
+        local width = grid.AbsoluteSize.X / math.max(window.Scale.Scale, 0.01) - 8
+        local columns = math.max(1, math.floor((width + 8) / 140))
+        gridLayout.CellSize = UDim2.new(1 / columns, -8 * (columns - 1) / columns, 0, 176)
+        grid.CanvasSize = UDim2.fromOffset(0, gridLayout.AbsoluteContentSize.Y / math.max(window.Scale.Scale, 0.01) + 8)
     end
     local function makeCard(entry)
-        local button = create("TextButton", { Name = "Enemy_" .. entry.Id, Text = "", AutoButtonColor = false, BackgroundColor3 = style.Surface, BackgroundTransparency = 1, BorderSizePixel = 0, ClipsDescendants = false, Parent = grid })
+        local button = create("TextButton", { Name = "Enemy_" .. entry.Id, Text = "", AutoButtonColor = false, BackgroundColor3 = Theme.Surface2, BackgroundTransparency = 1, BorderSizePixel = 0, Parent = grid })
         tween(button, {BackgroundTransparency = 0}, 0.2)
-        corner(button, UDim.new(0, 11))
+        corner(button, UDim.new(0, 9))
         local outline = stroke(button)
-        outline.Color, outline.Transparency = style.Stroke, .15
-        local viewport, portraitBackdrop, portraitStroke, portraitRadial
-        if opts.MapCards then
-            viewport = create("ImageLabel",{Position=UDim2.fromOffset(8,8),Size=UDim2.new(1,-16,0,108),BackgroundColor3=style.Backdrop,BorderSizePixel=0,ScaleType=Enum.ScaleType.Crop,Image="",Parent=button})
-        else
-            portraitBackdrop = create("Frame",{Position=UDim2.fromOffset(8,8),Size=UDim2.new(1,-16,0,96),BorderSizePixel=0,BackgroundColor3=Color3.new(1,1,1),ClipsDescendants=true,Parent=button})
-            corner(portraitBackdrop,UDim.new(0,8))
-            portraitStroke = stroke(portraitBackdrop)
-            portraitStroke.Transparency = .56
-            portraitRadial = create("ImageLabel",{Name="RarityRadialTexture",AnchorPoint=Vector2.new(.5,.5),Position=UDim2.fromScale(.5,.5),Size=UDim2.fromScale(1.05,1.05),
-                BackgroundTransparency=1,Image=Library.RarityRadialAsset and Library.RarityRadialAsset() or "",
-                ImageTransparency=.03,ScaleType=Enum.ScaleType.Stretch,Parent=portraitBackdrop})
-            corner(portraitRadial,UDim.new(0,8))
-            viewport = create("ViewportFrame", { Position = UDim2.fromOffset(8, 8), Size = UDim2.new(1, -16, 0, 96), BackgroundTransparency = 1, BorderSizePixel = 0, Ambient = style.Text:Lerp(style.Backdrop,.28), LightColor = style.Text, LightDirection = Vector3.new(0.4, -0.55, -1), ZIndex = 2, Parent = button })
+        local viewport = create("ViewportFrame", { Position = UDim2.fromOffset(6, 6), Size = UDim2.new(1, -12, 0, 91), BackgroundColor3 = Theme.Surface, BorderSizePixel = 0, Ambient = Color3.fromRGB(205, 205, 205), LightColor = Color3.fromRGB(255, 255, 255), LightDirection = Vector3.new(-1, -1, -1), Parent = button })
+        corner(viewport, UDim.new(0, 6))
+        if not Library._previewEnemy(viewport, entry.Model) then
+            local icon = create("ImageLabel", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(32, 32), BackgroundTransparency = 1, ImageColor3 = Theme.Muted, Parent = viewport })
+            applyIcon(icon, "user")
         end
-        corner(viewport, UDim.new(0, 8))
-        viewport.Active=false
-
-        local loading = textLabel(viewport, {Size=UDim2.fromScale(1,1),Text="Loading…",TextSize=11,TextColor3=style.Muted,TextXAlignment=Enum.TextXAlignment.Center,BackgroundTransparency=1})
-        local rendered, retryAt, lastSource = false, 0, nil
-        local createdAt = os.clock()
-        local function renderModel(source)
-            if opts.MapCards then
-                local current = byId[entry.Id] or entry
-                local ready = type(current.Image) == "string" and current.Image ~= ""
-                viewport.Image = ready and current.Image or ""
-                loading.Text, loading.Visible = "No image", not ready
-                return ready
-            end
-            if not rendered and os.clock() - createdAt > 3 then loading.Text="No preview" end
-            if rendered then return true end
-            if not source or (source == lastSource and os.clock() < retryAt) then return false end
-            lastSource, retryAt = source, os.clock() + 0.2
-            rendered = Library._previewEnemy(viewport,source)
-            if rendered and viewport.CurrentCamera then
-                local camera = viewport.CurrentCamera
-                camera.FieldOfView = math.deg(2 * math.atan(math.tan(math.rad(camera.FieldOfView * .5)) * 1.15))
-            end
-            loading.Visible = not rendered
-            return rendered
-        end
-        renderModel(entry.Model)
-        local check = textLabel(button, { AnchorPoint=Vector2.new(1,0), Position=UDim2.new(1,-12,0,12), Size=UDim2.fromOffset(22,22), Text="", TextSize=12, FontFace=Fonts.Medium, TextColor3=accentInk(), TextXAlignment=Enum.TextXAlignment.Center, ZIndex=3, Visible=false })
-        check.BackgroundColor3=Theme.Accent
-        check.BackgroundTransparency=0
-        corner(check,UDim.new(0,6))
-        local checkIcon = create("ImageLabel",{Position=UDim2.fromOffset(4,4),Size=UDim2.fromOffset(14,14),BackgroundTransparency=1,ImageColor3=accentInk(),ZIndex=4,Parent=check})
-        applyIcon(checkIcon,"check")
-        local order = textLabel(button,{Position=UDim2.fromOffset(12,12),Size=UDim2.fromOffset(26,19),Text="",TextSize=10,FontFace=Fonts.Medium,TextXAlignment=Enum.TextXAlignment.Center,BackgroundTransparency=0,BackgroundColor3=style.Sheet,ZIndex=3,Visible=false})
-        corner(order,UDim.new(0,5))
-        local orderStroke = stroke(order)
-        orderStroke.Color, orderStroke.Transparency = style.Accent,.3
-        local name = textLabel(button, {Position=UDim2.fromOffset(12,opts.MapCards and 124 or 112),Size=UDim2.new(1,-24,0,20),Text=entry.Name,TextSize=opts.MapCards and 14 or 13,FontFace=Fonts.Medium})
-        local tag = textLabel(button, {Position=UDim2.fromOffset(12,opts.MapCards and 147 or 134),Size=UDim2.new(1,-24,0,14),Text=entry.Category,TextSize=11,FontFace=Fonts.Regular,TextColor3=style.Muted})
-        local healthIcon = create("ImageLabel",{Position=UDim2.fromOffset(12,opts.MapCards and 172 or 156),Size=UDim2.fromOffset(12,12),BackgroundTransparency=1,ImageColor3=style.Muted,Visible=not opts.MapCards,Parent=button})
-        applyIcon(healthIcon,opts.MapCards and "key" or opts.Fighters and "swords" or "heart")
-        local health = textLabel(button, {Position=UDim2.fromOffset(opts.MapCards and 12 or 29,opts.MapCards and 168 or 152),Size=UDim2.new(1,opts.MapCards and -24 or -87,0,20),Text="",TextSize=12,FontFace=opts.MapCards and Fonts.Regular or Fonts.Medium,TextColor3=style.Text})
-        local count = textLabel(button, {AnchorPoint=Vector2.new(1,0),Position=UDim2.new(1,-10,0,opts.MapCards and 169 or 153),Size=UDim2.fromOffset(50,19),Text="",TextSize=10,TextXAlignment=Enum.TextXAlignment.Right,TextColor3=style.Muted})
-        Library.StyleAngelCard(button,check,order,name,tag,health,healthIcon,count,opts)
-        local passive = opts.Fighters and textLabel(button, {Position=UDim2.fromOffset(12,179),Size=UDim2.new(1,-24,0,16),Text="",TextSize=11,TextColor3=style.Muted}) or nil
-        local row = { Frame = button, Stroke = outline, Check = check, Order = order, Name = name, Tag = tag, Health = health, Count = count, Passive = passive, Render = renderModel, Radial = portraitRadial, Hovered = false }
-        if portraitRadial then row.Animate = Library.DecoratePortrait(portraitRadial) end
-        local lastBorder, lastBackground, lastPortraitRarity, lastPortraitTone, lastPortraitHover
+        local check = label({ AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -7, 0, 5), Size = UDim2.fromOffset(22, 22), Text = "", TextSize = 18, TextColor3 = Theme.Accent, TextXAlignment = Enum.TextXAlignment.Center, ZIndex = 3, Parent = button })
+        local name = label({ Position = UDim2.fromOffset(8, 102), Size = UDim2.new(1, -16, 0, 17), Text = entry.Name, TextSize = 12, Parent = button })
+        local tag = label({ Position = UDim2.fromOffset(8, 122), Size = UDim2.new(1, -16, 0, 15), Text = "● " .. entry.Category, TextSize = 11, TextColor3 = palette[entry.Category] or Theme.Accent, Parent = button })
+        local health = label({ Position = UDim2.fromOffset(8, 142), Size = UDim2.new(1, -16, 0, 14), Text = "HP " .. Library.FormatHealth(entry.MaxHealth), TextSize = 11, TextColor3 = Theme.Muted, Parent = button })
+        local count = label({ Position = UDim2.fromOffset(8, 158), Size = UDim2.new(1, -16, 0, 13), Text = tostring(entry.Count or 1) .. " ativos", TextSize = 10, TextColor3 = Theme.Muted, Parent = button })
+        local row = { Frame = button, Stroke = outline, Check = check, Name = name, Tag = tag, Health = health, Count = count, Model = entry.Model, Hovered = false }
+        local lastBorder, lastBackground
         function row.Paint()
-            syncStyle()
             local on = selected[entry.Id] == true
-            local current = byId[entry.Id] or entry
-            health.TextColor3, healthIcon.ImageColor3 = opts.MapCards and style.Muted or style.Text:Lerp(style.Muted,.08), style.Muted
-            name.TextColor3 = (opts.Fighters or opts.MapCards) and current.Disabled and style.Muted or style.Text
-            check.BackgroundColor3 = Theme.Accent
-            check.TextColor3 = accentInk()
-            checkIcon.ImageColor3 = accentInk()
-            order.TextColor3, order.BackgroundColor3 = style.Text, style.Sheet
-            orderStroke.Color = style.Accent
-            local rarity = palette[current.Tier or current.Category] or style.Accent
-            local tone = portraitTones[current.Tier or current.Category] or rarity
-            tag.TextColor3 = opts.MapCards and style.Muted or rarity
-            if opts.MapCards then viewport.ImageTransparency = current.Disabled and .4 or 0
-            else
-                if rarity ~= lastPortraitRarity or tone ~= lastPortraitTone or row.Hovered ~= lastPortraitHover then
-                    lastPortraitRarity, lastPortraitTone, lastPortraitHover = rarity, tone, row.Hovered
-                    local dark = Color3.fromRGB(6,8,14)
-                    portraitBackdrop.BackgroundColor3 = dark:Lerp(rarity,.19)
-                    portraitRadial.ImageColor3 = rarity:Lerp(Color3.new(1,1,1),.08)
-                    portraitRadial.ImageTransparency = row.Hovered and 0 or .015
-                    portraitStroke.Color = rarity:Lerp(tone,.35)
-                    portraitStroke.Transparency = row.Hovered and .35 or .56
-                end
-                viewport.BackgroundTransparency = 1
-                viewport.Ambient, viewport.LightColor = Color3.new(.72,.72,.72), Color3.new(1,1,1)
-            end
-            loading.TextColor3 = style.Muted
-            count.TextColor3 = style.Muted
-            if passive then passive.TextColor3 = style.Muted end
-            local border = on and Theme.Accent or row.Hovered and style.Muted or style.Stroke
-            local background = row.Hovered and style.Surface:Lerp(style.Text,.035) or style.Surface
-            if border ~= lastBorder then lastBorder = border; tween(outline, {Color = border, Thickness = on and 1.6 or 1}, 0.12) end
+            local border = on and Theme.Accent or row.Hovered and Theme.StrokeHover or Theme.Stroke
+            local background = (on or row.Hovered) and Theme.Surface3 or Theme.Surface2
+            if border ~= lastBorder then lastBorder = border; tween(outline, {Color = border}, 0.12) end
             if background ~= lastBackground then lastBackground = background; tween(button, {BackgroundColor3 = background}, 0.15) end
         end
-        button.Activated:Connect(function()
-            if control._destroyed or not control.Open or cards[entry.Id]~=row or not byId[entry.Id] then return end
-            local current = byId[entry.Id]
-            if not button.Visible or not matches(current) then return end
-            if (opts.Fighters or opts.MapCards) and current and current.Disabled and not selected[entry.Id] then return end
-            if selected[entry.Id] then unpick(entry.Id) else pick(entry.Id) end
+        button.MouseButton1Click:Connect(function()
+            if control._destroyed then return end
+            selected[entry.Id] = not selected[entry.Id] or nil
             emit(false)
         end)
         button.MouseEnter:Connect(function() row.Hovered = true; row.Paint() end)
@@ -20113,101 +19800,46 @@ function Tab:EnemySelector(opts)
             local row = cards[entry.Id]
             if row then row.Frame.Visible = matches(entry); if row.Frame.Visible then visible += 1 end end
         end
-        if empty then
-            empty.Visible = visible == 0
-            empty.Text = query ~= "" and "No results" or category ~= "All" and ("No entries for " .. category .. " yet") or opts.MapCards and "No maps found" or "No enemies found"
-        end
-        updateCounter()
+        if empty then empty.Visible = visible == 0; empty.Text = #records == 0 and "Nenhum inimigo detectado" or "Nenhum resultado" end
         fitGrid()
     end
     local filterButtons, filterSignature = {}, nil
     local function buildFilters()
         if not filters then return end
-        local names, seen = {}, {}
-        if opts.Worlds then
-            for _,title in ipairs(opts.Worlds()) do
-                if not seen[title] then seen[title] = true; table.insert(names,title) end
-            end
-        end
+        local names, seen = {"Todos"}, {}
         for _, entry in ipairs(records) do
             if not seen[entry.Category] then seen[entry.Category] = true; table.insert(names, entry.Category) end
         end
-        if not opts.Worlds then table.sort(names) end
-        if opts.WorldPages then
-            if not seen[category] then
-                local preferred = opts.CurrentWorld and opts.CurrentWorld()
-                category = (preferred and seen[preferred] and preferred) or names[1] or ""
-            end
-        elseif category ~= "All" and not seen[category] then
-            category = "All"
-        end
+        local present = category == "Todos" or seen[category]
+        if not present then category = "Todos" end
         local signature = table.concat(names, "\0") .. "\0" .. category
         if signature == filterSignature then return end
         filterSignature = signature
         for _, button in ipairs(filterButtons) do button:Destroy() end
         filterButtons = {}
         for i, name in ipairs(names) do
-            local active = category == name
-            local base = active and style.Raised:Lerp(Theme.Accent,.18) or style.Surface
-            local button = create("TextButton", { Size = UDim2.fromOffset(math.clamp(#name * 6 + 26, 68, 180), 29), BackgroundColor3 = base, BorderSizePixel = 0, Text = "", AutoButtonColor = false, LayoutOrder = i, Parent = filters })
-            corner(button, UDim.new(0, 8))
-            local outline = stroke(button)
-            outline.Color, outline.Transparency = active and Theme.Accent or style.Stroke, active and .25 or .55
-            local title = textLabel(button, { Position = UDim2.fromOffset(8,0), Size = UDim2.new(1,-16,1,0), Text = name, TextSize = 11, FontFace = active and Fonts.Medium or Fonts.Regular, TextColor3 = active and style.Text or palette[name] or style.Muted, TextXAlignment = Enum.TextXAlignment.Center })
-            onTheme(button,function()
-                syncStyle()
-                base = active and style.Raised:Lerp(style.Accent,.18) or style.Surface
-                button.BackgroundColor3 = base
-                outline.Color = active and style.Accent or style.Stroke
-                title.TextColor3 = active and style.Text or palette[name] or style.Muted
-            end)
-            button.MouseEnter:Connect(function() tween(button, {BackgroundColor3=base:Lerp(style.Text,.045)}, .12) end)
-            button.MouseLeave:Connect(function() tween(button, {BackgroundColor3=base}, .12) end)
-            button.Activated:Connect(function()
-                if not control.Open or not button.Parent then return end
-                if opts.WorldPages then
-                    if category ~= name then control:SetFilter("", name) end
-                else
-                    control:SetFilter(query, category == name and "All" or name)
-                end
-            end)
+            local button = create("TextButton", { Size = UDim2.fromOffset(math.max(58, #name * 7 + 22), 28), BackgroundColor3 = category == name and Theme.Surface3 or Theme.Surface2, BorderSizePixel = 0, Text = "", AutoButtonColor = false, LayoutOrder = i, Parent = filters })
+            corner(button, UDim.new(0, 6)); stroke(button)
+            label({ Size = UDim2.fromScale(1, 1), Text = name, TextSize = 11, TextColor3 = palette[name] or Theme.Text, TextXAlignment = Enum.TextXAlignment.Center, Parent = button })
+            button.MouseButton1Click:Connect(function() category = name; control:SetFilter(query, category) end)
             table.insert(filterButtons, button)
         end
     end
     function refreshCards(rebuild)
         if not grid then return end
-        control.PendingModels=false
-        buildFilters()
         for id, row in pairs(cards) do
-            if not byId[id] or rebuild or (opts.WorldPages and byId[id].Category ~= category) then
-                row.Frame:Destroy()
-                cards[id] = nil
-            end
+            if not byId[id] or rebuild then row.Frame:Destroy(); cards[id] = nil end
         end
         for i, entry in ipairs(records) do
-            if opts.WorldPages and entry.Category ~= category then continue end
             local row = cards[entry.Id]
             if not row then row = makeCard(entry); cards[entry.Id] = row end
             row.Frame.LayoutOrder = i
             row.Name.Text = entry.Name
-            if not row.Render(entry.Model) then control.PendingModels=true end
-            if opts.MapCards then row.Health.Text = tostring(entry.Detail or "")
-            else
-                local amount = opts.Fighters and Library.FormatHealth(entry.Damage) or entry.HealthLabel or Library.FormatHealth(entry.MaxHealth)
-                row.Health.Text = tostring(amount):gsub("^HP%s*",""):gsub("^DMG%s*",""):gsub("(%d)(%a+)$","%1 %2")
-            end
-            row.Count.Text = (opts.Fighters and (entry.Disabled and (entry.DisabledReason or "Max level") or "Level " .. tostring(entry.Level or 1)) or tostring(entry.Count or 1) .. " active")
-            row.Tag.Text = opts.MapCards and tostring(entry.Subtitle or "") or entry.Tier or entry.Category
-            row.Tag.TextColor3 = opts.MapCards and style.Muted or palette[entry.Tier or entry.Category] or style.Accent
-            row.Count.Visible = not opts.MapCards
-            if not opts.Fighters and not opts.MapCards and not entry.MaxHealth and not entry.HealthLabel then row.Health.Text = "—" end
-            if not opts.Fighters and not opts.MapCards then
-                row.Count.Text = entry.Count == 0 and "Away" or (entry.Count .. " near")
-                row.Count.TextColor3 = style.Muted
-            end
-            if row.Passive then row.Passive.Text = entry.PassiveName or "No passive" end
+            row.Health.Text = "HP " .. Library.FormatHealth(entry.MaxHealth)
+            row.Count.Text = tostring(entry.Count or 1) .. " ativos"
+            row.Tag.Text = "● " .. entry.Category
         end
-        applyFilter(); emit(true)
+        buildFilters(); applyFilter(); emit(true)
     end
     local closingPanel
     function closePanel()
@@ -20215,7 +19847,6 @@ function Tab:EnemySelector(opts)
         if closingPanel then closingPanel:Destroy(); closingPanel = nil end
         if panel then
             local old = panel
-            old.Interactable=false
             if control._destroyed or window._destroyed then old:Destroy()
             else
                 closingPanel = old
@@ -20224,113 +19855,54 @@ function Tab:EnemySelector(opts)
             end
         end
         panel, grid, gridLayout, filters, search, counter, empty, dialog = nil, nil, nil, nil, nil, nil, nil, nil
-        sheet, footer, footerSummary, footerHint, footerActions = nil, nil, nil, nil, nil
         cards, filterButtons, filterSignature = {}, {}, nil
         control.Open = false
-        paintTrigger()
     end
     function control:SetOpen(open)
         if not open then closePanel(); return end
         if control.Open or control._destroyed or window._destroyed then return end
         if closingPanel then closingPanel:Destroy(); closingPanel = nil end
         if window._dialog then window._dialog.Close() end
-        local physicalWorld=opts.CurrentWorld and opts.CurrentWorld()
-        if not opts.WorldPages or lastPhysicalWorld~=physicalWorld or opts.RememberPage==false then category="All" end
-        lastPhysicalWorld=physicalWorld
-        query=""
         window:_closePopups()
-        panel = create("Frame", { Name = "EnemySelector", Position = UDim2.fromOffset(0, 10), Size = UDim2.fromScale(1, 1), BackgroundColor3 = style.Backdrop, BorderSizePixel = 0, ZIndex = 35, Parent = window.Content })
+        panel = create("Frame", { Name = "EnemySelector", Position = UDim2.fromOffset(0, 10), Size = UDim2.fromScale(1, 1), BackgroundColor3 = Theme.Background, BorderSizePixel = 0, ZIndex = 35, Parent = window.Content })
         tween(panel, {Position = UDim2.fromOffset(0, 0)}, 0.2, Enum.EasingStyle.Quart)
         corner(panel, UDim.new(0, 10))
         panel:SetAttribute("NoDrag", true)
-        panel.Active=true
-        sheet = surface(panel, {Name="RosterSheet",AnchorPoint=Vector2.new(.5,.5),Position=UDim2.fromScale(.5,.5),Size=UDim2.new(1,-16,1,-16),BackgroundColor3=style.Sheet,ClipsDescendants=true}, 12)
-        local sheetStroke = stroke(sheet)
-        sheetStroke.Color, sheetStroke.Transparency = style.Stroke, .2
-        local badge = surface(sheet, {Position=UDim2.fromOffset(16,14),Size=UDim2.fromOffset(36,36),BackgroundColor3=style.Raised:Lerp(Theme.Accent,.15)}, 10)
-        local badgeIcon = create("ImageLabel", {Position=UDim2.fromOffset(9,9),Size=UDim2.fromOffset(18,18),BackgroundTransparency=1,ImageColor3=Theme.Accent,Parent=badge})
-        applyIcon(badgeIcon, opts.MapCards and "map" or opts.Fighters and "users" or "crosshair")
-        onTheme(badge,function()
-            syncStyle()
-            badge.BackgroundColor3 = style.Raised:Lerp(style.Accent,.15)
-            badgeIcon.ImageColor3 = style.Accent
-        end)
-        textLabel(sheet, {Position=UDim2.fromOffset(64,12),Size=UDim2.new(1,-125,0,23),Text=opts.Name or "Enemies",TextSize=18,FontFace=Fonts.Medium})
-        counter = textLabel(sheet, {Position=UDim2.fromOffset(64,35),Size=UDim2.new(1,-125,0,18),Text="",TextSize=10,TextColor3=style.Muted})
-        local _, closeText = action(sheet, "×", {AnchorPoint=Vector2.new(1,0),Position=UDim2.new(1,-16,0,17),Size=UDim2.fromOffset(29,29)}, closePanel)
-        if closeText then closeText.TextSize = 18 end
-        local searchHolder = surface(sheet, {Name="Search",Position=UDim2.fromOffset(16,64),Size=UDim2.new(1,-32,0,34)}, 9)
-        local searchStroke = stroke(searchHolder)
-        searchStroke.Color, searchStroke.Transparency = style.Stroke, .25
-        local lens = create("ImageLabel",{Position=UDim2.fromOffset(11,10),Size=UDim2.fromOffset(14,14),BackgroundTransparency=1,ImageColor3=style.Muted,Parent=searchHolder})
-        applyIcon(lens,"search")
-        search = create("TextBox",{Position=UDim2.fromOffset(34,0),Size=UDim2.new(1,-44,1,0),Text=query,PlaceholderText=opts.MapCards and "Search maps..." or opts.Fighters and "Search fighters..." or "Search enemies or rarity...",TextColor3=style.Text,PlaceholderColor3=style.Muted,FontFace=Fonts.Regular,TextSize=13,TextXAlignment=Enum.TextXAlignment.Left,ClearTextOnFocus=false,BackgroundTransparency=1,Parent=searchHolder})
-        search.Focused:Connect(function() tween(searchStroke, {Color=Theme.Accent,Transparency=.05}, .12) end)
-        search.FocusLost:Connect(function() tween(searchStroke, {Color=style.Stroke,Transparency=.25}, .12) end)
-        search:GetPropertyChangedSignal("Text"):Connect(function()
-            if not search or not grid then return end
-            query=string.lower(search.Text)
-            grid.CanvasPosition=Vector2.zero
-            applyFilter()
-        end)
-        filters = create("ScrollingFrame",{Position=UDim2.fromOffset(16,104),Size=UDim2.new(1,-32,0,40),BackgroundTransparency=1,BorderSizePixel=0,ScrollBarThickness=2,ScrollBarImageColor3=Theme.Accent,ScrollBarImageTransparency=.35,ScrollingDirection=Enum.ScrollingDirection.X,AutomaticCanvasSize=Enum.AutomaticSize.X,CanvasSize=UDim2.new(),Visible=not opts.MapCards,Parent=sheet})
-        create("UIPadding", {PaddingLeft=UDim.new(0,4),PaddingRight=UDim.new(0,6),PaddingTop=UDim.new(0,5),PaddingBottom=UDim.new(0,5),Parent=filters})
-        create("UIListLayout", {FillDirection=Enum.FillDirection.Horizontal,VerticalAlignment=Enum.VerticalAlignment.Center,Padding=UDim.new(0,7),SortOrder=Enum.SortOrder.LayoutOrder,Parent=filters})
-        grid = create("ScrollingFrame", {Position=UDim2.fromOffset(16,opts.MapCards and 112 or 152),Size=UDim2.new(1,-32,1,-228),BackgroundTransparency=1,BorderSizePixel=0,ScrollBarThickness=3,ScrollBarImageColor3=Theme.Accent,ScrollBarImageTransparency=.2,CanvasSize=UDim2.new(),Parent=sheet})
-        create("UIPadding", {PaddingLeft=UDim.new(0,6),PaddingRight=UDim.new(0,14),PaddingTop=UDim.new(0,6),PaddingBottom=UDim.new(0,14),Parent=grid})
-        gridLayout = create("UIGridLayout", {CellPadding=UDim2.fromOffset(12,12),SortOrder=Enum.SortOrder.LayoutOrder,Parent=grid})
-        empty = textLabel(sheet, {Position=UDim2.fromOffset(24,opts.MapCards and 136 or 176),Size=UDim2.new(1,-48,0,60),Text="",TextSize=13,TextWrapped=true,TextColor3=style.Muted,TextXAlignment=Enum.TextXAlignment.Center})
-        footer = surface(sheet, {Name="SelectionFooter",AnchorPoint=Vector2.new(0,1),Position=UDim2.fromScale(0,1),Size=UDim2.new(1,0,0,64),BackgroundColor3=style.Sheet}, 12)
-        create("Frame", {Position=UDim2.fromOffset(16,0),Size=UDim2.new(1,-32,0,1),BackgroundColor3=style.Stroke,BackgroundTransparency=.45,BorderSizePixel=0,Parent=footer})
-        footerSummary = textLabel(footer, {Position=UDim2.fromOffset(16,10),Size=UDim2.new(1,-310,0,19),Text="0 selected",TextSize=12,FontFace=Fonts.Medium})
-        footerHint = textLabel(footer, {Position=UDim2.fromOffset(16,32),Size=UDim2.new(1,-310,0,15),Text=opts.ShowPriority and "Order sets target priority" or "Changes apply instantly",TextSize=10,TextColor3=style.Muted})
-        local selectVisible = action(footer, "Select visible", {AnchorPoint=Vector2.new(1,0),Position=UDim2.new(1,-174,0,16),Size=UDim2.fromOffset(104,32)}, function() control:SelectAll() end)
-        local clear = action(footer,"Clear",{AnchorPoint=Vector2.new(1,0),Position=UDim2.new(1,-112,0,16),Size=UDim2.fromOffset(56,32)},function()
-            control:Set({})
-        end)
-        local done = action(footer, "Done", {AnchorPoint=Vector2.new(1,0),Position=UDim2.new(1,-16,0,16),Size=UDim2.fromOffset(88,32)}, closePanel, true)
-        footerActions = { Select=selectVisible, Clear=clear, Done=done }
-        Library.StyleAngelRoster(sheet)
+        label({ Position = UDim2.fromOffset(16, 13), Size = UDim2.new(1, -128, 0, 23), Text = opts.Name or "Selecionar inimigos", TextSize = 16, Parent = panel })
+        counter = label({ Position = UDim2.fromOffset(16, 39), Size = UDim2.new(1, -32, 0, 15), Text = "", TextSize = 11, TextColor3 = Theme.Muted, Parent = panel })
+        softButton(panel, "Concluir", { AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -16, 0, 12), Size = UDim2.fromOffset(86, 30) }, closePanel)
+        local searchHolder = create("Frame", { Position = UDim2.fromOffset(16, 64), Size = UDim2.new(1, -32, 0, 32), BackgroundColor3 = Theme.Surface2, BorderSizePixel = 0, Parent = panel })
+        corner(searchHolder, UDim.new(0, 7))
+        search = create("TextBox", { Position = UDim2.fromOffset(10, 0), Size = UDim2.new(1, -20, 1, 0), Text = query, PlaceholderText = "Buscar inimigos", TextColor3 = Theme.Text, PlaceholderColor3 = Theme.Muted, FontFace = Fonts.Regular, TextSize = 12, TextXAlignment = Enum.TextXAlignment.Left, ClearTextOnFocus = false, BackgroundTransparency = 1, Parent = searchHolder })
+        search:GetPropertyChangedSignal("Text"):Connect(function() query = string.lower(search.Text); grid.CanvasPosition = Vector2.zero; applyFilter() end)
+        softButton(panel, "Selecionar visíveis", { Position = UDim2.fromOffset(16, 103), Size = UDim2.fromOffset(136, 28) }, function() control:SelectAll() end)
+        softButton(panel, "Limpar", { Position = UDim2.fromOffset(160, 103), Size = UDim2.fromOffset(70, 28) }, function() control:Set({}) end)
+        filters = create("ScrollingFrame", { Position = UDim2.fromOffset(16, 140), Size = UDim2.new(1, -32, 0, 32), BackgroundTransparency = 1, BorderSizePixel = 0, ScrollBarThickness = 0, ScrollingDirection = Enum.ScrollingDirection.X, AutomaticCanvasSize = Enum.AutomaticSize.X, CanvasSize = UDim2.new(), Parent = panel })
+        create("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, Padding = UDim.new(0, 6), SortOrder = Enum.SortOrder.LayoutOrder, Parent = filters })
+        grid = create("ScrollingFrame", { Position = UDim2.fromOffset(16, 182), Size = UDim2.new(1, -32, 1, -198), BackgroundTransparency = 1, BorderSizePixel = 0, ScrollBarThickness = 3, ScrollBarImageColor3 = Theme.Accent, CanvasSize = UDim2.new(), Parent = panel })
+        gridLayout = create("UIGridLayout", { CellPadding = UDim2.fromOffset(8, 8), SortOrder = Enum.SortOrder.LayoutOrder, Parent = grid })
+        empty = label({ Position = UDim2.new(0, 16, 0, 190), Size = UDim2.new(1, -32, 0, 50), Text = "", TextColor3 = Theme.Muted, TextXAlignment = Enum.TextXAlignment.Center, Parent = panel })
         -- These connections die with the panel; no subscriptions survive close.
         grid:GetPropertyChangedSignal("AbsoluteSize"):Connect(fitGrid)
         gridLayout:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(fitGrid)
-        panel:GetPropertyChangedSignal("AbsoluteSize"):Connect(fitGrid)
         dialog = {Close = closePanel}; window._dialog = dialog; control.Open = true
-        if opts.OnOpen then safeCall(opts.OnOpen,control) end
-        refreshCards(false)
+        refreshCards(true)
         task.defer(fitGrid)
     end
     function control:Get() return values() end
-    function control:Set(value, silent, emptyText)
-        if emptyText then emptyLabel=emptyText end
-        local previously = selected
+    function control:Set(value, silent)
         selected = {}
-        picks = {}
-        if type(value) == "table" then
-            for _, valueId in ipairs(value) do
-                local id = tostring(valueId)
-                local entry = byId[id]
-                if not (opts.Fighters or opts.MapCards) or silent or not (entry and entry.Disabled) or previously[id] then pick(id) end
-            end
-        end
+        if type(value) == "table" then for _, id in ipairs(value) do selected[tostring(id)] = true end end
         emit(silent)
     end
     function control:SelectAll()
-        if not control.Open then return end
-        local changed = false
-        for _, entry in ipairs(records) do
-            if not selected[entry.Id] and matches(entry) and (not (opts.Fighters or opts.MapCards) or not entry.Disabled) then
-                pick(entry.Id)
-                changed = true
-            end
-        end
-        if changed then emit(false) end
+        for _, entry in ipairs(records) do if matches(entry) then selected[entry.Id] = true end end
+        emit(false)
     end
     function control:SetFilter(text, filterCategory)
-        query, category = string.lower(tostring(text or "")), filterCategory or "All"
-        if grid then grid.CanvasPosition = Vector2.zero end
+        query, category = string.lower(tostring(text or "")), filterCategory or "Todos"
         if search and search.Text ~= query then search.Text = query end
-        if opts.WorldPages then refreshCards(false) else buildFilters(); applyFilter() end
+        buildFilters(); applyFilter()
     end
     function control:GetVisible()
         local list = {}
@@ -20346,26 +19918,19 @@ function Tab:EnemySelector(opts)
                 local id = tostring(item.Id)
                 if not byId[id] then
                     local entry = table.clone(item)
-                    assignTier(entry)
                     entry.Id, entry.Name = id, tostring(item.Name or id)
-                    entry.Category = tostring((opts.WorldPages and item.Category) or item.Rarity or item.Category or item.Role or "Other")
+                    entry.Category = tostring(item.Rarity or item.Category or item.Role or "Outros")
                     entry.MaxHealth = item.MaxHealth or item.Health
-                    entry.Count = tonumber(item.Count) or 0
                     byId[id] = entry; table.insert(records, entry)
                 end
             end
         end
         table.sort(records, function(a, b)
-            if not opts.Fighters then
-                if a.SortWorld and b.SortWorld and a.SortWorld ~= b.SortWorld then return a.SortWorld < b.SortWorld end
-                if (a.Rank or 99) ~= (b.Rank or 99) then return (a.Rank or 99) < (b.Rank or 99) end
-                return a.Name < b.Name or (a.Name == b.Name and a.Id < b.Id)
-            end
             if tostring(a.World or "") ~= tostring(b.World or "") then return tostring(a.World or "") < tostring(b.World or "") end
             local ah, bh = tonumber(a.MaxHealth) or 0, tonumber(b.MaxHealth) or 0
             return ah < bh or ah == bh and a.Name < b.Name
         end)
-        if grid then refreshCards(false) else emit(true) end
+        refreshCards(false); emit(true)
     end
     function control:Snapshot()
         local models, labels = 0, {}
@@ -20377,11 +19942,7 @@ function Tab:EnemySelector(opts)
     end
     control._onHide = closePanel
     table.insert(control._listeners, closePanel)
-    connect(frame.Activated, function() control:SetOpen(not control.Open) end)
-    connect(frame.MouseEnter, function() triggerHovered = true; paintTrigger() end)
-    connect(frame.MouseLeave, function() triggerHovered = false; paintTrigger() end)
-    connect(frame:GetPropertyChangedSignal("AbsoluteSize"), paintTrigger)
-    onTheme(frame, paintTrigger)
+    connect(frame.MouseButton1Click, function() control:SetOpen(not control.Open) end)
     window:_listen("Began", function(input)
         if control.Open and input.KeyCode == Enum.KeyCode.Escape then
             window._consumedKey, window._consumedAt = input.KeyCode, os.clock()
@@ -20390,17 +19951,6 @@ function Tab:EnemySelector(opts)
     end, control)
     window:_listen("Render", function(dt)
         if control.Open and (not window.Open or window.CurrentTab ~= sourceTab) then closePanel() end
-        if control.Open and window.Open and not opts.MapCards and grid then
-            portraitClock += math.min(dt,.1)
-            local top, bottom = grid.AbsolutePosition.Y, grid.AbsolutePosition.Y + grid.AbsoluteSize.Y
-            for _, row in pairs(cards) do
-                local radial = row.Radial
-                local y, height = row.Frame.AbsolutePosition.Y, row.Frame.AbsoluteSize.Y
-                if radial and radial.Parent and row.Frame.Visible and y + height > top and y < bottom then
-                    if row.Animate then row.Animate(portraitClock, row.Frame.LayoutOrder, row.Hovered) end
-                end
-            end
-        end
         if type(opts.Provider) ~= "function" then return end
         providerClock += dt
         if providerClock < math.max(0.5, tonumber(opts.RefreshInterval) or 1) then return end
@@ -20423,15 +19973,15 @@ function Tab:EnemyTargetCard(opts)
     local frame = card(self, "Frame", 210, opts)
     local viewport = create("ViewportFrame", {Position = UDim2.fromOffset(10, 8), Size = UDim2.fromOffset(76, 82), BackgroundColor3 = Theme.Surface3, BorderSizePixel = 0, Ambient = Color3.fromRGB(210, 210, 210), LightColor = Color3.new(1, 1, 1), Parent = frame})
     corner(viewport, UDim.new(0, 8))
-    local name = label({Position = UDim2.fromOffset(98, 12), Size = UDim2.new(1, -108, 0, 22), Text = "No target", TextSize = 14, Parent = frame})
-    local state = label({Position = UDim2.fromOffset(98, 39), Size = UDim2.new(1, -108, 0, 18), Text = "Idle", TextSize = 11, TextColor3 = Theme.Muted, Parent = frame})
+    local name = label({Position = UDim2.fromOffset(98, 12), Size = UDim2.new(1, -108, 0, 22), Text = "Sem alvo", TextSize = 14, Parent = frame})
+    local state = label({Position = UDim2.fromOffset(98, 39), Size = UDim2.new(1, -108, 0, 18), Text = "Simulação inativa", TextSize = 11, TextColor3 = Theme.Muted, Parent = frame})
     local hp = label({Position = UDim2.fromOffset(98, 61), Size = UDim2.new(1, -108, 0, 16), Text = "HP —", TextSize = 11, TextColor3 = Theme.Muted, Parent = frame})
     local track = create("Frame", {Position = UDim2.fromOffset(10, 100), Size = UDim2.new(1, -20, 0, 3), BackgroundColor3 = Theme.Surface3, BorderSizePixel = 0, Parent = frame})
     corner(track, UDim.new(1, 0))
     local fill = create("Frame", {Size = UDim2.new(), BackgroundColor3 = Theme.Success, BorderSizePixel = 0, Parent = track})
     corner(fill, UDim.new(1, 0))
     local fields = {}
-    for i, key in ipairs({"Status", "Map", "Distance", "In range"}) do
+    for i, key in ipairs({"Estado", "Mapa", "Distância", "No alcance"}) do
         local y = 115 + (i-1) * 21
         label({Position = UDim2.fromOffset(10, y), Size = UDim2.fromOffset(85, 18), Text = key, TextSize = 11, TextColor3 = Theme.Muted, Parent = frame})
         fields[i] = label({AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -10, 0, y), Size = UDim2.new(1, -105, 0, 18), Text = "—", TextSize = 11, TextXAlignment = Enum.TextXAlignment.Right, Parent = frame})
@@ -20441,10 +19991,10 @@ function Tab:EnemyTargetCard(opts)
     function handle:Set(data)
         data = type(data) == "table" and data or {}
         handle.Value = data
-        name.Text = data.Name or "No target"
-        state.Text = data.Subtitle or "Idle"
+        name.Text = data.Name or "Sem alvo"
+        state.Text = data.Subtitle or "Simulação inativa"
         hp.Text = data.Name and ("HP " .. Library.FormatHealth(data.Health) .. " / " .. Library.FormatHealth(data.MaxHealth)) or "HP —"
-        fields[1].Text = data.State or "Idle"
+        fields[1].Text = data.State or "Parado"
         fields[2].Text = data.Map or "—"
         fields[3].Text = data.Distance and string.format("%.0f studs", data.Distance) or "—"
         fields[4].Text = data.InRange ~= nil and tostring(data.InRange) or "—"
@@ -20475,25 +20025,15 @@ function Window:CreateSettingsTab(opts)
     local window = self
     local tab = self:CreateTab({Name = opts.Name or "Settings", Icon = "settings"})
     local look = tab:CreateSubTab({Name = "Appearance", Icon = "palette"})
-    look:CreateThemeManager({
-        Name = "Themes", Side = "Left", MenuSide = "Right",
-        Colors = {
-            { "Accent", "Accent" }, { "AccentDark", "Text on accent" },
-            { "Background", "Background" }, { "Surface", "Sidebar & inputs" },
-            { "Surface2", "Cards & panels" }, { "Surface3", "Headers & buttons" },
-            { "Stroke", "Borders" }, { "StrokeHover", "Hover borders" },
-            { "Text", "Text" }, { "Muted", "Muted text" },
-            { "Success", "Success" }, { "Warning", "Warning" }, { "Error", "Error" },
-        },
-    })
+    look:CreateThemeManager({Name = "Themes", Side = "Left", MenuSide = "Right"})
     local interface = tab:CreateSubTab({Name = "Interface", Icon = "monitor"})
     local menu = interface:AddLeftGroupbox({Name = "Menu", Icon = "monitor"})
     menu._manager = true
     menu:CreateKeybind({Name = "Toggle UI", CurrentKeybind = window.Keybind, Flag = "SettingsToggleUI", OnChanged = function(key) window:SetKeybind(key) end})
     menu:CreateMinimizeOnStart()
     menu:CreateToggle({Name = "Keep on screen", CurrentValue = window.KeepOnScreen, Flag = "SettingsKeepOnScreen", Callback = function(value) window:SetKeepOnScreen(value) end})
-    menu:CreateSlider({Name = "Sidebar width", Min = 104, Max = 300, CurrentValue = window.SidebarWidth or 188, Increment = 1, Flag = "SettingsSidebarWidth", Callback = function(value) window:SetSidebarWidth(value) end})
-    menu:CreateDropdown({Name = "Toggle button", Options = {"Mobile", "Mobile & PC"}, CurrentOption = "Mobile", Flag = "SettingsToggleButton", Callback = function(value) window:SetToggleButtonPlatform((value == "PC & Mobile" or value == "Mobile & PC") and "Both" or "Mobile") end})
+    menu:CreateSlider({Name = "Sidebar width", Min = 150, Max = 300, CurrentValue = window.SidebarWidth or 188, Increment = 1, Flag = "SettingsSidebarWidth", Callback = function(value) window:SetSidebarWidth(value) end})
+    menu:CreateDropdown({Name = "Toggle button", Options = {"Mobile", "Mobile & PC"}, CurrentOption = "Mobile", Flag = "SettingsToggleButton", Callback = function(value) window:SetToggleButtonPlatform(value == "Mobile & PC" and "Both" or "Mobile") end})
     menu:CreateToggle({Name = "Draggable island", CurrentValue = not window._islandLocked, Flag = "SettingsIslandDrag", Callback = function(value) window:SetIslandDraggable(value) end})
     menu:CreateButton({Name = "Reset island position", Callback = function() window:ResetIslandPosition() end})
     local effects = interface:AddRightGroupbox({Name = "Effects", Icon = "sparkles"})
@@ -20537,2078 +20077,287 @@ function Window:CreateSettingsTab(opts)
         clock = 0
         for _, item in ipairs(controls) do
             local value = item.Read()
-            if not item.Control.Listening and not item.Control.Open and item.Control.Value ~= value then item.Control:Set(value, true) end
+            if not item.Control.Listening and item.Control.Value ~= value then item.Control:Set(value, true) end
         end
     end)
     return tab
 end
 
-
-Library.AngelBloomAsset = (function()
--- Generated by create-radial.mjs --glow. Feathered icon and ambient lighting.
-local cached
-return function()
-    if cached then return cached end
-    local ok, asset = pcall(function()
-        local file = "AngelHub/Assets/angel-bloom-v1.png"
-        writefile(file, crypt.base64decode("iVBORw0KGgoAAAANSUhEUgAAAIAAAACACAYAAADDPmHLAAAaxUlEQVR42u1dCZBV1ZmmO2xBEBGwXdiXZmlkBxcQGgFRNhUUUXEhoDCKIkbUUYzK4G4UUVxQS1FLmWhhLDHuSUUNWlmw4popE7QyLimdqJk4llYm/nNf1fdXffPXOfeee9+9r19DW/XXw9d36/6+//uXc+45rUSkVYvtvtbyR2ghQMsfoYUALdZCgBZrIcCuZjUFfbYQoJmBntV2CzLs7iDXFECSFgJUmARprDbwc7chwa4EtgvMvC2UJM2GDLsi+C77XsbPcsjQLEjQHEEPATuNtU5xbBI5mp0yNEfw04Demj6zWloyhJCghQAe8MsB3QdgG/pMa1lIEUKGqlGC5gZ+GtDZ2tJnqIWSIokEPjJUBQmqUe7Tgu4Cm60dfaY1FynaGjK0SUGGmmojQ3MFPwR0tvYZLIQUIcqQJizs0gRIk+D5PN4FehLY3/dYB8+ny3zE8IUNX4iourBQbbE+yeN9nu4Du4OxPQKsg8dCyVCuIlSUBNUo96Eeb0H3Ad3RY508n2w+crjUIYQMvhyhycJCU3l+Evguj08C3gV6J2N7Blgn+owjhU8Z8iJBRZSgqT0/RO5dwFvQO8YA3Rm2VwrrbGxPDylCyGBzhKxhoVkqQB7gx3l7RwfoFuwuZHsHWBdjlhRxZGAipFWEJiFBU3h+EvA+j3fJu8vDLdhdYd081t3xXVdjlhx7xZDBpwhVSYJKe34a8F0e38kA7wKdAe9Oto/D6swnW3dDDhcZrDK4FCEvEhSSEzSF56eR+ziPt6CzRzPAJduXbL8A02PrDDm6O8hgwwQrwh6GCO09RGgyJWgqz08DPsd3/UPvbYDv7gBcwdxfRA4w1iPG9Jj9YUwKHxk4PLgUIU8S5KoE1eD5vlivXsQxvotD4i3o+xuQe8J6wXrHWC8yPc+SwkUGVR8lps0RVMVsksgJYpMoQTV5vsvrGXiXx6tUq7cy6Ax2HxHpS9YvxvSYPrDehhBKBlWGuhhF2CtADUJJUEgYaErw2weC75N66+3quQqcAtofNkBEBpLVkw2kz4E4dgDOY1IooVgZWBUsETgs5EGC2mpXAF93Ly341usZ+H0JePb0PuTdCqACPEhEBsOGkA01/z+EjhtkSKFE6muUwRKhjsICq0FVKkGesb9c8Pd0xHqO8xrj2eN7E+j9CfRBBHYJ5AYRGQY7EDbcfKrpcQ1EEEsIVQYfETRH6E65AYcErhKalARFy3/rwJjvA9/Kvcb33iTz/UnCFfQGArsE8AgRGQkbRTaaTL/T40YQOYY5yKChoh+FBw0NLhJ0dZDApwQhfYJcqoJqB5+9vifF+H4U09XbhxrQRxLIY0RkrIiME5Hxxg6if4+DjcU5o4kUIxxkGORQBFYDmxt0NVVCXiTIrARFgt/adPiygM+xXuXeerwCr54+igBXgA8WkUNE5FDYBI8diuMOwTkHESGUDKoMSgRVhAGUI/SmiiFPEsQRoGIKkBf4nRyZfneT6PUwXt/fA/xI8nQFXQGfKCKHicgkEZksIo2wKWT63WTYJJzDpLBkGOkgQj2FBVaD/QskQVnhIO+s3zZ7bG/fl+27PL+HQ/JV7hsgx+rx6u0HG9AV8MNFZKqITBOR6SJyhMOmw6bh2MNBjsmGDAfjXhoiNDQ0ICykIYHmBFwddIgZO8g9DBSd9bu8Py34/SnWDyGvH0Uez8Ar6Ap4CdwZInKUiMwUkVmw2Q6bhWNKxx5JxFAyqDIoEcbhGUYZNdDcIJQEnQNJkHsuUHTiFxf304Cvkq9ePxper1KvwE8B8EcAwJkAdo6IHC0ix4jIsSIyDzaf/j0PPzsGx87BuTOJDNNIFSaCCBoaVA0sCTQvcJGgm6NPkBQKmAS+MFCYAmTJ+uPiflrwR8LjxgH4CfDKKeTtR8GT5wLMErDHicjxIrJARBbCTnTYCbDjcc48XGMurnmUIcIkPAOHhZEUEgYTCfpkIIEOjmkozT0hLCL2h0i/Tfq01AsBfzx5vcZ39fjZAOtYeLcCfpKILBKRU0TkVBE5TURON3Ya7BQcexLOXQAyHGuIMB1qo2pwiIcENhxwdVAXkw8kqUAuYSCrAsTFfmVrkvRb8HtSwucCXyX/UMRh9foZkGkF/jh4sYJeAnWxiCwRkaUicqaILBOR5WTLYKWfnYFjFxMhTsI1LRFm4BkaKTc4iPKCUBJ08+QDSgLtnuaeEBYh/9b7Ozq830q/1vmc7fvAV8mfDk+cDZmeT8CfAq9eAlBLIJ8lIitE5BwROVdEVho7Fz9bgWOX49wluBYTYT7uORvKM51CApNAlWAo9Qq0T+ALBbY0TJMLFKIAWRK/9glZP3u/xn1t8mi2z7LP4Kvkz0SiNg8x+0SAtBievgxAngOAzxeRH4rIahG5UEQugl2Mzwvxswtw7Hk49yxcaykR4UTcU9VAc4PDE0hQTyTgfKDO0R9wJYS55wLlyn/rQO/3JX4s/dzkGYaMWmO+C/y5AL8Uo0+GXKvHnwWPXgVASwD/q4isEZHLRORHInJ59Ltdgc/L8V3pZ5fi2Itw7ipcS4mwBPdSNZiHZ5npIMF4Ux0MMUkhhwKfChSaC5SrAK663xf7NfHTAR7N+nubuN+Amno0ZfuHOcBXyV8EzyzF7n+B166CNyvoJYDXRs+7LnrOq6PnvCb6Y15rrPTdVTjmSpyzBtdYjWueg3ucgXsuopBwNJFgCp75ECLBcKoMtFFkQ0FSQpi2L5C7AqSt+ztR4sfeb7N+HcbVuK/dvYORYWvMd4G/GF5/NqT+Asj6Gnj4OoB7XUTIG6M/6k3RH3c97Baym/Gz0jHX45x1uMYaXPMC3ONs3HMxnmEhnmkuVQiNeHZtGNl8gPsDNiEMyQVsGChcAUJ7/tb7bex3JX4DqcvHcX8C/pDT8IedQ+BrvF+GxG0V4vil8N518OwbAe6G6P4boz/yHdEz3Bk9wyayu2B34JgNOOdGXGMdrnkp7rEK9yzd+wekBPOIBNNQIk6gfEBDwWCqCnqbXGAfR0XAfYG4MYLUJChS/uMy/wMcid9QavGq9Gvcn4GM+1jE/EUG/PMRs9dAvksyfwO8/FYAWwL63ugPfl90383RH/+B6N4Pwh7Ad/fjmE045zYQ4QZccy3ucRGRgJXgBDzjbDzzVMoHtFtoq4I+RgVsLhAXBtqUGwaKLP18db8v9g+jko+lX+P+Mci8T0b8PdOAX0rg/g0e+2MC/h6AXgL64eheWyIAfhLd7zGyR/HdFhzzIMhwD66xAeHhWtzjMoSE84kEp+PZjsezzqJ8QEPBWPyOnBC6VMCOE4SUhEyAQhUgKft3yb+r7ufMfyglfpr1T4aMHklx/0Rk4GcgDq8y4F8Hj90IL1bgtwDkrZHCPBHJ8ZMRGNsir3wKtg3fPYFjSsc+EnnoQ7jGJlKD64gEqgRno0w8Dc/I+YB2C7Uq0IEjzgW4ItiXwsDegWEg84yhPOS/nUf+beln635t+gw2sd96v0q/xv0lyMTPQzy24N8Oz90Mby55+E8B8tMREM9F138hytJfjOT557AX8d2zOGYbzlEibMY1b0dYURKswTOsxDMtwTNqKJhlqgJVAZsLcHPIJoNdAjqDmcNAuQlgSPYfJ//11PTR2K/ePxUeNBct2JNI+s9BRn4pYv61BvwH4PVb4dnPRMnY89F1fxHlFC9FyvJKlKn/KgJnO9kr+NkvQIance5WXOsBXHsj7nUtcoJL8CznICc5Hc96nEkIORfQNrHOH+hPs4hCw0C7PKqBLPIfGv9d8m9Lv0FU92vmr4M8R8CD2PuXkvRfjMz8GsT8jQT+v0de9jjk/TmAWgL41Sif+HWkKr+NwNkR1e6vw3bgu1/jmJdxznO4xuO4JpPgJiSGl+NZVqFZtDRGBSaaiqDBlIQVDwN51P9x8d9X+/d1yP9YavpMNbFfvX8ZunKrIb/rkKHfiji9Gd6q4Jc8+Zfw8N8A7Dci73wrStbejkB6N6oq3oG9hZ/twLHbcW5JOX6Ga27BPTYhMbwBz7AGz3SuQwXm4HfRDqFNBjkMJFUDHROqgdSJYJ5Dv77yL1T+bfKnmb+WfUvgYavQnbsCMrwemfp9iPlbCfySpL8WgfA7gFsC+j+ibP29yEv/JCI7YaV//xE/ewfH/g7nvoRrPYVrP4J73UGh4Ao8k6qA5gIL8DvMRHNosicM2GrAjhL6WsNlt4XzUgBf79/Gf23+uLJ/K/+z0VhZSJm/xn71/hvh/fcg238Ucfs5eO9r8Og3o+v8ASC/LyJ/jqT6w+iaH+HzQ3z3AY75A87ZgZDwS1zzSdyjVB3cjcqAVUBzgTPxzAvxO8ymMKCNodFUDdRTNWDLwb1NHhDSDwgeGMo7AezoSAB9Az8a/0dQ9n8YNX44+VuM4dmVKL009t9M3r8FmfsziN/b4cVvwrN3AuSPo2v9JfLUT6N84jPYp/juYxyzE+e8iWtsxzWfxj22oE+gKnANnukiVCfL8cyuMKDVgM0DBlA56BobKKQtnEcJmIYASfF/EmX/R6OpwvJ/PqR2LUqxDYjH6v3bELNfRhx/A95cAvQ/o/j8CQD/PCLTFxFYX5L9FT/7BMfuxLlv4FovIxSoCjwIFdiAsYMrHWFgEX6Ho6knMAm/q+YBPEDEecC+MW1hJkBZpWCa2b95JYC292/LPxv/T0VmvQLj+Sz/G9G6fRhJ2tPw1FeR8L0DSf8zPPy/APZ/R3L9VZS4/Q/sK3z3BY75BOf8Edd4HddUFdiKe96LZ7gRz3QpwsAKhCytBjQPmGbygHISwVw6guUoQFIJ6CKAvt0z0FP/NyJZ0vJvIQigtf9qNH6uRhnG8v8E4vRLKOd+Dxl/H9L+GcD/u4h8HZVu30Qe+y3sG3z3d5DgM+QHH+Aab+CaL6FZ9ASFgdvxLFfh2VbjWc9AHsDloCsRtG3hXpQIlkuA2qJygDQKwB1AO/p3ILV/J5j6XxNALf9Wouum8X89RvU2o4//JCT6FdT0byHbV+//HF7+NUD/R6Qm/wv7B777Gsd8jnNUBd7CNV+hMPAT3PtOygN+hGfUclBbw5wINuJ3He9oCNlKIGspWFtpBegQEAKSSsAJjgrgREMATQC1/LsLzRmN/y+iw7cDdf6fkOF/Cs/+Ct5eAvyfEWDfwf6J777BMV/inA9xjXdwze24xzbc8wE8wy14Jk0EV1I/II4AowNLwYoqQNZRwDQKwJM/VAFs/18Hf7QCOA9/XK3/b6EE8DHU6T+n+P8uErmPIOl/Q7z/Fl5fAl7/+w7ffYtjvqQwsJPygO24x1O454N4hluoH3AxCLCcCDA/oRT0KQCXgmmHhiueA8TNAfApwHATAqZ4FGC5QwF8BNhOCeBOeLHGfxcBvgskACtAHAFcCjA/QAHqq0UBKpUDDI3JAUJCwC2eELAdYL1jQsCXKULAF54Q8CsKAY/h3psQjmwIWO4JAVPKJECnFO3g2korQB45wHRHF1DHAC5EoqVNoDRJ4F8zJoHvmSTweUcSuN6RBNpu4KyEJLCqcoCiFKCXowqwfYDpZhTwNEcZeBWVgfdTGfgslYFvoIT7gMrALwLKQJX/j1FC2jLwOSoDdUxARwa5DDwTJexCUwY2mskhcQSo6j5AXCfQDgXbkUA7DUznANpGEA8Dr6A5AK5G0FbTCNphGkGfoMnzRUwj6EtHI+jthEbQbdQIWoNm1QoaFl5gGkGTPI2guE5g3JBw22rMAex7AHm2gi9B2/V6tGHvpkRwG8JASCtYW8B/Ayk+x8/+4mkFaw9gG7WCN1EreC1aweenbAUnEaAbvSdQ0bGAVhmmg3X0zAaycwEHJAwGHYkBlNDBoPsxTPtTUgHfYNBHZQwGPUODQfd5BoNWmsGg+fhdZiQMBrnmBoYMBsWNBdQUlQOwCqSZDmZHA+1wsKsUXOjIA3g84DYMBz8UOBz8gRkO/oiGg993DAe/ZoaDtfy7xyH/IcPBExOGg9OMBrYrSgGyhIEOZbSDkwaE4iaE8JDwIzQh5Hkkba/Ci3+fMCHkPfzs7YQJIQ+T9683DSA7ErggZiBoVEAJWE4TqDbPOYHlzAgKTQTHmpdBjnRMCOUpYZfRlLANjilhP0uYEqZTwd41U8JeN1PCXqB5gTwl7NbAKWFz8btMpfcFXfG/6IGgis8JjJsUYt8IGmFmBU2JmRR6lpkUqiODtyVMCn3ZMyl0R8pJoXej+vhxykmhjWZS6PAUk0H2SvFySKGzgrNOCnG9E9jf8UKoDQNaDVgV4GnhawOnhb9gpoXrdPBXPdPCnzHTwh+kdwN0LuCVNAdAp4Uv9kwLn+yp/+Omg4UmgG2Kfi+gEmFghOe1sFmeF0N0eHgNvRiynqaHb0ZO8Cgy9ydRITxrXgx5EfY8PN6+GPIwrnU3gR/3Yoh9R9C+HsbZ/2DHghEhLeDvl9sBLPLdQFcimDQ30PdqmH05JMurYQ/Bgx8LfDXscQCvXq+vhm1MeDXsDM+rYdb7R3teDYur/7MkgLWVeju4bYowEFcN+F4O1dawvhx6knk5VPMBfjn0JiSGd8Bz73e8HPpowsuh99HLobci5l9rwI97OXRmwsuhg8t8ObRtJRSg3NfDksJAH7MoFK8Mcih1BmeYdwTjXg9fS6+H34zkUIlwL8iwmV4N59fD73O8Hr4e17oGMd+Cv4xeD19Adf8Mx3IxrhdDQxeJ2CPv18JCFSDPaiDkFfERZoEIfktYF4VSEvzAKMGFaBXzAhE3mAUibscI3l1mgYg7CfQ0C0QsNgtEzCHpb3QsENEQ4/1x2f8eRawWVskForqappBvkQiuCLQ93EjLwunrYgsTloi5zCwRcz0tEXOzWR5Gl4wJWSLmPLNEzCm0TtBcegvISv8ox2phcYtDdKnEQlF5rBFUzjIxPcz6gHaRqPH0vuCUhEWiliYsEnUlAL0qZpGoq3HMWlok6uLARaIs+Nr0GWcWiRrkeCXctVRc4cvDFLFOoG9peF4oqrsnF+hPE0XSLBN3glkmbplZJm41YvYlkHC7TBwvFXcZrQxml4k72ywTdzJi/vyEZeLGmGXi6j3LxPneBexY5sLRNUWvFJpmqThfLsDDxPWeBaMsCXTRqGPNQpGnexaK1DUD7UKRF5mFIn+IBG+lZ6HIRWahyDm0MljcQpFDHIlfjxRrBue6NlA5awWn3SEkdJXwuKVixwQsFXtcxqViz6N/Z1kq1gf+WM9Ssf3MYhBFLRWb+zqBaUvC9gH7BMQtFm2TwjFmsehGWix6VobFopeZxaLPhC01i0Uv8iwWPZMWi55iFou24Nus364Q2j1maThX56+shaGK2C8gy3Lx3TxrBtvl4hs8y8UfRt1C3ifgaCKCa7n408xy8Yvp36fC4paLn23WBm70LBc/3IDf35H11yXsIRTi/RVRgLiSsDZgu5i4DSO60/Zwvq1iOByMphKRN4ywRJjj2DBCN4RwbRixkAA/nnYTCd0wYpxjcei4DSPqAqS/kOVhi9wxJM1WcV0Sdg3p6yHBCCLBQWavIN45JGTLGLttDG8ZM9exZcxUz5YxY80GUkNT7BYSt09AoZtFFLVnUOjeAbYqiNsxjEnAW8WNITVQIqgiHG7IwJtG+TaM4k2jZpC3T6Vt5SY6dg/jTaPshpIh4IfuFNImoeyrqZZ9A337B3RI2DMwadu4etoa1m4gNd5BhMlEhqRt445I2DbOAj+WdhXlbeMGJWwbV5ewbZxrr6C2RW0jW6ltY9sHbCDlI0FP2hl8ACWHQ2ir2JG0wvg42i1UdwnljSPt5pGNxibR9nATHRtHjjEbRzZQmVdP28j2Tun5FQe/HAXIY//AtCTgrWMHOPYMdm0dOy7D1rGHmq1jx9NewqNidgwd6Nk6Nm7DyCxbxVXN3sFpdhAthwR2y3i7a/gg2iZ+GIUG3+bRrg2kx5sNpF2bRw8nqR/q2EW8L0m+bfHu49lBPAn8wnYMrdTu4TYhjOsPWBL4to/vRWrg20U8ZPv40Q4bZXYL5+3jGxzbx/Ou4Xb7+KzguyZ7hCR+NZUmQJ4ksErQxdEs4t3EmQhWEeqJDEOIEEoKJcaBBDDbMAJ8qAG9nnYJ70dyH7dlPA/vumJ+k3h+XgpQFAm4T+BTAxcRNEdQMlhCKCmGELhD6bshdJwCrqBrZs8e38sR6+scu4SHgJ9lt/CySVCuAhSlBHsaNehKasC5AROhpwkPfUkZBlCoGEhJWz3ZQLIBRKR+FN8Z9B4E/H4G+G6O9m4S+G2L3iq+KALUxLSI8yQBJ4gaFuo8ROhplKGPIUWS9aXzFHSVeQu8yv0+BvguKcB3eX7h8p+nAuSpBKFEYEWoc6jCAQRYTwJRieGzXuTl1tMZdJ/HxwHPdb4r5lvPLxT8vAmQpxIkkUDDgosITIb9CDhLCpcdYMwFug94lfskr08CP9Tzq1YBkkYNk/oENiT4iGAVwZLBEoJJEWf7klnAFXTr8V0oeWXgfZl+k3t+UQTIqgQ+EtjcwBLBhgZLhm4EHJOCyVFngGbzgc5Sbz3een0o+BX1/CIJUK4SJIUFqwguMjAhXKSIs67G9jaeHge6T+7bO3r7Lq+vmOcXTYBylcCSwJcfdCQAXGSwhLDE8FkXB+B7GZl3JXgdPLG+nae7l0b2a5obAVwkSKoOfERwhQWrCC4yMCE6GzB91tnYnsbTrbeHeHyI3FfU8ytFgDRK4FKDJEUIIYOLFCHmApxB93l83uDXNHcChJLhewFhwUWEODJYUljrFPOzPTzyzoCnAT0u0au45zcFAZLCQUhYaJNABBcZmBQucrisQwzgLtDbGZL6PL5qPL+pFCBLWPCFBhcZkkjhsw4xP7PXcgGexuObHPSmJkBNmSSICw8hZEhj7Rxe7pL5NoHZvQ/8JiNBUylAUWTwkcJHjnYBIPs8PYvHN1msr0YC1GTMDZgEIWRIIoUP5LYx12od4+1pwa/ZXQlQLhlClIFJEUeOEJBbG9JlBb0qPL/aCJCFBD5lSFKILOa7R221x/jmRIC0pWMWUpRjPrCbHejNhQBJihBKBlfYqC0T7FCZr3oSVLsCpCVDWlKksWYPdnMmQBYSuMhQ4wG11nNcKOjNEvzmRoAkUmQhRxZr1VzB3hUJUCkytNoVwd/VCJCWHK12dXBbCOAGswX83VABWqyFAC3WQoAWayFAi/1/+z8Ugp8E9dNRDgAAAABJRU5ErkJggg=="))
-        return getcustomasset(file)
-    end)
-    if ok and type(asset) == "string" then cached = asset end
-    return cached
+-- A script thread that yielded inside an engine call (InvokeServer and the
+-- like) resumes at game identity and can no longer touch the GUI in CoreGui.
+-- Every public call checks for that: it raises the thread back to the identity
+-- the library loaded at, or, when the executor cannot, runs the call on a
+-- trusted Heartbeat thread and waits for its result.
+local getIdentity = getthreadidentity or getidentity or get_thread_identity or (syn and syn.get_thread_identity)
+local setIdentity = setthreadidentity or setidentity or set_thread_identity or (syn and syn.set_thread_identity)
+local loadIdentity = nil
+if getIdentity then
+    local ok, identity = pcall(getIdentity)
+    if ok and type(identity) == "number" then
+        loadIdentity = identity
+    end
 end
 
-end)()
--- Applied inside FlowUI, after the live Home controls have been created.
-function Library.StyleAngelHome(window, skin)
-    local home = window and window.Home
-    local overview = home and (home._subTabs and home._subTabs[1] or home)
-    local list = overview and overview.List
-    if not list or list:GetAttribute("AngelHomeStyled") then return end
-    list:SetAttribute("AngelHomeStyled", true)
-
-    local function item(parent, order, class)
-        if not parent then return end
-        for _, child in ipairs(parent:GetChildren()) do
-            if child:IsA(class or "Frame") and child.LayoutOrder == order then return child end
-        end
-        return nil
+local function threadLowered()
+    local window = Library.Windows[#Library.Windows]
+    local probe = window and window.Gui
+    if typeof(probe) ~= "Instance" then
+        return false
     end
-    local function fitWidth(owner, callback, ...)
-        local lastWidth
-        local function fit(contentChanged)
-            local scale = math.max(0.01, window.Scale and window.Scale.Scale or 1)
-            local width = math.floor(owner.AbsoluteSize.X / scale + 0.5)
-            if width > 0 and (contentChanged or width ~= lastWidth) then
-                lastWidth = width
-                callback(width, scale)
+    return not pcall(function()
+        return probe.Name
+    end)
+end
+
+local trustedQueue = {}
+local trustedConnection
+local function flushTrusted()
+    local queue = trustedQueue
+    trustedQueue = {}
+    local connection = trustedConnection
+    trustedConnection = nil
+    if connection then connection:Disconnect() end
+    for _, job in ipairs(queue) do
+        task.spawn(job)
+    end
+end
+
+local function runTrusted(fn, ...)
+    local args = table.pack(...)
+    local result = nil
+    local timedOut = false
+    table.insert(trustedQueue, function()
+        if not timedOut then
+            result = table.pack(pcall(fn, table.unpack(args, 1, args.n)))
+        end
+    end)
+    if not trustedConnection then
+        trustedConnection = RunService.Heartbeat:Connect(flushTrusted)
+    end
+    local deadline = os.clock() + 5
+    while result == nil do
+        if os.clock() > deadline then
+            timedOut = true
+            error("[OuroFlow] trusted call timed out", 0)
+        end
+        task.wait()
+    end
+    if not result[1] then
+        error(result[2], 0)
+    end
+    return table.unpack(result, 2, result.n)
+end
+
+local guardedObjects = setmetatable({}, { __mode = "k" })
+local guardObject
+
+local function guarded(fn)
+    return function(...)
+        if threadLowered() then
+            if setIdentity then
+                pcall(setIdentity, loadIdentity or 8)
+            end
+            if threadLowered() then
+                return guardObject(runTrusted(fn, ...))
             end
         end
-        owner:GetPropertyChangedSignal("AbsoluteSize"):Connect(fit)
-        for _, layout in ipairs({ ... }) do
-            layout:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(function() fit(true) end)
-        end
-        fit()
+        return guardObject(fn(...))
     end
-    local function halo(parent, width, height, position, transparency)
-        local image = skin.glow(parent, Theme.Accent, UDim2.fromOffset(width, height), position, transparency, 0)
-        if image then bindColors(image, { ImageColor3 = Theme.Accent }) end
-        return image
-    end
+end
 
-    local function profile(banner)
-        if not banner or not window._identity then return end
-        local avatar, placeholder, name, username, welcome
-        for _, entry in ipairs(window._identity.Avatars) do
-            if entry.Image.Parent == banner then avatar, placeholder = entry.Image, entry.Placeholder end
-        end
-        for _, entry in ipairs(window._identity.Names) do
-            if entry.Label.Parent == banner then
-                if entry.Kind == "Display" then name = entry.Label else username = entry.Label end
-            end
-        end
-        for _, child in ipairs(banner:GetChildren()) do
-            if child:IsA("TextLabel") and child ~= name and child ~= username then welcome = child end
-        end
-        local privacy
-        for _, child in ipairs(banner:GetChildren()) do
-            if child:IsA("Frame") and child:FindFirstChildOfClass("UIListLayout") then privacy = child end
-        end
-        local layout = privacy and privacy:FindFirstChildOfClass("UIListLayout")
-        if not (avatar and name and username and welcome and layout) then return end
-
-        skin.round(banner, 16)
-        local wash = create("UIGradient", { Rotation = 8, Parent = banner })
-        -- The gradient supplies the actual fill. Detach the old Surface2 tint.
-        local bound = themeBindings[banner]
-        if bound then bound.BackgroundColor3 = nil end
-        banner.BackgroundColor3 = Color3.new(1, 1, 1)
-        onTheme(wash, function()
-            wash.Color = ColorSequence.new({
-                ColorSequenceKeypoint.new(0, Theme.Surface2:Lerp(Theme.Accent, 0.16)),
-                ColorSequenceKeypoint.new(0.56, Theme.Surface2:Lerp(Theme.Accent, 0.035)),
-                ColorSequenceKeypoint.new(1, Theme.Surface2),
-            })
-        end)
-        avatar.AnchorPoint = Vector2.new(0.5, 0.5)
-        avatar.BackgroundTransparency = 0
-        tween(avatar, { BackgroundColor3 = Theme.Background }, 0)
-        local fade = avatar:FindFirstChildOfClass("UIGradient")
-        if fade then fade.Enabled = false end
-        corner(avatar, UDim.new(0.5, 0))
-        stroke(avatar, Theme.Accent, 0.08, 1.6)
-        if placeholder then
-            placeholder.Position = UDim2.fromScale(0.5, 0.5)
-            placeholder.Size = UDim2.fromOffset(25, 25)
-        end
-        local aura = halo(banner, 178, 126, UDim2.fromOffset(54, 55), 0.85)
-        if welcome.Text == "WELCOME BACK" then welcome.Text = "Welcome back," end
-        welcome.TextSize, username.TextSize = 12, 12
-        local badges = create("Frame", { Name = "Membership", BackgroundTransparency = 1, Parent = banner })
-        layout.HorizontalAlignment = Enum.HorizontalAlignment.Right
-        local badgeLayout = layout:Clone()
-        badgeLayout.Parent = badges
-        for _, chip in ipairs(privacy:GetChildren()) do
-            if chip:IsA("TextButton") then
-                skin.round(chip, 12)
-                if chip.LayoutOrder <= 2 then chip.Parent = badges end
-                if chip.LayoutOrder == 1 then
-                    tween(chip, { BackgroundColor3 = Theme.Accent, BackgroundTransparency = 0.88 }, 0)
-                    local edge = chip:FindFirstChildOfClass("UIStroke")
-                    if edge then tween(edge, { Color = Theme.Accent, Transparency = 0.5 }, 0) end
-                end
-            end
-        end
-        badges.AnchorPoint, privacy.AnchorPoint = Vector2.new(1, 0), Vector2.new(1, 0)
-        fitWidth(banner, function(width, scale)
-            local badgeWidth = math.ceil(badgeLayout.AbsoluteContentSize.X / scale)
-            local privacyWidth = math.ceil(layout.AbsoluteContentSize.X / scale)
-            local reserve = math.max(190, math.max(badgeWidth, privacyWidth) + 30)
-            local narrow = width < 270 + reserve
-            local stacked = narrow and badgeWidth > 0 and width < math.max(250, badgeWidth + privacyWidth + 38)
-            local x, y = narrow and 84 or 102, narrow and 42 or 55
-            local right = narrow and 14 or reserve
-            local diameter = narrow and 52 or 66
-            banner.Size = UDim2.new(1, 0, 0, stacked and 158 or narrow and 126 or 110)
-            avatar.Position = UDim2.fromOffset(narrow and 44 or 54, y)
-            avatar.Size = UDim2.fromOffset(diameter, diameter)
-            if aura then aura.Position = avatar.Position end
-            name.TextSize = narrow and 18 or 21
-            welcome.Position, name.Position, username.Position = UDim2.fromOffset(x, y-31), UDim2.fromOffset(x, y-15), UDim2.fromOffset(x, y+14)
-            welcome.Size, name.Size, username.Size = UDim2.new(1, -x-right, 0, 16), UDim2.new(1, -x-right, 0, 28), UDim2.new(1, -x-right, 0, 16)
-            badges.Size = UDim2.fromOffset(badgeWidth, 24)
-            privacy.Size = UDim2.fromOffset(privacyWidth, 24)
-            badges.Position = narrow and UDim2.new(1, stacked and -14 or -24-privacyWidth, 0, 88) or UDim2.new(1, -18, 0, 25)
-            privacy.Position = UDim2.new(1, narrow and -14 or -18, 0, stacked and 120 or narrow and 88 or 61)
-        end, layout, badgeLayout)
-    end
-
-    -- Keep the original labels, graphs, theme listeners and live samples.
-    local function metrics(card)
-        local graphs, divider, figures = item(card, 1), item(card, 2), item(card, 3)
-        if not (graphs and figures and divider) then return end
-        local cells = {}
-        for _, group in ipairs({ figures, graphs }) do
-            for _, cell in ipairs(group:GetChildren()) do
-                if not cell:IsA("Frame") then continue end
-                local stat = { frame = cell, track = cell:FindFirstChildOfClass("Frame") }
-                for _, text in ipairs(cell:GetChildren()) do
-                    if text:IsA("TextLabel") then
-                        if not text.RichText then stat.title = text
-                        elseif text.TextXAlignment == Enum.TextXAlignment.Right then stat.range = text
-                        else stat.value = text end
+-- Elements carry their methods as closures, so each returned object gets its
+-- public functions wrapped too; windows and tabs share the guarded metatables.
+function guardObject(...)
+    for index = 1, select("#", ...) do
+        local object = select(index, ...)
+        if type(object) == "table" and not guardedObjects[object] then
+            local meta = getmetatable(object)
+            if meta ~= Window and meta ~= Tab then
+                guardedObjects[object] = true
+                for key, value in pairs(object) do
+                    if type(key) == "string" and type(value) == "function" and key:sub(1, 1) ~= "_" then
+                        object[key] = guarded(value)
+                    elseif type(key) == "number" and type(value) == "table" then
+                        guardObject(value)
                     end
                 end
-                if not (stat.title and stat.value) then return end
-                if group == graphs and not (stat.track and stat.range) then return end
-                table.insert(cells, stat)
-            end
-        end
-        table.sort(cells, function(a, b) return a.frame.LayoutOrder < b.frame.LayoutOrder end)
-        if #cells ~= 6 then return end
-        for i, key in ipairs({ "Players", "Friends", "Execs", "Session", "FPS", "Ping" }) do
-            if cells[i].title.Text ~= key then return end
-        end
-
-        local pad, border = card:FindFirstChildOfClass("UIPadding"), card:FindFirstChildOfClass("UIStroke")
-        if pad then
-            local zero = UDim.new(0, 0)
-            pad.PaddingLeft, pad.PaddingRight, pad.PaddingTop, pad.PaddingBottom = zero, zero, zero, zero
-        end
-        if border then border.Enabled = false end
-        card.BackgroundTransparency = 1
-        graphs.Visible, divider.Visible, figures.Visible = false, false, false
-        local row = create("Frame", { Name = "LiveStats", Size = UDim2.new(1, 0, 0, 94), BackgroundTransparency = 1, Parent = card })
-        for _, stat in ipairs(cells) do
-            local cell, title, value = stat.frame, stat.title, stat.value
-            cell.Parent = row
-            cell.BorderSizePixel, cell.BackgroundTransparency = 0, 0
-            tween(cell, { BackgroundColor3 = Theme.Surface2 }, 0)
-            skin.round(cell, 14)
-            stroke(cell, Theme.Stroke, 0.12)
-            local icon, glyph = glowIcon(cell, STAT_TYPES[title.Text][1], Theme.Accent, UDim2.fromOffset(12, 19))
-            icon.Size = UDim2.fromOffset(15, 15)
-            if title.Text == "Ping" then
-                glyph.Visible = false
-                for bar = 1, 4 do
-                    local line = create("Frame", {
-                        AnchorPoint = Vector2.new(0, 1), Position = UDim2.fromOffset(1+(bar-1)*4, 14),
-                        BackgroundColor3 = Theme.Accent, BorderSizePixel = 0,
-                        Size = UDim2.fromOffset(2, 1+bar*3), Parent = icon,
-                    })
-                    corner(line, UDim.new(1,0))
-                end
-            end
-            halo(icon, 44, 42, UDim2.fromScale(0.5, 0.5), 0.72)
-            title.Position, title.Size = UDim2.fromOffset(32, 11), UDim2.new(1, -38, 0, 16)
-            value.Position, value.Size = UDim2.fromOffset(12, 29), UDim2.new(1, -20, 0, 23)
-            value.TextSize = 17
-            if stat.range then
-                stat.range.AnchorPoint = Vector2.zero
-                stat.range.Position, stat.range.Size = UDim2.fromOffset(11, 51), UDim2.new(1, -22, 0, 15)
-                stat.range.TextScaled = true
-                create("UITextSizeConstraint", { MinTextSize = 8, MaxTextSize = 11, Parent = stat.range })
-                stat.track.Position, stat.track.Size = UDim2.fromOffset(11, 69), UDim2.new(1, -22, 0, 15)
-            end
-        end
-        fitWidth(row, function(width) Library.ArrangeAngelStats(row,cells,width) end)
-    end
-
-    profile(item(list, 1))
-    metrics(item(list, 2))
-    local split = item(list, 3)
-    for i = 1, 2 do
-        local card = item(item(split, i), 1)
-        if card then
-            skin.round(card, 15)
-            for _, control in ipairs(card:GetDescendants()) do
-                if control:IsA("TextButton") then skin.round(control, 10) end
             end
         end
     end
+    return ...
 end
 
-function Library.ArrangeAngelStats(row,cells,width)
-    local across = width >= 680
-    local columns = width >= 420 and 4 or 2
-    local chartColumns = width < 330 and 1 or 2
-    local graphY = across and 0 or 70 * (4/columns)
-    local small = across and math.floor((width-40)*0.146) or math.floor((width+8)/columns)-8
-    local origin = across and 4*(small+8) or 0
-    local large = math.floor((width-origin+8)/chartColumns)-8
-    row.Size = UDim2.new(1,0,0,graphY+102*(2/chartColumns)-8)
-    for i, stat in ipairs(cells) do
-        local graph = i>4
-        local index = graph and i-5 or i-1
-        local n = graph and chartColumns or columns
-        local size = graph and large or small
-        local x = (graph and origin or 0) + (index%n)*(size+8)
-        local y = (graph and graphY or 0) + math.floor(index/n)*(graph and 102 or 70)
-        if index%n==n-1 and (graph or not across) then size=width-x end
-        stat.frame.Position = UDim2.fromOffset(x,y)
-        stat.frame.Size = UDim2.fromOffset(size,(graph or across) and 94 or 62)
-        if not graph then
-            stat.value.Position = UDim2.fromOffset(11,across and 43 or 29)
-            stat.value.TextSize = size<103 and 15 or 17
-            stat.value.TextScaled = true
-            if not stat.value:FindFirstChildOfClass("UITextSizeConstraint") then
-                create("UITextSizeConstraint",{MinTextSize=10,MaxTextSize=17,Parent=stat.value})
-            end
+for _, class in ipairs({ Library, Window, Tab }) do
+    for key, value in pairs(class) do
+        if type(key) == "string" and type(value) == "function" and key:sub(1, 1) ~= "_" then
+            class[key] = guarded(value)
         end
     end
-end
-
-function Library.StyleAngelAmbient(w, skin)
-    if w.Root:FindFirstChild("FocusLight") then return end
-    -- Wide ambient light crosses all page boundaries. The stationary layers
-    -- sit below the text, and only the faint cursor reflection draws over it.
-    local function wash(parent, name, size, center, opacity, z)
-        local image = skin.glow(parent, Theme.Accent, size, center, 1-opacity, z)
-        image.Name = name
-        return image
-    end
-    local base = create("Frame", {
-        Name="AmbientWash", BackgroundColor3=Theme.Accent, BackgroundTransparency=0.966,
-        Size=UDim2.fromScale(1,1), Active=false, BorderSizePixel=0, ZIndex=0, Parent=w.Body,
-    })
-    skin.round(base, 16)
-    create("UIGradient", {
-        Rotation=25, Transparency=NumberSequence.new({
-            NumberSequenceKeypoint.new(0,0.14), NumberSequenceKeypoint.new(0.58,0.91),
-            NumberSequenceKeypoint.new(1,0.5),
-        }), Parent=base,
-    })
-    local focus = wash(w.Root,"FocusLight",UDim2.fromOffset(160,120),UDim2.fromScale(0.5,0.5),0,3)
-    local lit = false
-    local function fade(enabled)
-        if enabled == lit then return end
-        lit = enabled
-        tween(focus, {ImageTransparency = enabled and 0.97 or 1}, enabled and 0.18 or 0.32)
-    end
-    local function follow(input)
-        if not isMove(input) or not w.Root.Visible then return end
-        local point = input.UserInputType == Enum.UserInputType.Touch
-            and Vector2.new(input.Position.X, input.Position.Y) or pointerPosition()
-        local inside = pointInside(point, w.Root)
-        if inside then
-            local p = (point - w.Root.AbsolutePosition) / math.max(w.Scale.Scale, 0.01)
-            focus.Position = UDim2.fromOffset(p.X, p.Y)
-        end
-        fade(inside)
-    end
-    w:_listen("Changed", follow)
-    w:_listen("Ended", function(input)
-        if input.UserInputType == Enum.UserInputType.Touch then fade(false) end
-    end)
-    w.Root:GetPropertyChangedSignal("Visible"):Connect(function() fade(false) end)
-    w.Root.MouseLeave:Connect(function() fade(false) end)
-end
-
--- Single pass over existing controls. Use the same inset for future popups
--- and virtualized rows, without disabling clipping on the scrollers.
-function Library.FinishAngelEdges(w, skin)
-    local ok, inner = pcall(function() return Enum.BorderStrokePosition.Inner end)
-    local function inset(child)
-        if ok and child:IsA("UIStroke") and child.ApplyStrokeMode == Enum.ApplyStrokeMode.Border then
-            child.BorderStrokePosition = inner
-        end
-    end
-    for _, obj in ipairs(w.Gui:GetDescendants()) do
-        inset(obj)
-        if obj:IsA("ImageLabel") and obj.Image == Assets.Glow and obj.Visible and obj.ZIndex == 0
-            and obj.AnchorPoint == Vector2.new(0.5,0.5) and obj.Parent:IsA("GuiObject") and obj.Parent.Size.Y.Offset <= 28
-            and obj.Parent.Size.Y.Offset > 0 and obj.Size.X.Scale == 1 and obj.Size.Y.Scale == 1 then
-            -- Carry the same feathered edge through the native control halos.
-            obj.Image = Library.AngelBloomAsset() or obj.Image
-            obj.Size = UDim2.new(1, 65, 1, 42)
-            create("UIGradient", { Name="Diffusion", Transparency=NumberSequence.new(0.52), Parent=obj })
-        elseif obj.Name == "AngelBloom" and obj:IsA("ImageLabel") and not obj:FindFirstChild("Diffusion") then
-            -- A fixed opacity multiplier also attenuates hover/selection tweens.
-            local size = obj.Size
-            obj.Size = UDim2.new(size.X.Scale * 1.5, math.round(size.X.Offset * 1.5),
-                size.Y.Scale * 1.5, math.round(size.Y.Offset * 1.5))
-            create("UIGradient", {Name="Diffusion", Transparency=NumberSequence.new(0.72), Parent=obj})
-        end
-    end
-    w.Gui.DescendantAdded:Connect(inset)
-
-    local function light(right, bottom, width, height, strength)
-        local x, y = right and 1 or 0, bottom and 1 or 0
-        local parent = right and w.Content or w.Sidebar
-        local wash = skin.glow(parent, Theme.Accent, UDim2.fromOffset(width, height),
-            UDim2.fromScale(x,y), 1-strength, right and 0 or 1)
-        wash.Name = "CornerLight"
-        wash.AnchorPoint = Vector2.new(x,y)
-        if wash.Image ~= Assets.Glow then
-            wash.ImageRectOffset = Vector2.new(right and 0 or 56, bottom and 0 or 56)
-            wash.ImageRectSize = Vector2.new(72,72)
-        end
-        skin.round(wash, 16)
-        -- Behind the body at root level, so it can bleed beyond the rounded
-        -- shell but still follows minimize, movement and scale automatically.
-        local outer = skin.glow(w.Root, Theme.Accent, UDim2.fromOffset(2*width+62, 2*height+36),
-            UDim2.new(x, right and -12 or 12, y, bottom and -12 or 12), 1, 0)
-        outer.Name = "OuterLight"
-        local function enter()
-            if not w.Root.Visible then
-                outer.ImageTransparency = 1
-                return
-            end
-            tween(outer, {ImageTransparency = 1-strength*0.88}, 0.38, Enum.EasingStyle.Quint)
-        end
-        w.Root:GetPropertyChangedSignal("Visible"):Connect(enter)
-        enter()
-    end
-    light(false, false, 118, 136, 0.112)
-    light(false, true, 116, 156, 0.073)
-    light(true, false, 278, 142, 0.060)
-    light(true, true, 210, 154, 0.087)
-    Library.StyleAngelAmbient(w, skin)
-
-    -- Retarget the existing tween on rapid pointer changes. Only the graphic
-    -- moves, never the tab hitbox or the coordinates used for scrolling.
-    for _, tab in ipairs(w.Tabs) do
-        local button, icon = tab._button, tab._icon
-        if not icon then continue end
-        local hovered, down = false, false
-        local scale = create("UIScale", {Name="GlyphScale", Parent=icon})
-        local function animate()
-            local value = down and 0.94 or hovered and 1.11 or w.CurrentTab == tab and 1.04 or 1
-            tween(scale, {Scale=value}, down and 0.09 or 0.22, Enum.EasingStyle.Quart)
-        end
-        button.MouseEnter:Connect(function() hovered = true; animate() end)
-        button.MouseLeave:Connect(function() hovered, down = false, false; animate() end)
-        button.MouseButton1Down:Connect(function() down = true; animate() end)
-        button.MouseButton1Up:Connect(function() down = false; animate() end)
-        tab._page:GetPropertyChangedSignal("Visible"):Connect(animate)
-        animate()
-    end
-    local search = w.SearchBox
-    if search and search.Parent and search.Parent.Parent then
-        local field = search.Parent
-        local halo = skin.glow(field.Parent, Theme.Accent, UDim2.new(1,68,0,78),
-            UDim2.fromScale(0.5,0.5), 1, 0)
-        halo.Name = "SearchLight"
-        search.Focused:Connect(function() tween(halo, {ImageTransparency=0.88}, 0.2) end)
-        search.FocusLost:Connect(function() tween(halo, {ImageTransparency=1}, 0.3) end)
-    end
-end
-
--- Keep FlowUI's scrolling, transition, selection and search targets intact.
-function Library.StyleAngelTabs(tab, skin)
-    local ui, page, w = tab._sub, tab._page, tab.Window
-    if not ui or page:FindFirstChild("SectionSwitch") then return end
-    local strip, selected, row = ui.Strip, ui.Highlight, ui.Row
-    local y = tab._headerBottom - 2
-    local tray = create("Frame", {
-        Name = "SectionSwitch", Position = UDim2.fromOffset(24, y),
-        BackgroundColor3 = Theme.Surface2, BorderSizePixel = 0, ZIndex = 0, Parent = page,
-    })
-    skin.round(tray, 14)
-    stroke(tray, Theme.Stroke, 0.18)
-    strip.Position = UDim2.fromOffset(28, y + 4)
-    ui.Area.Position = UDim2.fromOffset(0, y + 47)
-    ui.Area.Size = UDim2.new(1,0,1,-y-47)
-    local edge = selected:FindFirstChildOfClass("UIStroke") or stroke(selected)
-    skin.round(selected, 10)
-    tween(edge, {Color=Theme.Accent, Transparency=0.6}, 0)
-    tween(selected, {BackgroundColor3=Theme.Accent, BackgroundTransparency=0.86}, 0)
-    create("UIGradient", {
-        Rotation = 80, Transparency = NumberSequence.new(0,0.52), Parent = selected,
-    })
-    -- The same soft pool of light glides with the active pill. It lives under
-    -- the scroller so the light fades past the button without clipping.
-    local light = skin.glow(page, Theme.Accent, UDim2.fromOffset(136,60), UDim2.fromOffset(0,0), 0.79)
-    local function align()
-        local width = selected.Size.X.Offset
-        local center = selected.Position.X.Offset - strip.CanvasPosition.X + width/2
-        light.Position = UDim2.fromOffset(28 + center, y + 20)
-        light.Visible = selected.Visible and center > 0 and center < strip.Size.X.Offset
-    end
-    for _, sub in ipairs(tab._subTabs) do
-        local button, icon = sub._button, sub._iconImage
-        local padding = button:FindFirstChildOfClass("UIPadding")
-        local layout = button:FindFirstChildOfClass("UIListLayout")
-        if padding then padding.PaddingLeft, padding.PaddingRight = UDim.new(0,9), UDim.new(0,9) end
-        if layout then
-            layout.HorizontalAlignment = Enum.HorizontalAlignment.Center
-            layout.Padding = UDim.new(0,7)
-        end
-        sub._label.TextSize = 13
-        if icon then icon.Size = UDim2.fromOffset(15,15) end
-        button.AutomaticSize = Enum.AutomaticSize.None
-        skin.round(button, 10)
-        tween(button, {BackgroundColor3 = Theme.Accent}, 0)
-        local function hover(over)
-            local active = tab.CurrentSubTab == sub
-            tween(button, {BackgroundTransparency = over and not active and 0.92 or 1}, 0.16)
-            if icon then
-                tween(icon, {ImageColor3 = active and Theme.Accent or over and Theme.Text or Theme.Muted}, 0.17)
-            end
-        end
-        button.MouseEnter:Connect(function() hover(true) end)
-        button.MouseLeave:Connect(function() hover(false) end)
-        sub._frame:GetPropertyChangedSignal("Visible"):Connect(function() hover(false) end)
-    end
-    local lastWidth
-    local function fit()
-        local scale = math.max(w.Scale.Scale,0.01)
-        local available = math.floor(page.AbsoluteSize.X / scale + 0.5) - 48
-        if available <= 8 or available == lastWidth then return end
-        lastWidth = available
-        local count = #tab._subTabs
-        local ideal = math.clamp(math.floor((available - 8 - (count-1)*4) / count), 78, 100)
-        local total = 8 + (count-1)*4
-        for _, sub in ipairs(tab._subTabs) do
-            local width = math.max(ideal, math.ceil(sub._label.TextBounds.X/scale) + (sub._iconImage and 44 or 24))
-            sub._button.Size = UDim2.fromOffset(width,32)
-            total += width
-        end
-        local width = math.min(available,total)
-        tray.Size, strip.Size = UDim2.fromOffset(width,40), UDim2.fromOffset(width-8,32)
-        align()
-        task.defer(function()
-            if not w._destroyed and tab.CurrentSubTab then tab:_placeSubHighlight(tab.CurrentSubTab, true) end
-        end)
-    end
-    page:GetPropertyChangedSignal("AbsoluteSize"):Connect(fit)
-    strip:GetPropertyChangedSignal("CanvasPosition"):Connect(align)
-    selected:GetPropertyChangedSignal("Position"):Connect(align)
-    selected:GetPropertyChangedSignal("Size"):Connect(align)
-    selected:GetPropertyChangedSignal("Visible"):Connect(align)
-    fit()
-end
-
--- Leave the native order list responsible for dragging, touch and persistence.
-function Library.StyleAngelPriority(left, right, orderFrame, options)
-    options = options or {}
-    local icons = options.Icons or {
-        ["World Boss Raid"]="crown", Trial="timer", ["Auto Raid"]="swords",
-        ["Auto Farm"]="crosshair", Quests="scroll-text", Star="star",
-    }
-    local function text(parent, value, x, y, width, h, size, color, font)
-        return label({
-            Text=value, Position=UDim2.fromOffset(x,y), Size=UDim2.new(1,-width,0,h),
-            TextSize=size, TextColor3=color, FontFace=font or Fonts.Medium, Parent=parent,
-        })
-    end
-    local function box(parent, name, size, point, color, alpha, radius)
-        local gui = create("Frame", {
-            Name=name, Size=size, Position=point, BackgroundColor3=color,
-            BackgroundTransparency=alpha, BorderSizePixel=0, Parent=parent,
-        })
-        corner(gui,UDim.new(0,radius))
-        return gui
-    end
-    local function center(obj, size, point)
-        obj.AnchorPoint, obj.Position, obj.Size = Vector2.new(0,0.5), point, size
-        obj.TextXAlignment = Enum.TextXAlignment.Center
-    end
-    local rows = {}
-    for _, name in ipairs(orderFrame:GetDescendants()) do
-        if not name:IsA("TextLabel") or not icons[name.Text] then continue end
-        local row, rank = name.Parent, nil
-        for _, item in ipairs(row:GetChildren()) do
-            if item:IsA("TextLabel") and tonumber(item.Text) then rank=item; break end
-        end
-        if not rank then continue end
-        local x = rank.Position.X.Offset
-        center(rank, UDim2.fromOffset(24,22), UDim2.new(0,x,0.5,0))
-        rank.FontFace, rank.TextSize = Fonts.Bold, 12
-        tween(rank,{BackgroundColor3=Theme.Accent,BackgroundTransparency=0.88},0)
-        corner(rank,UDim.new(0,5))
-        local icon = glowIcon(row,icons[name.Text],Theme.Muted,UDim2.new(0,x+35,0.5,0))
-        local badge = text(row,"Active",0,0,0,20,11,Theme.Success)
-        center(badge,UDim2.fromOffset(54,20),UDim2.new(1,-64,0.5,0))
-        tween(badge,{BackgroundColor3=Theme.Success, BackgroundTransparency=0.88},0)
-        corner(badge,UDim.new(1,0))
-        local stripe = box(row,"Current",UDim2.fromOffset(3,16),UDim2.new(0,0,0.5,-8),Theme.Success,0,1)
-        local info = {rank=rank, badge=badge, stripe=stripe, label=name, enabled=false, active=false}
-        local function fit()
-            local scale = row:FindFirstAncestorWhichIsA("ScreenGui")
-            local root = scale and scale:FindFirstChild("Window")
-            local zoom = root and root:FindFirstChildOfClass("UIScale")
-            local width = row.AbsoluteSize.X / math.max(0.01,zoom and zoom.Scale or 1)
-            icon.Visible = width >= 235
-            badge.Visible = info.active == true and width >= 285
-            local start = x + (icon.Visible and 60 or 32)
-            name.Position = UDim2.fromOffset(start,0)
-            name.Size = UDim2.new(1,-start-(badge.Visible and 72 or 9),1,0)
-        end
-        info.fit = fit
-        row:GetPropertyChangedSignal("AbsoluteSize"):Connect(fit)
-        rows[name.Text]=info
-    end
-    if not next(rows) then return end
-    local panel = box(right,"ActivityOverview",UDim2.new(1,0,0,242),UDim2.new(),Theme.Surface2,1,0)
-    panel.LayoutOrder = 1
-    local hero = box(panel,"ActiveMode",UDim2.new(1,-28,0,84),UDim2.fromOffset(14,8),Theme.Accent,0.9,8)
-    stroke(hero,Theme.Accent,0.74)
-    create("UIGradient",{Transparency=NumberSequence.new(0,0.78),Rotation=12,Parent=hero})
-    local iconBox = box(hero,"Badge",UDim2.fromOffset(40,40),UDim2.fromOffset(14,22),Theme.Accent,0.87,8)
-    local glyph = create("ImageLabel",{Position=UDim2.fromOffset(10,10),Size=UDim2.fromOffset(20,20),
-        BackgroundTransparency=1, ImageColor3=Theme.Accent, Parent=iconBox})
-    local heading = text(hero,"NOW RUNNING",66,11,75,14,10,Theme.Accent,Fonts.Bold)
-    local activity = text(hero,"",66,26,75,25,17,Theme.Text,Fonts.Bold)
-    local details = text(hero,"",66,53,76,16,12,Theme.Muted,Fonts.Regular)
-    local queueTitle = text(panel,"Waiting",16,105,70,18,13,Theme.Text,Fonts.Bold)
-    local number = text(panel,"0",0,0,0,20,12,Theme.Accent,Fonts.Bold)
-    center(number, UDim2.fromOffset(27,20), UDim2.new(1,-43,0,114))
-    tween(number,{BackgroundColor3=Theme.Accent,BackgroundTransparency=0.9},0)
-    corner(number,UDim.new(0,5))
-    local queue = {}
-    for i = 1,6 do
-        local line = box(panel,"QueueItem",UDim2.new(1,-28,0,31),UDim2.fromOffset(14,133+(i-1)*35),Theme.Surface,0.18,6)
-        local pic = create("ImageLabel",{Position=UDim2.fromOffset(11,8),Size=UDim2.fromOffset(15,15),
-            BackgroundTransparency=1,ImageColor3=Theme.Muted,Parent=line})
-        local caption = text(line,"",35,0,76,31,13,Theme.Text)
-        local position = text(line,"",0,0,0,31,12,Theme.Muted)
-        center(position,UDim2.fromOffset(32,31),UDim2.new(1,-40,0.5,0))
-        queue[i] = {line=line,icon=pic,caption=caption,position=position}
-    end
-    local empty = text(panel,"No other activities enabled",16,131,32,26,12,Theme.Muted)
-    local note = text(panel,options.Note or "Drag an activity to change its position.",16,0,32,18,12,Theme.Muted,Fonts.Regular)
-    note.TextWrapped, note.AutomaticSize, note.TextTruncate = true, Enum.AutomaticSize.Y, Enum.TextTruncate.None
-    local function fitNote() panel.Size = UDim2.new(1,0,0,note.Position.Y.Offset + math.max(18,note.TextBounds.Y) + 14) end
-    note:GetPropertyChangedSignal("TextBounds"):Connect(fitNote)
-    for _, item in ipairs(left:GetChildren()) do
-        if item:IsA("TextLabel") then
-            item.Text = "Drag to reorder. Highest priority runs first."
-            item.TextSize = 12
-            tween(item,{TextColor3=Theme.Muted},0)
-        end
-    end
-    for _, container in ipairs({right,orderFrame}) do
-        for _, item in ipairs(container:GetChildren()) do
-            if item:IsA("TextLabel") then item.Visible=false end
-        end
-    end
-    local previous
-    return function(owner,state,waiting)
-        local mode = rows[owner] and owner or (owner:match("^Auto Raid") and "Auto Raid" or owner)
-        local current = owner .. "|" .. tostring(state) .. "|" .. table.concat(waiting,"|")
-        for _, key in ipairs(waiting) do
-            if rows[key] then current ..= "/" .. rows[key].rank.Text end
-        end
-        if current==previous then return end
-        previous=current
-        for key, item in pairs(rows) do
-            item.active = key == mode
-            item.stripe.Visible = item.active
-            item.label.FontFace = item.active and Fonts.Bold or Fonts.Medium
-            tween(item.rank,{BackgroundTransparency=item.active and 0.76 or 0.90},0.16)
-            item.fit()
-        end
-        heading.Text = rows[mode] and "NOW RUNNING" or "STATUS"
-        activity.Text = mode
-        details.Text = (owner~=mode and owner:match("· (.+)$")) or tostring(state or "Waiting")
-        if details.Text == mode or (mode=="Auto Farm" and details.Text=="Farm") then
-            details.Text = "Priority " .. (rows[mode] and rows[mode].rank.Text or "—")
-        end
-        if rows[mode] then
-            applyIcon(glyph,icons[mode])
-        else
-            applyIcon(glyph,"timer")
-        end
-        number.Text = tostring(#waiting)
-        empty.Visible = #waiting==0
-        for i,item in ipairs(queue) do
-            local key=waiting[i]
-            item.line.Visible = key~=nil
-            if key then
-                item.caption.Text = key
-                item.position.Text = rows[key] and ("#"..rows[key].rank.Text) or ""
-                applyIcon(item.icon,icons[key] or "timer")
-            end
-        end
-        note.Position = UDim2.fromOffset(16,141+math.max(1,#waiting)*35)
-        fitNote()
-    end
-end
-
--- Keeps the user's identity and the server's instance ID out of the details.
-function Library.StyleAngelDetails(w, skin)
-    local list = w and w.Home and w.Home.List
-    if not list or list:FindFirstChild("AngelDetails") then return end
-    local card = panelCard(list, 54, 8)
-    card.Name, card.ClipsDescendants = "AngelDetails", true
-    skin.round(card, 14)
-    local header = create("TextButton", {
-        Size = UDim2.new(1, 0, 0, 54), BackgroundTransparency = 1,
-        AutoButtonColor = false, Text = "", Parent = card,
-    })
-    local emblem = glowIcon(header, "info", Theme.Accent, UDim2.new(0, 16, 0.5, 0))
-    skin.glow(emblem, Theme.Accent, UDim2.fromOffset(49, 44), UDim2.fromScale(0.5, 0.5), 0.75, 0)
-    local arrow = arrowIndicator(header, 1, -15)
-    local title = label({
-        Position = UDim2.fromOffset(43, 8), Size = UDim2.new(1, -83, 0, 20),
-        Text = "Open full details", TextSize = 14, FontFace = Fonts.Bold, Parent = header,
-    })
-    label({
-        Position = UDim2.fromOffset(43, 28), Size = UDim2.new(1, -83, 0, 16),
-        Text = "Privacy, server and game IDs", TextSize = 12, TextColor3 = Theme.Muted,
-        FontFace = Fonts.Regular, Parent = header,
-    })
-    local body = create("Frame", {
-        Position = UDim2.fromOffset(14, 54), Size = UDim2.new(1, -28, 0, 164),
-        BackgroundTransparency = 1, Visible = false, Parent = card,
-    })
-    create("Frame", {
-        Size = UDim2.new(1, 0, 0, 1), BorderSizePixel = 0,
-        BackgroundColor3 = Theme.Stroke, Parent = body,
-    })
-    local function line(name, y)
-        label({
-            Position = UDim2.fromOffset(0, y), Size = UDim2.fromOffset(51, 20),
-            Text = name, TextSize = 12, TextColor3 = Theme.Muted, Parent = body,
-        })
-        return label({
-            Position = UDim2.fromOffset(52, y), Size = UDim2.new(1, -52, 0, 20),
-            Text = "", TextSize = 12, TextXAlignment = Enum.TextXAlignment.Right, Parent = body,
-        })
-    end
-    local privacy, server = line("Privacy", 8), line("Server", 31)
-    local function hover(button, object, normal, highlight)
-        button.MouseEnter:Connect(function() tween(object, { TextColor3 = highlight() }, 0.14) end)
-        button.MouseLeave:Connect(function() tween(object, { TextColor3 = normal() }, 0.18) end)
-    end
-    local function accent() return Theme.Accent end
-    local function white() return Theme.Text end
-    hover(header, title, white, accent)
-    local function copyButton(name, id)
-        local button = create("TextButton", {
-            Text = "", AutoButtonColor = false, BorderSizePixel = 0,
-            BackgroundColor3 = Theme.Surface3, BackgroundTransparency = 0.32, Parent = body,
-        })
-        skin.round(button, 10)
-        local caption = label({
-            Position = UDim2.fromOffset(11, 5), Size = UDim2.new(1, -44, 0, 15),
-            Text = "Copy " .. name, TextSize = 11, TextColor3 = Theme.Accent, Parent = button,
-        })
-        label({
-            Position = UDim2.fromOffset(11, 20), Size = UDim2.new(1, -44, 0, 18),
-            Text = tostring(id), TextSize = 13, FontFace = Fonts.Bold, Parent = button,
-        })
-        glowIcon(button, "copy", Theme.Accent, UDim2.new(1, -27, 0.5, 0))
-        hover(button, caption, accent, white)
-        button.Activated:Connect(function() w:CopyToClipboard(tostring(id), name) end)
-        return button
-    end
-    local place = copyButton("Place ID", game.PlaceId)
-    local universe = copyButton("Universe ID", game.GameId)
-    local expanded, generation, stacked = false, 0, nil
-    local function resize(duration)
-        tween(card, { Size = UDim2.new(1, 0, 0, expanded and (stacked and 224 or 172) or 54) }, duration)
-    end
-    local function fit()
-        local narrow = card.AbsoluteSize.X / math.max(w.Scale.Scale, 0.01) < 374
-        if narrow == stacked then return end
-        stacked = narrow
-        place.Position = UDim2.fromOffset(0, 60)
-        universe.Position = narrow and UDim2.fromOffset(0, 112) or UDim2.new(0.5, 4, 0, 60)
-        place.Size = narrow and UDim2.new(1, 0, 0, 44) or UDim2.new(0.5, -4, 0, 44)
-        universe.Size = place.Size
-        resize(0)
-    end
-    card:GetPropertyChangedSignal("AbsoluteSize"):Connect(fit)
-    fit()
-    local function update(token)
-        if token ~= generation or not expanded or w._destroyed or not card.Parent then return end
-        if w.Open and w.CurrentTab == w.Home then
-            privacy.Text = (w._hideName and "Name hidden" or "Name shown")
-                .. "  ·  " .. (w._hideAvatar and "Avatar hidden" or "Avatar shown")
-            server.Text = ("%d/%d players  ·  %s old"):format(#Players:GetPlayers(), Players.MaxPlayers, formatDuration(workspace.DistributedGameTime))
-        end
-        task.delay(1, update, token)
-    end
-    header.Activated:Connect(function()
-        expanded, generation = not expanded, generation + 1
-        body.Visible = expanded
-        title.Text = expanded and "Hide details" or "Open full details"
-        arrow:Set(expanded)
-        resize(0.18)
-        if not expanded then return end
-        local token = generation
-        update(token)
-        task.delay(0.2, function()
-            if token ~= generation or w._destroyed or not card.Parent or w.CurrentTab ~= w.Home then return end
-            local top = card.AbsolutePosition.Y - list.AbsolutePosition.Y
-            local overflow = top + card.AbsoluteSize.Y - list.AbsoluteWindowSize.Y
-            if overflow > 0 and top > 0 then
-                local delta = math.min(top, overflow + 8) / math.max(w.Scale.Scale, 0.01)
-                tween(list, { CanvasPosition = list.CanvasPosition + Vector2.new(0, delta) }, 0.16)
-            end
-        end)
-    end)
-end
-
--- The portrait stays still. Drift the light behind it within a rounded mask.
-function Library.DecoratePortrait(radial)
-    if not radial or not radial.Parent or radial:FindFirstChild("Silk") then return end
-    local backdrop = radial.Parent
-    local base = create("UIGradient", {
-        Name="Depth", Rotation=68,
-        Color=ColorSequence.new(Color3.fromRGB(156,163,201),Color3.new(1,1,1)), Parent=backdrop,
-    })
-    local sweep = create("UIGradient", {
-        Name="Silk", Rotation=20,
-        Color=ColorSequence.new({
-            ColorSequenceKeypoint.new(0,Color3.fromRGB(151,165,211)),
-            ColorSequenceKeypoint.new(.32,Color3.fromRGB(233,241,255)),
-            ColorSequenceKeypoint.new(.59,Color3.new(1,1,1)),
-            ColorSequenceKeypoint.new(1,Color3.fromRGB(198,166,214)),
-        }),
-        Transparency=NumberSequence.new({
-            NumberSequenceKeypoint.new(0,.36), NumberSequenceKeypoint.new(.46,0),
-            NumberSequenceKeypoint.new(.73,.085), NumberSequenceKeypoint.new(1,.35),
-        }),Parent=radial,
-    })
-    local flecks={}
-    for i, point in ipairs({Vector2.new(.16,.68),Vector2.new(.26,.25),Vector2.new(.84,.40),Vector2.new(.75,.75)}) do
-        local pixel = i%2==0 and 2 or 3
-        local star = create("Frame", {
-            Name="Spark", BackgroundTransparency=.55, BorderSizePixel=0, Rotation=45,
-            Size=UDim2.fromOffset(pixel,pixel), AnchorPoint=Vector2.new(.5,.5),
-            Position=UDim2.fromScale(point.X,point.Y), Parent=backdrop,
-        })
-        flecks[i]={star,point}
-    end
-    local function tint()
-        local color=radial.ImageColor3:Lerp(Color3.new(1,1,1),.59)
-        for _,item in ipairs(flecks) do item[1].BackgroundColor3=color end
-    end
-    radial:GetPropertyChangedSignal("ImageColor3"):Connect(tint)
-    tint()
-    radial.Size,radial.Position=UDim2.fromScale(1,1),UDim2.fromScale(.5,.5)
-    local last
-    return function(now, index, hovered)
-        if last and now-last < .04 then return end
-        last=now
-        local phase=now*.88 + index*1.17
-        local s,c=math.sin(phase),math.cos(phase)
-        sweep.Offset=Vector2.new(.23*s,.08*c)
-        base.Rotation=68+12*c
-        radial.ImageTransparency=hovered and .01 or .09+.04*c
-        for i,item in ipairs(flecks) do
-            local t = phase*(.65+i*.06)+i*1.85
-            local star,origin=item[1],item[2]
-            star.Position=UDim2.fromScale(origin.X+.032*math.sin(t),origin.Y+.12*math.cos(t))
-            star.BackgroundTransparency=math.clamp(.69+.23*math.sin(t*1.85)-(hovered and .14 or 0),.2,.95)
-        end
-    end
-end
-
--- Position the light on an unclipped layer. Copy the actual displayed color
--- (including a health tween or a rarity change) instead of guessing thresholds.
-Library.AngelLights = {
-    Welcome={290,216,.115}, Metric={94,58,.155}, Graph={1.42,56,.12},
-    Active={108,54,.175}, Stripe={68,66,.15}, Rarity={108,40,.115},
-    Selection={98,53,.18}, Chip={84,44,.105}, Icon={56,49,.10},
-}
-function Library.AngelLight(host, role, from, property, point, visible)
-    local spec=Library.AngelLights[role]
-    local id="Aura_"..role
-    local old=host:FindFirstChild(id)
-    if old then return old end
-    local size=spec[1]<2 and UDim2.new(spec[1],0,0,spec[2]) or UDim2.fromOffset(spec[1],spec[2])
-    local glow=create("ImageLabel",{
-        Name=id, BackgroundTransparency=1, Active=false, Selectable=false,
-        Image=Library.AngelBloomAsset() or Assets.Glow, Size=size, Position=point,
-        ImageTransparency=1-spec[3], AnchorPoint=Vector2.new(.5,.5), ZIndex=0, Parent=host,
-    })
-    local function color() glow.ImageColor3=from[property] end
-    color()
-    local link=from:GetPropertyChangedSignal(property):Connect(color)
-    local shown
-    if visible then
-        local function sync() glow.Visible=visible.Visible end
-        sync()
-        shown=visible:GetPropertyChangedSignal("Visible"):Connect(sync)
-    end
-    glow.Destroying:Connect(function()
-        link:Disconnect()
-        if shown then shown:Disconnect() end
-    end)
-    return glow
-end
-
-function Library.StyleAngelLights(w)
-    local list=w.Home and w.Home.List
-    local member=list and list:FindFirstChild("Membership",true)
-    if member then
-        local banner=member.Parent
-        local page=w.Home._page
-        local spill=Library.AngelLight(page,"Welcome",w._indicatorPill,"BackgroundColor3",UDim2.fromOffset(76,107))
-        local function follow()
-            local offset=(banner.AbsolutePosition-page.AbsolutePosition)/math.max(.01,w.Scale.Scale)
-            spill.Position=UDim2.fromOffset(offset.X+57,offset.Y+52)
-            spill.ImageTransparency=1-.115*math.clamp((offset.Y+25)/88,0,1)
-        end
-        banner:GetPropertyChangedSignal("AbsolutePosition"):Connect(follow)
-        follow()
-    end
-    local stats=list and list:FindFirstChild("LiveStats",true)
-    if stats then
-        for _, cell in ipairs(stats:GetChildren()) do
-            if not cell:IsA("Frame") then continue end
-            local value,graph
-            for _,item in ipairs(cell:GetChildren()) do
-                if item:IsA("TextLabel") then
-                    if item.RichText and item.TextXAlignment~=Enum.TextXAlignment.Right then value=item end
-                    if item.Text=="FPS" or item.Text=="Ping" then graph=true end
-                end
-            end
-            if graph and value then
-                Library.AngelLight(cell,"Metric",value,"TextColor3",UDim2.fromOffset(25,40))
-                Library.AngelLight(cell,"Graph",value,"TextColor3",UDim2.new(.5,0,1,-17))
-            end
-        end
-    end
-    for _,tab in ipairs(w.Tabs) do
-        if tab.Name~="Priority" then continue end
-        for _,stripe in ipairs(tab._page:GetDescendants()) do
-            if stripe.Name=="Current" and stripe:IsA("Frame") then
-                local row=stripe.Parent
-                Library.AngelLight(row,"Active",stripe,"BackgroundColor3",UDim2.new(1,-37,.5,0),stripe)
-                Library.AngelLight(row,"Stripe",stripe,"BackgroundColor3",UDim2.new(0,4,.5,0),stripe)
-            end
-        end
-    end
-end
-
--- One selection treatment for enemy, boss, map and fighter grids.
-function Library.StyleAngelCard(button,check,order,name,tag,health,hpIcon,count,opts)
-    if button:GetAttribute("AngelCard") then return end
-    button:SetAttribute("AngelCard",true)
-    local tick=check:FindFirstChildOfClass("ImageLabel")
-    local rankBorder=order:FindFirstChildOfClass("UIStroke")
-    if rankBorder then rankBorder.Enabled=false end
-    check.Position=UDim2.new(1,-12,0,12)
-    order.BackgroundTransparency=1
-    order.ZIndex=5
-    order.AnchorPoint=Vector2.new(1,0)
-    order.Position=UDim2.new(1,-15,0,12)
-    order.Size=UDim2.fromOffset(23,22)
-    order.FontFace,order.TextSize=Fonts.Bold,11
-    local function ranked()
-        check.Size=UDim2.fromOffset(order.Visible and 44 or 22,22)
-        order.TextColor3=check.TextColor3
-    end
-    local function ink()
-        if order.TextColor3~=check.TextColor3 then order.TextColor3=check.TextColor3 end
-    end
-    order:GetPropertyChangedSignal("Visible"):Connect(ranked)
-    order:GetPropertyChangedSignal("TextColor3"):Connect(ink)
-    check:GetPropertyChangedSignal("TextColor3"):Connect(ink)
-    ranked()
-    if tick then tick.Size=UDim2.fromOffset(14,14) end
-    local border=stroke(check,Theme.Background,.55)
-    local scale=create("UIScale",{Parent=check})
-    local selected=Library.AngelLight(button,"Selection",check,"BackgroundColor3",UDim2.new(1,-31,0,22),check)
-    selected.ZIndex=2
-    local wash=create("Frame",{
-        Name="SelectedFill", Size=UDim2.fromScale(1,1), BorderSizePixel=0, BackgroundColor3=Theme.Accent,
-        BackgroundTransparency=1, ZIndex=0, Parent=button,
-    })
-    corner(wash,UDim.new(0,10))
-    create("UIGradient",{Rotation=70,Transparency=NumberSequence.new(.9,0),Parent=wash})
-    local function state()
-        if check.Visible then
-            scale.Scale=.82
-            tween(scale,{Scale=1},.21,Enum.EasingStyle.Back)
-        end
-        tween(wash,{BackgroundTransparency=check.Visible and .90 or 1},.17)
-    end
-    check:GetPropertyChangedSignal("Visible"):Connect(state)
-    state()
-    name.FontFace,name.TextSize=Fonts.Bold,14
-    if opts.MapCards then return end
-    local offset=opts.Fighters and 8 or 0
-    name.Position=UDim2.fromOffset(11,105+offset)
-    tag.Position,tag.Size=UDim2.fromOffset(21,125+offset),UDim2.new(1,-27,0,14)
-    tag.FontFace,tag.TextSize=Fonts.Medium,11
-    local dot=create("Frame",{Name="Rarity",Position=UDim2.fromOffset(12,130+offset),
-        Size=UDim2.fromOffset(5,5),BackgroundColor3=tag.TextColor3,BorderSizePixel=0,Parent=button})
-    corner(dot,UDim.new(1,0))
-    tag:GetPropertyChangedSignal("TextColor3"):Connect(function() dot.BackgroundColor3=tag.TextColor3 end)
-    Library.AngelLight(button,"Rarity",tag,"TextColor3",UDim2.fromOffset(40,132+offset))
-    hpIcon.Position=UDim2.fromOffset(11,145+offset)
-    health.Position=UDim2.fromOffset(27,141+offset)
-    health.Size=UDim2.new(1,-84,0,19)
-    health.TextSize,health.FontFace=12,Fonts.Medium
-    count.Position=UDim2.new(1,-9,0,141+offset)
-    count.TextSize=11
-    if not opts.Fighters then
-        local function availability()
-            local nearby=string.match(count.Text,"^%d+ near$")~=nil
-            local color=nearby and Theme.Success or Theme.Muted
-            if count.TextColor3~=color then count.TextColor3=color end
-        end
-        count:GetPropertyChangedSignal("Text"):Connect(availability)
-        count:GetPropertyChangedSignal("TextColor3"):Connect(availability)
-        availability()
-    end
-    Library.AngelLight(button,"Chip",count,"TextColor3",UDim2.new(1,-28,0,151+offset),count)
-end
-
-function Library.StyleAngelRoster(sheet)
-    if sheet:GetAttribute("AngelRoster") then return end
-    sheet:SetAttribute("AngelRoster",true)
-    local footer=sheet:FindFirstChild("SelectionFooter")
-    if not footer then return end
-    local line=create("Frame",{Size=UDim2.new(1,0,0,90),BackgroundColor3=Theme.Accent,
-        BackgroundTransparency=.91,BorderSizePixel=0,ZIndex=0,Parent=sheet})
-    corner(line,UDim.new(0,12))
-    create("UIGradient",{Transparency=NumberSequence.new(0,1),Rotation=90,Parent=line})
-    for _,item in ipairs(footer:GetChildren()) do
-        if item:IsA("TextLabel") and item.Position.Y.Offset==10 then
-            item.FontFace,item.TextSize=Fonts.Bold,14
-        end
-    end
-    for _,item in ipairs(sheet:GetChildren()) do
-        if item:IsA("TextLabel") and item.TextSize==18 then item.FontFace=Fonts.Bold end
-    end
-end
-
--- Keep the layout at its settled dimensions. A single progress value drives
--- both directions, including a reversal before the previous tween finishes.
-function Library.StyleAngelMotion(w)
-    w._angelMotionTimes={Open=.43,Close=.22}
-    if w._angelAperture or not w._fader then return end
-    w._angelAperture=true
-    local native,mask,body=w.Toggle,w._fader,w.Body
-    local full, center=UDim2.fromScale(1,1), UDim2.fromScale(.5,.5)
-    local sequence, moving, motion=0,false,nil
-    local radius=mask:FindFirstChildOfClass("UICorner") or corner(mask,UDim.new(0,10))
-    local progress=create("NumberValue",{Name="Expansion",Value=w.Open and 1 or 0,Parent=mask})
-    local veil=create("Frame",{
-        Name="IntroTint",Size=full,BackgroundColor3=Theme.Background,BorderSizePixel=0,
-        BackgroundTransparency=1,Active=false,ZIndex=15,Visible=false,Parent=mask,
-    })
-    local emblem=create("ImageLabel",{
-        Name="Mark",Size=UDim2.fromOffset(30,30),AnchorPoint=Vector2.new(.5,.5),
-        Position=center,BackgroundTransparency=1,ImageColor3=Theme.Accent,ZIndex=2,Parent=veil,
-    })
-    applyIcon(emblem,w._logoIcon,true)
-    local halo=Library.AngelLight(veil,"Icon",emblem,"ImageColor3",center)
-    halo.Size=UDim2.fromOffset(145,103)
-    local edge=stroke(mask,Theme.Accent,1)
-    local function smooth(x)
-        x=math.clamp(x,0,1)
-        return x*x*(3-2*x)
-    end
-    local function draw(p)
-        -- Width leads height, with a slow approach to the final bounds.
-        local width=1-(1-p)^3.7
-        local height=1-(1-p)^2.65
-        local show=smooth((p-.075)/.32)
-        local mark=smooth((p-.06)/.19)
-        local fade=smooth(p/.16)
-        local x0=math.min(.32,78/math.max(1,body.Size.X.Offset))
-        local y0=math.min(.26,48/math.max(1,body.Size.Y.Offset))
-        mask.Size=UDim2.fromScale(x0+(1-x0)*width,y0+(1-y0)*height)
-        mask.Position=UDim2.new(.5,0,.5,math.round((1-height)*14))
-        radius.CornerRadius=UDim.new(0,math.round(24+(Library._radius(10)-24)*width))
-        mask.GroupTransparency=.68*(1-fade)
-        veil.Visible=show<1
-        veil.BackgroundTransparency=show
-        emblem.ImageTransparency=mark
-        halo.ImageTransparency=.68+.32*mark
-        edge.Transparency=.56+.44*smooth(p/.65)
-        w.Shadow.ImageTransparency=1-(1-w._shadowRest)*smooth((p-.25)/.65)
-    end
-    progress.Changed:Connect(function(value)
-        if moving and not w._destroyed then draw(value) end
-    end)
-    local function settle(open)
-        moving=false
-        if not open then w.Root.Visible=false end
-        body.Parent=w.Root
-        body.AnchorPoint,body.Position,body.Size=Vector2.zero,UDim2.new(),full
-        mask.Visible,veil.Visible=false,false
-        mask.AnchorPoint,mask.Position,mask.Size=Vector2.zero,UDim2.new(),full
-        mask.GroupTransparency=open and 0 or 1
-        edge.Transparency=1
-        radius.CornerRadius=UDim.new(0,Library._radius(10))
-        w.Shadow.ImageTransparency=open and w._shadowRest or 1
-    end
-    function w:Toggle(open)
-        if self._destroyed then return end
-        if not self._introDone or self.Minimized or self._ghost or self._resizeActive then
-            return native(self,open)
-        end
-        if open==nil then open=not self.Open end
-        if self.Open==open then return end
-        sequence+=1
-        local ticket=sequence
-        self._fadeGeneration=(self._fadeGeneration or 0)+1
-        if motion then motion:Cancel();motion=nil end
-        if not moving then
-            local size=self.Root.AbsoluteSize/math.max(.01,self.Scale.Scale)
-            body.Size=UDim2.fromOffset(math.round(size.X),math.round(size.Y))
-            body.AnchorPoint,body.Position=Vector2.new(.5,.5),center
-            mask.AnchorPoint=Vector2.new(.5,.5)
-            progress.Value=open and 0 or 1
-            body.Parent=mask
-            moving=true
-        end
-        self.Open=open
-        self:_refreshToggleButton()
-        self:_refreshBackdrop(open)
-        if not open then self:_closePopups() end
-        self._bodyAlpha=open and 0 or 1
-        draw(progress.Value)
-        mask.Visible,self.Root.Visible=true,true
-        local target=open and 1 or 0
-        local times=self._angelMotionTimes
-        local duration=math.max(.05,(open and times.Open or times.Close)*math.abs(target-progress.Value))
-        motion=tween(progress,{Value=target},duration,Enum.EasingStyle.Linear)
-        motion.Completed:Once(function()
-            if ticket~=sequence or self._destroyed then return end
-            motion=nil
-            settle(open)
-        end)
-        return nil
-    end
-end
-
-function Library.StyleAngelText(root)
-    if root:GetAttribute("AngelText") then return end
-    root:SetAttribute("AngelText",true)
-    local function soften(v)
-        if not (v:IsA("TextLabel") or v:IsA("TextButton") or v:IsA("TextBox")) then return end
-        if v.TextStrokeTransparency<1 or (v:IsA("TextButton") and v.Text=="") then return end
-        local function tint() v.TextStrokeColor3=v.TextColor3 end
-        tint()
-        -- The built-in text stroke is composited several times. Keep it faint
-        -- and follow text changes, including statistics and custom theme colors.
-        v.TextStrokeTransparency=.986
-        v:GetPropertyChangedSignal("TextColor3"):Connect(tint)
-    end
-    for _,v in ipairs(root:GetDescendants()) do soften(v) end
-    root.DescendantAdded:Connect(soften)
-end
-
--- This extension lives in FlowUI's own scope. Its original buttons, hit
--- targets, tab scroller, selection tween and keyboard handling stay in use.
-do
-    local indigo = table.clone(Library.ThemePresets.Default)
-    for name, hex in pairs({
-        Background="0C0D15", Surface="10111B", Surface2="131520", Surface3="212432",
-        Stroke="292C3F", StrokeHover="4B5072", Accent="96A1FF", AccentDark="727FF6",
-        Text="F3F4FD", Muted="AAADC3",
-    }) do
-        indigo[name] = Color3.fromHex(hex)
-    end
-    Library.ThemePresets["Angel Indigo"] = indigo
-    for _, preset in pairs(Library.ThemePresets) do
-        for _, key in ipairs({ "Success", "Warning", "Error" }) do
-            if not preset[key] then preset[key] = Library.ThemePresets.Default[key] end
-        end
-    end
-
-    local skin = {}
-    function skin.round(gui, px)
-        local c = gui:FindFirstChildOfClass("UICorner") or corner(gui)
-        local base = px / 1.6
-        Library._cornerBases[c] = base
-        c.CornerRadius = UDim.new(0, Library._radius(base))
-        return c
-    end
-
-    local mask
-    function skin.glow(parent, color, size, position, alpha, layer)
-        if not mask then mask = Library.AngelBloomAsset() or Assets.Glow end
-        return create("ImageLabel", {
-            Name = "AngelBloom", AnchorPoint = Vector2.new(0.5, 0.5),
-            Size = size, Position = position, BackgroundTransparency = 1,
-            Image = mask, ImageTransparency = alpha, ImageColor3 = color,
-            Active = false, Selectable = false, ZIndex = layer or 0, Parent = parent,
-        })
-    end
-
-    local function brand(w)
-        local header = w.Sidebar:FindFirstChild("Header")
-        local logo = header and header:FindFirstChildOfClass("ImageLabel")
-        if not logo then return end
-        header.Size = UDim2.new(1, 0, 0, 84)
-        for _, child in ipairs(header:GetChildren()) do
-            if child:IsA("TextLabel") then child.Visible = false end
-        end
-        skin.glow(header, Theme.Accent, UDim2.fromOffset(108, 100), UDim2.fromScale(0.5, 0.51), 0.87)
-        local plate = create("Frame", {
-            Name = "AngelMark", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5),
-            Size = UDim2.fromOffset(46, 46), BorderSizePixel = 0, BackgroundColor3 = Theme.Background, Parent = header,
-        })
-        skin.round(plate, 14)
-        stroke(plate, Theme.StrokeHover, 0.51)
-        logo.Parent, logo.AnchorPoint = plate, Vector2.new(0.5, 0.5)
-        logo.Size, logo.Position = UDim2.fromOffset(31, 31), UDim2.fromScale(0.5, 0.5)
-        skin.glow(plate, Theme.Accent, UDim2.fromOffset(46, 46), logo.Position, 0.82)
-    end
-
-    local function profile(w)
-        local card = w.Profile
-        if not card then return end
-        local avatar = card:FindFirstChildOfClass("Frame")
-        if not avatar then return end
-        for _, line in ipairs(w.Sidebar:GetChildren()) do
-            if line:IsA("Frame") and line.Size.Y.Offset == 1 and line.AnchorPoint.Y == 1 then
-                line.Position, line.Size = UDim2.new(0.5,0,1,-95), UDim2.new(1,-28,0,1)
-            end
-        end
-        card.Size = UDim2.new(1, -16, 0, 80)
-        card.BackgroundTransparency = 1
-        local edge = card:FindFirstChildOfClass("UIStroke")
-        if edge then edge.Enabled = false end
-        avatar.AnchorPoint, avatar.Position = Vector2.new(0.5, 0), UDim2.new(0.5,0,0,5)
-        avatar.Size = UDim2.fromOffset(40,40)
-        local ring = avatar:FindFirstChildOfClass("UIStroke")
-        if ring then tween(ring, {Color = Theme.Accent, Transparency = 0.18, Thickness = 1.4}, 0) end
-        local aura = skin.glow(card, Theme.Accent, UDim2.fromOffset(88,74), UDim2.new(0.5,0,0,25), 0.82)
-        for _, child in ipairs(card:GetChildren()) do
-            if child:IsA("TextLabel") then
-                local display = child.Position.Y.Offset < 0
-                child.Position = UDim2.fromOffset(2, display and 49 or 65)
-                child.Size = UDim2.new(1,-4,0,display and 16 or 14)
-                child.TextXAlignment, child.TextSize = Enum.TextXAlignment.Center, display and 12 or 10
-                child.TextTruncate = Enum.TextTruncate.AtEnd
-                if not display then
-                    -- The native game title is resolved asynchronously and may
-                    -- include long launch notices. Show the short title here.
-                    child.Visible = false
-                    label({
-                        Position = child.Position, Size = child.Size, Text = w.Title,
-                        TextSize = 10, TextColor3 = Theme.Muted, FontFace = Fonts.Regular,
-                        TextXAlignment = Enum.TextXAlignment.Center, Parent = card,
-                    })
-                end
-            elseif child:IsA("ImageLabel") and child ~= aura then
-                child.Visible = false
-            end
-        end
-        card.MouseEnter:Connect(function() tween(aura, {ImageTransparency = 0.64}, 0.16) end)
-        card.MouseLeave:Connect(function() tween(aura, {ImageTransparency = 0.82}, 0.22) end)
-    end
-
-    local function rail(w)
-        brand(w)
-        profile(w)
-        local gap = 4
-        local list, stack, indicator = w.TabList, w._tabStack, w.Indicator
-        local layout = stack:FindFirstChildOfClass("UIListLayout")
-        layout.Padding = UDim.new(0, gap)
-        list.Position = UDim2.fromOffset(0, 86)
-        list.Size = UDim2.new(1, 0, 1, -(86 + (w.Profile and 101 or 12)))
-        stack.Position, stack.Size = UDim2.fromOffset(8, 3), UDim2.new(1, -16, 0, 0)
-        skin.round(indicator, 13)
-        stroke(indicator, Theme.StrokeHover, 0.48)
-        local highlight = skin.glow(indicator, Theme.Accent, UDim2.fromOffset(84,60), UDim2.new(0.5,0,0.35,0), 0.79)
-        local icons = {}
-        for _, tab in ipairs(w.Tabs) do
-            local visual, icon, caption = tab._visual, tab._icon, tab._label
-            skin.round(visual, 13)
-            caption.TextSize = 12
-            if not icon then continue end
-            icon.Size = UDim2.fromOffset(21, 21)
-            icon.Position = UDim2.new(0.5,0,0.35,0)
-            local aura = skin.glow(visual, Theme.Accent, UDim2.fromOffset(61, 56), icon.Position, 0.80)
-            local function tint()
-                local active = w.CurrentTab == tab
-                tween(aura, {ImageTransparency = active and 0.65 or 0.80}, 0.16)
-                tween(icon, {ImageColor3 = active and Theme.Accent or Theme.Muted}, 0.18)
-            end
-            onTheme(aura, tint)
-            tab._page:GetPropertyChangedSignal("Visible"):Connect(tint)
-            tab._button.MouseEnter:Connect(function()
-                if w.CurrentTab ~= tab then tween(aura, {ImageTransparency = 0.68}, 0.15) end
-            end)
-            tab._button.MouseLeave:Connect(tint)
-            table.insert(icons, {icon, aura, caption})
-        end
-        local tall, horizontal
-        local function fit()
-            local width = w.SidebarWidth
-            local height = math.clamp(math.floor((list.AbsoluteSize.Y / math.max(0.01, w.Scale.Scale) - 6 + gap)
-                / math.max(1, #w.Tabs)) - gap, 52, 68)
-            local wide = width >= 156
-            if height == tall and horizontal == wide then return end
-            tall, horizontal = height, wide
-            local point = wide and UDim2.new(0,24,0.5,0) or UDim2.new(0.5,0,0.35,0)
-            highlight.Position = point
-            indicator.Size = UDim2.new(1,-16,0,height)
-            for _, tab in ipairs(w.Tabs) do tab._button.Size = UDim2.new(1,0,0,height) end
-            for _, info in ipairs(icons) do
-                local icon, aura, caption = info[1], info[2], info[3]
-                icon.Position, aura.Position = point, point
-                caption.TextXAlignment = wide and Enum.TextXAlignment.Left or Enum.TextXAlignment.Center
-                caption.Position = wide and UDim2.new(0,46,0.5,-9) or UDim2.new(0,2,0.60,-1)
-                caption.Size = UDim2.new(1,wide and -50 or -4,0,18)
-            end
-            if w.CurrentTab then
-                indicator.Position = UDim2.fromOffset(8, 3 + (w.CurrentTab._button.LayoutOrder - 1) * (height + gap))
-            end
-        end
-        fit()
-        list:GetPropertyChangedSignal("AbsoluteSize"):Connect(fit)
-        task.defer(function()
-            if w._destroyed or not w.CurrentTab then return end
-            fit()
-            w:_placeIndicator(w.CurrentTab)
-            w:_scrollTabIntoView(w.CurrentTab)
-        end)
-    end
-
-    function Library.StyleAngelWindow(w)
-        if w.Body:GetAttribute("AngelStyled") then return end
-        w.Body:SetAttribute("AngelStyled", true)
-        rail(w)
-        if w.Island then
-            skin.glow(w.Island, Theme.Accent, UDim2.fromOffset(196, 166), UDim2.fromOffset(6, 10), 0.83)
-        end
-        for _, tab in ipairs(w.Tabs) do
-            local page, title = tab._page, tab._title
-            if tab == w.Home then title.Text = w.AngelBrand or "Angel Hub" end
-            title.TextSize, title.FontFace = 18, Fonts.Bold
-            title.Position = UDim2.fromOffset(tab._titleX, 11)
-            local sub = label({
-                Position = UDim2.fromOffset(tab._titleX, 33), Size = UDim2.fromOffset(174, 14), TextSize = 11,
-                TextColor3 = Theme.Muted, Text = tab == w.Home and w.Title or w.AngelBrand or "Angel Hub", Parent = page,
-            })
-            local function fitTitle()
-                sub.Size = UDim2.new(1, title.Size.X.Offset, 0, 14)
-            end
-            title:GetPropertyChangedSignal("Size"):Connect(fitTitle)
-            fitTitle()
-            skin.glow(page, Theme.Accent, UDim2.fromOffset(58, 56), UDim2.fromOffset(34, 31), 0.76)
-            if tab._sub then Library.StyleAngelTabs(tab, skin) end
-        end
-        for _, box in ipairs(w.Content:GetDescendants()) do
-            if box.Name ~= "Groupbox" or not box:IsA("CanvasGroup") then continue end
-            local header = box:FindFirstChildOfClass("TextButton")
-            if not header then continue end
-            for _, child in ipairs(header:GetChildren()) do
-                if child:IsA("ImageLabel") and child.AnchorPoint.X == 0 then
-                    skin.glow(header, Theme.Accent, UDim2.fromOffset(50,44), UDim2.new(0,21,0.5,0), 0.76, 1)
-                    break
-                end
-            end
-        end
-        Library.StyleAngelHome(w, skin)
-        Library.StyleAngelDetails(w, skin)
-        Library.StyleAngelLights(w)
-        Library.FinishAngelEdges(w, skin)
-        Library.StyleAngelText(w.Gui)
-        Library.StyleAngelMotion(w)
-    end
-end
-
-
--- CreateUiPresets({Config, Controls?, Changed?}) returns a control factory.
--- Call .toggle(group, key, options), .slider(...) or .dropdown(...).
--- The caller owns Config and Controls. Changed(key, value) is optional.
-Library.CreateUiPresets = (function()
--- Shared config, persistence flags, normalization, and control registration.
-return function(deps)
-    assert(type(deps) == "table" and type(deps.Config) == "table", "UiPresets needs Config")
-    local config, registry = deps.Config, deps.Controls or {}
-    local presets = {}
-    local internal = { Default = true, Store = true, RegistryKey = true, Callback = true }
-    local methods = {
-        toggle = { Method = "CreateToggle", Current = "CurrentValue" },
-        slider = { Method = "CreateSlider", Current = "CurrentValue" },
-        dropdown = { Method = "CreateDropdown", Current = "CurrentOption" },
-    }
-    local function finite(value)
-        return type(value) == "number" and value == value and value > -math.huge and value < math.huge
-    end
-    local function normalize(kind, value, options)
-        if kind == "toggle" then return value == true end
-        if kind == "dropdown" then
-            local values = options.Options or {}
-            if table.find(values, value) then return value end
-            return table.find(values, options.Default) and options.Default or values[1]
-        end
-        local minimum, maximum = options.Min or 0, options.Max or 100
-        local increment = options.Increment or 1
-        assert(finite(minimum) and finite(maximum) and maximum >= minimum, "Invalid slider limits")
-        assert(finite(increment) and increment > 0, "Invalid slider increment")
-        local number = tonumber(value)
-        if not finite(number) then number = tonumber(options.Default) end
-        if not finite(number) then number = minimum end
-        number = math.clamp(number, minimum, maximum)
-        return math.clamp(minimum + math.floor((number - minimum) / increment) * increment, minimum, maximum)
-    end
-    local function create(kind, group, key, options)
-        options = options or {}
-        assert(type(key) == "string" and key ~= "", "UiPresets needs a config key")
-        local store = options.Store or config
-        local value = store[key]
-        if value == nil then value = options.Default end
-        value = normalize(kind, value, options)
-        store[key] = value
-        local params = {}
-        for name, property in pairs(options) do
-            if not internal[name] then params[name] = property end
-        end
-        local descriptor = methods[kind]
-        params.Flag = options.Flag or key
-        params[descriptor.Current] = value
-        params.Callback = function(changed)
-            changed = normalize(kind, changed, options)
-            store[key] = changed
-            if options.Callback then options.Callback(changed, key) end
-            if deps.Changed then deps.Changed(key, changed) end
-        end
-        local control = group[descriptor.Method](group, params)
-        -- The callback must validate against refreshed choices, including late catalog entries.
-        if kind == "dropdown" and type(control.Refresh) == "function" then
-            local refresh = control.Refresh
-            function control:Refresh(values, ...)
-                options.Options = values or {}
-                return refresh(self, options.Options, ...)
-            end
-        end
-        local registryKey = options.RegistryKey
-        if registryKey ~= false then registry[registryKey or key] = control end
-        return control
-    end
-    function presets.toggle(group, key, options) return create("toggle", group, key, options) end
-    function presets.slider(group, key, options) return create("slider", group, key, options) end
-    function presets.dropdown(group, key, options) return create("dropdown", group, key, options) end
-    return presets
-end
-end)()
-
--- CreateTargetPreview(group, window, isQuest) returns render(record). Pass nil to clear.
--- Supply Name plus optional Model, Map, Tier, Health, MaxHealth, Distance, Count, InRange.
--- Numeric Done and Total show progress in quest mode.
-Library.CreateTargetPreview = (function()
--- Farm and Quests share the native target card and its fitted 3D camera.
-local palette = {
-    common="A7B9D2", uncommon="4EE69B", rare="52A4FF", epic="B972FF",
-    legendary="FFCA53", mythical="FF6F99", secret="F56FE8",
-}
-return function(group, window, isQuest)
-    local library = Library
-    local card = group:CreateEnemyTargetCard({ Name = isQuest and "Quest target" or "Farm target" })
-    local root = card._frame
-    local view = root:FindFirstChildOfClass("ViewportFrame")
-    local bar = root:FindFirstChildOfClass("Frame")
-    local titles, values, header = {}, {}, {}
-    for _, label in ipairs(root:GetChildren()) do
-        if not label:IsA("TextLabel") then continue end
-        local y = label.Position.Y.Offset
-        if y < 115 then
-            header[y] = label
-        else
-            local row = 1 + (y-115)/21
-            if label.AnchorPoint.X == 1 then values[row] = label else titles[row] = label end
-        end
-    end
-    local name, sub, hp = header[12], header[39], header[61]
-    if not (view and bar and name and sub and hp and values[4] and titles[4]) then
-        return function(data) card:Set(data or {}) end
-    end
-    local function object(class, parent, props)
-        local gui = Instance.new(class)
-        for key, value in pairs(props) do gui[key] = value end
-        gui.Parent = parent
-        return gui
-    end
-    local function round(parent, r)
-        object("UICorner", parent, { CornerRadius = UDim.new(0, r) })
-    end
-    local panel = object("Frame", root, {
-        Name="Portrait", Position=UDim2.fromOffset(13,10), Size=UDim2.fromOffset(104,98),
-        BorderSizePixel=0, ClipsDescendants=true,
-    })
-    round(panel,10)
-    local rim = object("UIStroke",panel,{Transparency=.56})
-    local bloom = window.Gui:FindFirstChild("Aura_Welcome",true)
-    local texture = library and library.RarityRadialAsset and library.RarityRadialAsset()
-    local radial = object("ImageLabel",panel,{
-        Name="RarityRadialTexture", AnchorPoint=Vector2.new(.5,.5), Position=UDim2.fromScale(.5,.5),
-        BackgroundTransparency=1, Image=texture or (bloom and bloom.Image) or "",
-        ScaleType=Enum.ScaleType.Stretch, Size=UDim2.fromScale(1,1), ZIndex=1,
-    })
-    round(radial,10)
-    local animate = library and library.DecoratePortrait and library.DecoratePortrait(radial)
-    if animate then
-        local conn = RunService.Heartbeat:Connect(function()
-            if not window.Open or not window.Gui.Enabled then return end
-            local node = view
-            while node and node ~= window.Gui do
-                if node:IsA("GuiObject") and not node.Visible then return end
-                node = node.Parent
-            end
-            if node then animate(os.clock(), isQuest and 2 or 1, false) end
-        end)
-        root.Destroying:Once(function() conn:Disconnect() end)
-    end
-    view.Parent, view.BackgroundTransparency, view.ZIndex = panel, 1, 3
-    view.Position, view.Size = UDim2.new(), UDim2.fromScale(1,1)
-    view.Ambient, view.LightColor = Color3.new(.72,.72,.72), Color3.new(1,1,1)
-    local placeholder = object("TextLabel",panel,{
-        BackgroundTransparency=1, ZIndex=3, Text="", Size=UDim2.fromScale(1,1),
-        TextSize=24, FontFace=name.FontFace,
-    })
-    local function align(label, y, height, size, minimum)
-        label.Position,label.Size = UDim2.fromOffset(130,y),UDim2.new(1,-143,0,height)
-        label.TextSize=size
-        label.TextWrapped=false
-        label.TextXAlignment=Enum.TextXAlignment.Left
-        label.TextTruncate=Enum.TextTruncate.AtEnd
-        object("UITextSizeConstraint",label,{MaxTextSize=size,MinTextSize=minimum})
-        label.TextScaled=true
-    end
-    align(name,24,24,17,11)
-    name.FontFace=Font.new(name.FontFace.Family,Enum.FontWeight.SemiBold)
-    align(sub,46,17,12,10)
-    align(hp,65,25,19,11)
-    hp.FontFace=Font.new(name.FontFace.Family,Enum.FontWeight.Bold)
-    local tier = object("TextLabel",root,{Name="Tier",Text="",FontFace=name.FontFace,BackgroundTransparency=1})
-    align(tier,8,16,10,9)
-    bar.Position, bar.Size = UDim2.fromOffset(130,94), UDim2.new(1,-144,0,6)
-    local fill = bar:FindFirstChildOfClass("Frame")
-    local glow = object("ImageLabel",root,{
-        Name="HealthGlow", AnchorPoint=Vector2.new(.5,.5), Active=false,
-        BackgroundTransparency=1,Image=bloom and bloom.Image or "",ImageTransparency=.87,
-        Size=UDim2.fromOffset(0,0),ZIndex=0,
-    })
-    local function fitGlow()
-        local scale = math.max(.05,window.Scale.Scale)
-        local width = math.min(hp.AbsoluteSize.X,hp.TextBounds.X)/scale
-        local height = hp.TextBounds.Y/scale
-        glow.Position = UDim2.fromOffset(hp.Position.X.Offset + width*.5,
-            hp.Position.Y.Offset + hp.Size.Y.Offset*.5)
-        glow.Size = UDim2.fromOffset(width*1.32+18, height*2.5+8)
-        glow.ImageColor3 = hp.TextColor3
-        glow.Visible = hp.Visible and width>0
-    end
-    for _, property in ipairs({"TextBounds","AbsoluteSize","Position","Visible","TextColor3"}) do
-        hp:GetPropertyChangedSignal(property):Connect(fitGlow)
-    end
-    for i=1,4 do titles[i].Visible,values[i].Visible=false,false end
-    local hint, count = titles[4], values[4]
-    hint.Position,hint.Size,hint.TextSize=UDim2.fromOffset(14,116),UDim2.new(.7,-14,0,18),12
-    count.Position,count.Size,count.TextSize=UDim2.new(1,-14,0,116),UDim2.new(.3,0,0,18),13
-    local goal=object("Frame",root,{Position=UDim2.fromOffset(14,139),Size=UDim2.new(1,-28,0,4),BorderSizePixel=0,BackgroundTransparency=.85})
-    local completed=object("Frame",goal,{BorderSizePixel=0,Size=UDim2.new()})
-    round(goal,3)
-    round(completed,3)
-    local previous, lastWidth, lastAccent, lastInk
-    local keys = {"Name","Map","Health","MaxHealth","Distance","InRange","Model","Tier","Done","Total","Count"}
-    return function(data)
-        if not root.Parent then return end
-        data = data or {}
-        local accent=window._indicatorPill and window._indicatorPill.BackgroundColor3 or name.TextColor3
-        local width = root.AbsoluteSize.X / math.max(window.Scale.Scale,.05)
-        local edge = math.clamp(math.floor(width*.32),76,104)
-        local ink = fill and fill.BackgroundColor3 or Color3.fromRGB(95,236,171)
-        local changed = not previous or edge~=lastWidth or accent~=lastAccent or ink~=lastInk
-        if not changed then
-            for _,key in ipairs(keys) do if previous[key] ~= data[key] then changed=true;break end end
-        end
-        if not changed then return end
-        previous,lastWidth,lastAccent,lastInk=table.clone(data),edge,accent,ink
-        card:Set(data)
-        local present=data.Name~=nil
-        local rarity=tostring(data.Tier or "")
-        local color=palette[rarity:lower()] and Color3.fromHex(palette[rarity:lower()]) or accent
-        panel.BackgroundColor3=Color3.fromRGB(6,8,14):Lerp(color,.19)
-        panel.Size = UDim2.fromOffset(edge,98)
-        radial.ImageColor3=color:Lerp(Color3.new(1,1,1),.08)
-        rim.Color,tier.TextColor3,placeholder.TextColor3=color,color,color
-        panel.Visible=present
-        view.Visible=present and data.Model~=nil and view:FindFirstChildOfClass("WorldModel")~=nil
-        placeholder.Visible=not view.Visible
-        placeholder.Text=present and data.Name:sub(1,1) or ""
-        for _,field in ipairs({tier,name,sub,hp,bar}) do
-            local left=present and edge+26 or 14
-            field.Position=UDim2.fromOffset(left,field.Position.Y.Offset)
-            field.Size=UDim2.new(1,-left-14,0,field.Size.Y.Offset)
-        end
-        tier.Text=rarity:upper()
-        name.Text=data.Name or (isQuest and "Choose a quest" or "Select enemies")
-        name.Position=UDim2.fromOffset(present and edge+26 or 14,present and 24 or 10)
-        local meters=data.Distance and (" · %d studs"):format(math.floor(data.Distance+.5)) or ""
-        sub.Text=(data.Map or "")..meters
-        hp.Visible=present and (data.Health~=nil or data.MaxHealth~=nil)
-        if hp.Visible and not data.Health then hp.Text="Max HP  "..(hp.Text:match(" / (.*)$") or "—")
-        elseif hp.Visible and not data.MaxHealth then hp.Text=hp.Text:gsub(" / .+$","") end
-        hp.TextColor3=ink:Lerp(Color3.fromRGB(64,255,175),.43)
-        fitGlow()
-        bar.Visible=hp.Visible and data.Health~=nil and data.MaxHealth~=nil and (tonumber(data.MaxHealth) or 0)>0
-        local progress=isQuest and data.Done~=nil and data.Total~=nil and data.Total>0
-        hint.Visible=present and (progress or data.Count~=nil or data.InRange~=nil)
-        count.Visible=hint.Visible
-        hint.Text=progress and "Quest progress" or data.InRange~=nil and "In range" or "Nearby"
-        count.Text=progress and ("%d / %d"):format(data.Done,data.Total) or tostring(data.InRange or data.Count or "")
-        goal.Visible=progress==true
-        if progress then
-            completed.Size=UDim2.fromScale(math.clamp(data.Done/data.Total,0,1),1)
-            goal.BackgroundColor3,completed.BackgroundColor3=accent,accent
-        end
-        root.Size=UDim2.new(1,0,0,not present and 44 or progress and 153 or hint.Visible and 138 or 118)
-    end
-end
-end)()
-
--- CreatePreviewCarousel(page, window, isQuest, onCreated?) returns render(items, activeIndex?).
--- Give each item a stable Id. Follow selects the current one-based index.
--- The optional onCreated(group) receives the new group before the card is created.
-function Library.CreatePreviewCarousel(page, window, quest, onCreated)
-    local box = page:AddRightGroupbox({Name = quest and "Quest target" or "Target preview", Icon="crosshair"})
-    if onCreated then onCreated(box) end
-    local paint = Library.CreateTargetPreview(box, window, quest)
-    local index, entries, last, active, manual = 1, {}, "", nil, false
-    local function show(offset)
-        if #entries == 0 then return end
-        if offset then
-            manual = true
-            index = (index - 1 + offset) % #entries + 1
-        else
-            manual, index = false, active or 1
-        end
-        paint(entries[index])
-    end
-    local buttons = box:CreateButtonRow({Buttons={
-        {Name = "‹  Prev", Callback = function() show(-1) end},
-        {Name = "Follow", Callback = function() show() end},
-        {Name = "Next  ›", Callback = function() show(1) end},
-    }})
-    return function(items, autoIndex)
-        items = items or {}
-        local keys = {}
-        for i, item in ipairs(items) do keys[i] = tostring(item.Id or item.Name or i) end
-        local stamp = table.concat(keys, "\0")
-        if last ~= stamp then manual, last = false, stamp end
-        entries, active = items, math.clamp(math.floor(tonumber(autoIndex) or 1), 1, math.max(1, #items))
-        if not manual then index = active end
-        buttons:SetVisible(#items > 1)
-        paint(items[index])
-    end
-end
-
--- CreateStarBanner(window, labelFrame) returns render(world, near, started).
--- Supply a label and a world record containing Id, Name and Image, or nil to clear.
-Library.CreateStarBanner = (function()
--- Uses only the selected world's thumbnail and the current window palette.
-return function(window, labelFrame)
-    local function create(kind, parent, properties)
-        local object = Instance.new(kind)
-        for key, value in pairs(properties) do object[key] = value end
-        object.Parent = parent
-        return object
-    end
-    local function round(object)
-        create("UICorner", object, { CornerRadius = UDim.new(0, 12) })
-    end
-    labelFrame.AutomaticSize = Enum.AutomaticSize.None
-    labelFrame.Size, labelFrame.Text = UDim2.new(1, 0, 0, 120), ""
-    local previous = labelFrame:FindFirstChild("StarWorld")
-    if previous then previous:Destroy() end
-    local z = labelFrame.ZIndex + 1
-    local art = create("ImageLabel", labelFrame, {
-        Name = "StarWorld", Position = UDim2.fromOffset(1, 5), Size = UDim2.new(1, -2, 0, 110),
-        ScaleType = Enum.ScaleType.Crop, BorderSizePixel = 0, Image = "", ZIndex = z,
-    })
-    round(art)
-    local rim = create("UIStroke", art, { Transparency = .70 })
-    local shade = create("Frame", art, {
-        BackgroundColor3 = Color3.fromRGB(8, 10, 18), BorderSizePixel = 0,
-        Size = UDim2.fromScale(1, 1), ZIndex = z+1,
-    })
-    round(shade)
-    create("UIGradient", shade, {
-        Rotation = -19, Transparency = NumberSequence.new({
-            NumberSequenceKeypoint.new(0, .03), NumberSequenceKeypoint.new(.44, .19),
-            NumberSequenceKeypoint.new(.80, .59), NumberSequenceKeypoint.new(1, .73),
-        }),
-    })
-    local function text(x, y, height, size)
-        return create("TextLabel", art, {
-            BackgroundTransparency = 1, Position = UDim2.fromOffset(x, y), Size = UDim2.new(1, -x-14, 0, height),
-            TextXAlignment = Enum.TextXAlignment.Left, TextTruncate = Enum.TextTruncate.AtEnd,
-            TextColor3 = Color3.fromRGB(250, 251, 255), TextSize = size, Font = Enum.Font.GothamBold,
-            Text = "", ZIndex = z+3,
-        })
-    end
-    local line = create("Frame", art, {
-        Position = UDim2.fromOffset(16, 45), Size = UDim2.fromOffset(16, 3), BorderSizePixel = 0, ZIndex = z+3,
-    })
-    round(line)
-    local caption = text(39, 38, 17, 11)
-    local title = text(15, 56, 35, 24)
-    title.TextScaled = true
-    create("UITextSizeConstraint", title, { MinTextSize = 13, MaxTextSize = 24 })
-    local number = text(0, 0, 110, 78)
-    number.TextXAlignment, number.TextTransparency, number.ZIndex = Enum.TextXAlignment.Right, .87, z+2
-
-    local lastImage, lastName, lastId, lastTone, lastState
-    local function refresh(world, near, started)
-        if not art.Parent then return end
-        local image = world and type(world.Image) == "string" and world.Image or ""
-        local id = world and tonumber(world.Id)
-        local name = world and world.Name or "Choose a world"
-        local accent = window._indicatorPill and window._indicatorPill.BackgroundColor3 or labelFrame.TextColor3
-        local state = started and 2 or near and 1 or 0
-        if image==lastImage and name==lastName and id==lastId and accent==lastTone and state==lastState then return end
-        local code = id and string.format("%02d", id) or ""
-        local ink = accent:Lerp(Color3.new(1, 1, 1), .45)
-        if lastImage ~= image then art.Image = image end
-        art.BackgroundColor3 = Color3.fromRGB(25, 27, 38):Lerp(accent, .56)
-        rim.Color, rim.Transparency = accent, ({ .69, .43, .22 })[state+1]
-        line.BackgroundColor3, line.Size = ink, UDim2.fromOffset(16, 3+state)
-        number.Text, number.Visible = code, image == "" and id ~= nil
-        caption.TextColor3, caption.Text = ink, id and "WORLD  "..code or "AUTO STAR"
-        title.Text = name
-        lastImage, lastName, lastId, lastTone, lastState = image, name, id, accent, state
-    end
-    refresh(nil)
-    return refresh
-end
-end)()
-
--- CreateItemStyle({Window, ReadRoster, Palette?}, controlsById, rosterLabel) returns refresh(activeId).
--- ReadRoster() supplies an ordered array of {name = string, card = stableId, view = optionalViewportFrame}.
--- Called on creation and at most once per second on refresh. The label must be a TextLabel.
--- For each control ID, Palette[id] can supply {iconGroupName, hexColor}.
-Library.CreateItemStyle = (function()
--- Display copies are private to the widget. The caller owns its records and source viewports.
-return function(deps, controls, roster)
-    local w = deps.Window
-    local readRoster = assert(deps.ReadRoster, "CreateItemStyle needs ReadRoster")
-    local function make(class, parent, props)
-        local obj = Instance.new(class)
-        for k,v in pairs(props) do obj[k] = v end
-        obj.Parent = parent
-        return obj
-    end
-    local function box(parent, name, size, position, radius)
-        local frame = make("Frame",parent,{Name=name, Size=size, Position=position,
-            BackgroundTransparency=.87, BorderSizePixel=0, ZIndex=parent.ZIndex+1})
-        make("UICorner",frame,{CornerRadius=UDim.new(0,radius)})
-        return frame
-    end
-    local function caption(parent,text)
-        return make("TextLabel",parent,{Size=UDim2.fromScale(1,1), Text=text, TextSize=11,
-            FontFace=roster.FontFace, BackgroundTransparency=1, TextTruncate=Enum.TextTruncate.AtEnd,
-            TextColor3=roster.TextColor3, ZIndex=parent.ZIndex+3})
-    end
-    local function accent()
-        return w._indicatorPill and w._indicatorPill.BackgroundColor3 or roster.TextColor3
-    end
-    local assets, rows = {}, {}
-    for _, tab in ipairs(w.Tabs) do
-        for _, sub in ipairs(tab._subTabs or {}) do
-            for _, group in ipairs(sub._groupboxes or {}) do
-                if group._frame then assets[group.Name]=group._frame:FindFirstChildWhichIsA("ImageLabel", true) end
-            end
-        end
-    end
-    local palette = deps.Palette or {}
-    for id, control in pairs(controls) do
-        local header = control._frame:FindFirstChildOfClass("TextButton")
-        local title = header and header:FindFirstChildOfClass("TextLabel")
-        local spec = palette[id] or {title and title.Text, "90A7E4"}
-        if title and spec and not header:FindFirstChild("ModeBadge") then
-            local icon = assets[spec[1]]
-            local badge = box(header,"ModeBadge",UDim2.fromOffset(22,22),UDim2.new(0,14,.5,-11),7)
-            local stripe = box(header,"ModeActive",UDim2.fromOffset(3,16),UDim2.new(0,4,.5,-8),2)
-            local glyph = icon and make("ImageLabel",badge,{Image=icon.Image, ImageRectOffset=icon.ImageRectOffset,
-                ImageRectSize=icon.ImageRectSize, Position=UDim2.fromOffset(4,4), Size=UDim2.fromOffset(14,14),
-                ScaleType=Enum.ScaleType.Fit, BackgroundTransparency=1, ZIndex=badge.ZIndex+1}) or caption(badge,title.Text:sub(1,1))
-            local pad = make("UIPadding",title,{})
-            local function fit()
-                badge.Visible=title.AbsoluteSize.X >= 98*(w.Scale and w.Scale.Scale or 1)
-                pad.PaddingLeft=UDim.new(0,badge.Visible and 30 or 0)
-            end
-            title:GetPropertyChangedSignal("AbsoluteSize"):Connect(fit)
-            fit()
-            rows[id]={badge=badge, stripe=stripe, glyph=glyph, color=Color3.fromHex(spec[2])}
-        end
-    end
-
-    local slots = {}
-    roster.AutomaticSize = Enum.AutomaticSize.None
-    local function portrait(item, index)
-        local slot = box(roster,"Hero",UDim2.new(.25,-6,0,94),
-            UDim2.new((index-1)%4/4,3,0,7+math.floor((index-1)/4)*102),10)
-        slot.ClipsDescendants = true
-        make("UIGradient",slot,{Rotation=90,Transparency=NumberSequence.new(0,.8)})
-        local rim = make("UIStroke",slot,{Transparency=.74})
-        local bloom = w.Gui:FindFirstChild("Aura_Welcome",true)
-        local glow = bloom and make("ImageLabel",slot,{Image=bloom.Image, BackgroundTransparency=1,
-            ImageTransparency=.66, Size=UDim2.fromScale(1.8,1.25),Position=UDim2.fromScale(-.4,-.22),ZIndex=slot.ZIndex})
-        local source = item.view
-        local preview = source and source:IsA("ViewportFrame") and source.CurrentCamera
-            and source:FindFirstChildWhichIsA("BasePart", true) and source:Clone()
-        if preview then
-            for _, child in ipairs(preview:GetDescendants()) do
-                if child:IsA("LuaSourceContainer") then child:Destroy() end
-            end
-            preview.CurrentCamera = preview.CurrentCamera or item.view.CurrentCamera
-            preview.Size,preview.Position,preview.AnchorPoint=UDim2.new(1,-4,0,68),UDim2.fromOffset(2,3),Vector2.zero
-            preview.Visible,preview.BackgroundTransparency,preview.ZIndex=true,1,slot.ZIndex+1
-            preview.Parent=slot
-        else
-            local initial = caption(slot,item.name:sub(1,1))
-            initial.TextSize,initial.Size=24,UDim2.new(1,0,0,70)
-        end
-        local name = caption(slot,item.name)
-        name.Position,name.Size=UDim2.new(0,4,1,-24),UDim2.new(1,-8,0,20)
-        item.slot,item.rim,item.glow,item.label=slot,rim,glow,name
-        return item
-    end
-    local lastSize, lastInk, nextScan = -1, nil, 0
-    local function refreshRoster(now, tint)
-        if now < nextScan then return end
-        nextScan = now+1
-        local list = readRoster() or {}
-        if lastSize ~= #list then
-            roster.Size=UDim2.new(1,0,0,#list==0 and 26 or 14+102*math.ceil(#list/4))
-            roster.Text=#list==0 and "No heroes shown" or ""
-            lastSize=#list
-        end
-        for i=#slots,#list+1,-1 do slots[i].slot:Destroy();slots[i]=nil end
-        for i,item in ipairs(list) do
-            local old=slots[i]
-            if not old or old.card~=item.card or old.view~=item.view or old.name~=item.name then
-                if old then old.slot:Destroy() end
-                slots[i]=portrait({card=item.card, view=item.view, name=item.name},i)
-            end
-            local s=slots[i]
-            if s.tint~=tint or lastInk~=roster.TextColor3 then
-                s.slot.BackgroundColor3,s.rim.Color,s.label.TextColor3=tint,tint,roster.TextColor3
-                if s.glow then s.glow.ImageColor3=tint end
-                s.tint=tint
-            end
-        end
-        lastInk=roster.TextColor3
-    end
-    local lastMode,lastAccent
-    local function refresh(mode)
-        if not roster.Parent then return end
-        local tint=accent()
-        if mode~=lastMode or tint~=lastAccent then
-            for id,row in pairs(rows) do
-                local active=id==mode
-                local color=active and tint or row.color:Lerp(tint,.23)
-                row.stripe.BackgroundColor3,row.stripe.BackgroundTransparency,row.stripe.Visible=tint,0,active
-                row.badge.BackgroundColor3,row.badge.BackgroundTransparency=color,active and .72 or .88
-                row.glyph[row.glyph:IsA("ImageLabel") and "ImageColor3" or "TextColor3"]=color
-            end
-            lastMode,lastAccent=mode,tint
-        end
-        refreshRoster(os.clock(),tint)
-    end
-    refresh(nil)
-    return refresh
-end
-end)()
-
--- Styled entry point. The stock CreateWindow API is still available.
--- Create all tabs inside setup. The style is applied once, after layout construction.
-Library.AngelUIVersion = "1.0.0"
-
-function Library:CreateAngelWindow(options, setup)
-    local opts = table.clone(options or {})
-    assert(setup == nil or type(setup) == "function", "setup must be a function")
-    opts.DefaultTheme = opts.DefaultTheme or opts.Theme or "Angel Indigo"
-    opts.CornerRadius = opts.CornerRadius or 16
-    opts.Size = opts.Size or UDim2.fromOffset(874, 608)
-    opts.SidebarWidth = opts.SidebarWidth or 116
-    opts.Icon = opts.Icon or { Image = "rbxassetid://112157750201789", Tint = true }
-    if opts.Home == nil or opts.Home == true then
-        opts.Home = { Name = "Home", Stats = { "Players", "Friends", "Execs", "Session", "FPS", "Ping" } }
-    end
-    local w = self:CreateWindow(opts)
-    w.AngelBrand = opts.Brand or "Angel Hub"
-    if setup then
-        local ok, err = pcall(function()
-            setup(w, self)
-            if not w._destroyed then self.StyleAngelWindow(w) end
-        end)
-        if not ok then
-            pcall(w.Destroy, w, true)
-            error(err, 2)
-        end
-    end
-    return w
-end
-
--- If you build tabs after CreateAngelWindow returns, call this once at the end.
-function Window:ApplyAngelStyle()
-    if not self._destroyed then Library.StyleAngelWindow(self) end
-    return self
-end
-
--- This widget reports the order to the caller. It never starts any task.
--- Set options.Icons to a map from each item name to a Lucide icon.
-function Library.CreatePriorityPanel(page, options)
-    local opts = options or {}
-    local items = assert(opts.Items, "Priority panel needs Items")
-    local left = page:AddLeftGroupbox({Name = opts.Name or "Priority order", Icon = "list-ordered"})
-    local right = page:AddRightGroupbox({Name = opts.StatusName or "Current activity", Icon = "activity"})
-    left:CreateLabel({Text = "Drag to reorder. Highest priority runs first."})
-    local order = left:CreateOrderList({
-        Name = "Priority order", Items = items, Numbered = true, Arrows = false,
-        MaxRows = opts.MaxRows or 6, Flag = opts.Flag, RowHeight = 44, RowGap = 7,
-        Callback = opts.Callback,
-    })
-    local icons = {}
-    for _, key in ipairs(items) do
-        icons[key] = (opts.Icons and opts.Icons[key]) or "circle"
-    end
-    local paint = Library.StyleAngelPriority(left.List, right.List, order._frame, {
-        Icons = icons, Note = opts.Note,
-    })
-    local function render(name, detail, waiting)
-        if paint then paint(name or "Idle", detail or "", waiting or {}) end
-    end
-    render()
-    return order, render
 end
 
 return Library
 end)()
+
 end)()
-
--- BEGIN EXAMPLE
--- Demo models live in a detached folder. Only ViewportFrames display their copies.
--- The same card API accepts your own Model instances and record IDs.
-local function makePortrait(folder, name, hue, style)
-    local bot = Instance.new("Model")
-    bot.Name, bot.Parent = name, folder
-    local ink = Color3.fromHex("101729")
-    local ceramic = Color3.fromHex("E0E8F5")
-    local alloy = hue:Lerp(ink, 0.46)
-    local ice = hue:Lerp(Color3.new(1, 1, 1), 0.60)
-    local function part(id, x, y, z, sx, sy, sz, color, angle, bright)
-        local p = Instance.new("Part")
-        p.Name, p.Anchored, p.CanCollide, p.CastShadow = id, true, false, false
-        p.Color, p.Size = color, Vector3.new(sx, sy, sz)
-        p.CFrame = CFrame.new(x, y, z) * CFrame.Angles(0, 0, math.rad(angle or 0))
-        p.Material = bright and Enum.Material.Neon or Enum.Material.SmoothPlastic
-        p.Parent = bot
-        return p
-    end
-    local shell = style % 2 == 0 and ceramic or alloy
-    bot.PrimaryPart = part("Torso", 0, 0, 0, 1.58, 1.42, 0.94, ink)
-    part("Chest", 0, 0.21, -0.43, 1.54, 0.81, 0.29, shell)
-    part("Socket", 0, 0.18, -0.59, 0.49, 0.49, 0.11, ink, 45)
-    part("Core", 0, 0.18, -0.68, 0.30, 0.30, 0.08, hue, 45, true)
-    part("Collar", 0, 0.70, 0, 1.50, 0.17, 1.10, hue)
-    part("Head", 0, 1.54, 0, 1.86, 1.37, 1.19, shell)
-    part("Visor", 0, 1.47, -0.57, 1.79, 0.75, 0.28, ink)
-    part("Brow", 0, 1.94, -0.63, 1.91, 0.16, 0.25, hue)
-    part("Chin", 0, 0.99, -0.57, 0.74, 0.22, 0.18, alloy)
-    if style % 3 == 0 then
-        part("Strip", 0, 1.5, -0.74, 1.39, 0.13, 0.09, ice, 0, true)
-        part("Lens", 0, 1.5, -0.79, 0.32, 0.32, 0.11, hue, 45, true)
-    end
-    if style % 2 == 0 then
-        part("Crest", 0, 2.21, 0, 0.32, 0.46, 1.14, hue)
-    end
-    for _, side in ipairs({-1, 1}) do
-        local tilt = side * (style % 3) * 6
-        if style % 3 ~= 0 then
-            part("Eye", side*0.43, 1.48, -0.75, 0.42, 0.19, 0.08, ice, tilt, true)
-        end
-        part("Earpiece", side*1.00, 1.49, 0, 0.25, 0.72, 0.72, hue)
-        if style % 2 == 1 then
-            part("Fin", side*1.00, 2.02, 0, 0.16, 0.93, 0.32, shell, -side*19)
-            part("Tip", side*1.15, 2.45, 0, 0.18, 0.21, 0.34, ice, -side*19, true)
-        end
-        part("Arm", side*1.08, -0.15, 0, 0.51, 1.35, 0.76, alloy)
-        part("Shoulder", side*1.08, 0.38, 0, 0.65, 0.62, 1.03, shell, -side*10)
-        part("Band", side*1.08, 0.20, -0.54, 0.59, 0.12, 0.06, hue, -side*10)
-    end
-    return bot
+local player = game.Players.LocalPlayer
+local RS, Http = game:GetService("ReplicatedStorage"), game:GetService("HttpService")
+local config = {Worlds = {}}
+local configModule = RS:FindFirstChild("GameConfig")
+if configModule and configModule:IsA("ModuleScript") then
+    local identity = getthreadidentity()
+    setthreadidentity(3)
+    local configOK, loadedConfig = pcall(require, configModule)
+    setthreadidentity(identity)
+    if configOK and type(loadedConfig) == "table" then config = loadedConfig end
 end
-
-local function addGallery(window, ui)
-    local gallery = window:CreateTab({Name = "Gallery", Icon = "layout-grid"})
-    local page = gallery:CreateSubTab({Name = "Characters", Icon = "users"})
-    local filters = page:AddLeftGroupbox({Name = "Collection", Icon = "layers"})
-    local paint = ui.CreatePreviewCarousel(page, window, false)
-    local folder = Instance.new("Folder")
-    folder.Name = "PreviewModels"
-    window.Gui.Destroying:Once(function() folder:Destroy() end)
-
-    local worlds = {"Glass Harbor", "Orchid Summit"}
-    local records, byId = {}, {}
-    -- Name, rarity, paint, maximum HP, nearby count
-    local catalog = {
-        {"Pico", "Common", "A7B9D2", 3500, 3},
-        {"Fern", "Uncommon", "4EE69B", 35000, 2},
-        {"Ripple", "Rare", "52A4FF", 350000, 4},
-        {"Nova", "Epic", "B972FF", 2100000, 1},
-        {"Sol", "Legendary", "FFCA53", 14000000, 2},
-        {"Ember", "Mythical", "FF6F99", 45500000, 1},
-        {"Opal", "Secret", "F56FE8", 75000000000, 1},
-        {"Tide", "Rare", "5BD0F9", 112000000000, 0},
-    }
-    for i, spec in ipairs(catalog) do
-        local world = i <= 4 and 1 or 2
-        local entry = {
-            Id = "bot-" .. tostring(i), Name = spec[1], Tier = spec[2],
-            MaxHealth = spec[4], Count = spec[5], Category = worlds[world], Map = worlds[world],
-            World = worlds[world], SortWorld = world, Rank = i,
-            Model = makePortrait(folder, spec[1], Color3.fromHex(spec[3]), i),
-        }
-        records[i], byId[entry.Id] = entry, entry
+local folder = "FlowUIReview/" .. tostring(game.GameId) .. "/" .. tostring(player.UserId)
+local Window = Library:CreateWindow({
+    Name = "Example", LoadingSubtitle = "Loading",
+    ToggleUIKeybind = "RightControl",
+    ConfigurationSaving = { Enabled = true, FolderName = folder },
+    Home = { Discord = "discord.gg/example", Stats = { "Players", "Execs", "Session", "FPS", "Ping" } },
+})
+if type(STATE) == "table" and type(STATE.onCleanup) == "function" then STATE.onCleanup(function() Window:Destroy(true) end) end
+local Main = Window:CreateTab({Name = "Main", Icon = "swords"})
+local General = Main:CreateSubTab({Name = "Auto Enemie"})
+local MapsGroup = General:AddLeftGroupbox({Name = "Mapas", Icon = "map", PopOut = false})
+local MobsGroup = General:AddRightGroupbox({Name = "Mobs", Icon = "users", PopOut = false})
+local TargetGroup = General:AddLeftGroupbox({Name = "Alvo", Icon = "crosshair", PopOut = false})
+local Actions = General:AddRightGroupbox({Name = "Auto Enemie", Icon = "repeat", PopOut = false})
+local TargetCard = TargetGroup:CreateEnemyTargetCard()
+local Maps, Selector, toggle
+local enabled, distance, target, updates = false, 75, nil, 0
+local loadingConfig, syncingMaps = true, false
+local mapInfo, mapLabels, labelToId, allEnemies = {}, {}, {}, {}
+local selectedMaps, excludedMaps = {}, {}
+local policyPath = folder .. "/map-policy.json"
+if isfile(policyPath) then
+    local ok, saved = pcall(function() return Http:JSONDecode(readfile(policyPath)) end)
+    if ok and type(saved) == "table" then
+        for _, id in ipairs(saved.Selected or {}) do selectedMaps[tostring(id)] = true end
+        for _, id in ipairs(saved.Excluded or {}) do excludedMaps[tostring(id)] = true end
     end
-    local config = {DemoWorld = "All worlds", DemoHealth = 72, DemoCycle = false}
-    local presets = ui.CreateUiPresets({Config = config})
-    local selector
-    local active, elapsed = 1, 0
-    local function repaint()
-        if not selector or window._destroyed then return end
-        local cards = {}
-        for _, id in ipairs(selector:Get()) do
-            if byId[id] then
-                local item = table.clone(byId[id])
-                item.Health = math.floor(item.MaxHealth * config.DemoHealth / 100)
-                table.insert(cards, item)
+end
+local function ids(set)
+    local out = {}; for id, on in pairs(set) do if on then table.insert(out, id) end end
+    table.sort(out); return out
+end
+local function savePolicy()
+    pcall(writefile, policyPath, Http:JSONEncode({UserId = player.UserId, Selected = ids(selectedMaps), Excluded = ids(excludedMaps)}))
+end
+local function autoSave()
+    if loadingConfig or Window._destroyed then return end
+    Window:QueueAutoSave()
+end
+local function reconcileCurrent(selected, excluded, current)
+    current = tostring(current)
+    if not excluded[current] then selected[current] = true end
+end
+local templateModels, templateAt = {}, -math.huge
+local function catalog()
+    if os.clock() - templateAt > 10 then
+        templateAt = os.clock(); templateModels = {}
+        for _, object in ipairs(RS:GetDescendants()) do
+            if object:IsA("Model") and not templateModels[object.Name] then templateModels[object.Name] = object end
+        end
+    end
+    local maps, enemies, entries = {}, {}, {}
+    for index, world in pairs(config.Worlds or {}) do
+        if type(world) == "table" then
+            local id = tostring(index)
+            maps[id] = {Id = id, Name = tostring(world.Name or world.MapName or ("Mundo " .. id))}
+            for _, npc in pairs(world.NPCs or {}) do
+                if type(npc) == "table" then
+                    local npcId = tostring(npc.Id or npc.Name or npc.ModelName)
+                    local key = id .. ":" .. npcId
+                    local health = tonumber(npc.Health or npc.MaxHealth)
+                    local maxHP = health and health < math.huge and health * (tonumber(world.HealthMultiplier) or 1) or npc.Health or npc.MaxHealth
+                    local entry = {Id = key, NPCId = npcId, Name = tostring(npc.Name or npc.ModelName or npcId), World = id,
+                        Role = npc.Role or npc.Rarity or "Outros", MaxHealth = maxHP, Count = 0,
+                        Model = templateModels[npc.ModelName or npc.Name]}
+                    enemies[key] = entry
+                end
             end
         end
-        active = math.clamp(active, 1, math.max(#cards, 1))
-        paint(cards, active)
     end
-    local function updateFilter()
-        if not selector then return end
-        local visible, selected = {}, {}
-        for _, entry in ipairs(records) do
-            if config.DemoWorld == "All worlds" or config.DemoWorld == entry.Map then
-                table.insert(visible, entry)
-                if table.find(selector:Get(), entry.Id) then table.insert(selected, entry.Id) end
+    local container = workspace:FindFirstChild("LiveNPCs")
+    if container then
+        for _, npc in ipairs(container:GetChildren()) do
+            if npc:IsA("Model") and npc:GetAttribute("IsGameNPC") then
+                local world = tostring(npc:GetAttribute("WorldIndex") or 1)
+                local npcId = tostring(npc:GetAttribute("NPCId") or npc.Name)
+                local key = world .. ":" .. npcId
+                maps[world] = maps[world] or {Id = world, Name = "Mundo " .. world}
+                local entry = enemies[key] or {Id = key, NPCId = npcId, Name = npc.Name, World = world, Role = npc:GetAttribute("Role") or "Outros", Count = 0}
+                enemies[key] = entry
+                entry.MaxHealth = npc:GetAttribute("MaxHealth") or entry.MaxHealth
+                entry.Model = npc
+                if (tonumber(npc:GetAttribute("Health")) or 0) > 0 and not npc:GetAttribute("Defeated") then entry.Count += 1 end
             end
         end
-        selector:Refresh(visible)
-        if #selected == 0 and visible[1] then selected = {visible[1].Id} end
-        selector:Set(selected)
     end
-    presets.dropdown(filters, "DemoWorld", {
-        Name = "World", Options = {"All worlds", worlds[1], worlds[2]}, Callback = updateFilter,
-    })
-    selector = filters:CreateEnemySelector({
-        Name = "Characters", Enemies = records, Default = {"bot-3", "bot-4", "bot-1"},
-        Flag = "DemoSelection", WorldPages = true, ShowPriority = true, RememberPage = true,
-        EmptyLabel = "Choose characters", CompactRoster = true,
-        CurrentWorld = function() return config.DemoWorld == worlds[2] and worlds[2] or worlds[1] end,
-        Callback = function() active, elapsed = 1, 0; repaint() end,
-    })
-    local controls = page:AddLeftGroupbox({Name = "Preview controls", Icon = "sliders-horizontal"})
-    presets.slider(controls, "DemoHealth", {
-        Name = "Health", Min = 0, Max = 100, Increment = 1, Suffix = "%", Callback = repaint,
-    })
-    presets.toggle(controls, "DemoCycle", {Name = "Cycle selected characters"})
-    controls:CreateButtonRow({Buttons = {
-        {Name = "Select all", Callback = function()
-            local ids = {}
-            for _, e in ipairs(selector:GetEnemies()) do table.insert(ids, e.Id) end
-            selector:Set(ids)
-        end},
-        {Name = "Clear", Callback = function() selector:Set({}) end},
-    }})
-    repaint()
-    window:_listen("Render", function(dt)
-        if window._destroyed or not config.DemoCycle or not window.Open or window.CurrentTab ~= gallery then return end
-        elapsed += dt
-        if elapsed >= 3 then
-            active, elapsed = active % math.max(#selector:Get(), 1) + 1, 0
-            repaint()
-        end
-    end)
-
-    local missions = gallery:CreateSubTab({Name = "Quests", Icon = "scroll-text"})
-    local quest = missions:AddLeftGroupbox({Name = "Quest progress", Icon = "list-checks"})
-    local questPaint = ui.CreatePreviewCarousel(missions, window, true)
-    local goals = {}
-    for i, n in ipairs({5,6,7}) do
-        local entry = table.clone(records[n])
-        entry.Done, entry.Total = ({10, 4, 1})[i], 12
-        entry.Health = math.floor(entry.MaxHealth * 0.8)
-        goals[i] = entry
-    end
-    local function refreshGoals()
-        local current = 1
-        for i, goal in ipairs(goals) do if goal.Done < goal.Total then current = i; break end end
-        questPaint(goals, current)
-    end
-    for i, entry in ipairs(goals) do
-        quest:CreateSlider({
-            Name = entry.Name, Min = 0, Max = entry.Total, Increment = 1,
-            CurrentValue = entry.Done, Flag = "DemoGoal" .. i,
-            Callback = function(value) entry.Done = value; refreshGoals() end,
-        })
-    end
-    refreshGoals()
-
-    local priorities = gallery:CreateSubTab({Name = "Priority", Icon = "list-ordered"})
-    local renderOrder
-    local function showOrder(order)
-        if not renderOrder then return end
-        local waiting = {}
-        for i = 2, #order do waiting[i-1] = order[i] end
-        renderOrder(order[1], "Preview", waiting)
-    end
-    local order
-    order, renderOrder = ui.CreatePriorityPanel(priorities, {
-        Items = {"Explore", "Collect", "Research", "Build"}, Flag = "GalleryPriority",
-        Icons = { Explore = "compass", Collect = "package", Research = "book-open", Build = "hammer" },
-        Note = "Drag a row to see the active item and the queue update.", Callback = showOrder,
-    })
-    showOrder(order:Get())
-    return gallery
+    for _, entry in pairs(enemies) do table.insert(entries, entry) end
+    return maps, entries
 end
-
+local function visibleEnemies()
+    local out = {}; for _, entry in ipairs(allEnemies) do if selectedMaps[tostring(entry.World)] then table.insert(out, entry) end end
+    return out
+end
+local mapSignature
+local function refreshMaps()
+    mapInfo, allEnemies = catalog()
+    local current = tostring(player:GetAttribute("CurrentWorld") or 1)
+    mapInfo[current] = mapInfo[current] or {Id = current, Name = "Mundo " .. current}
+    local before = table.concat(ids(selectedMaps), ",")
+    reconcileCurrent(selectedMaps, excludedMaps, current)
+    local ordered = {}; for _, value in pairs(mapInfo) do table.insert(ordered, value) end
+    table.sort(ordered, function(a,b) return (tonumber(a.Id) or 0) < (tonumber(b.Id) or 0) end)
+    mapLabels, labelToId = {}, {}
+    local chosen = {}
+    for _, value in ipairs(ordered) do
+        local text = value.Id .. " · " .. value.Name
+        table.insert(mapLabels, text); labelToId[text] = value.Id
+        if selectedMaps[value.Id] then table.insert(chosen, text) end
+    end
+    if Maps then
+        local signature = table.concat(mapLabels, "\0")
+        syncingMaps = true
+        if signature ~= mapSignature then Maps:Refresh(mapLabels, true, true); mapSignature = signature end
+        local actual = Maps:Get()
+        if table.concat(actual, "\0") ~= table.concat(chosen, "\0") then Maps:Set(chosen, true) end
+        syncingMaps = false
+    end
+    if Selector then Selector:Refresh(visibleEnemies()) end
+    if before ~= table.concat(ids(selectedMaps), ",") then savePolicy() end
+end
+-- Mark an open layer before its own Escape listener closes it, so one Esc
+-- never closes a picker and navigates away from Main in the same keypress.
+Window:_listen("Began", function(input)
+    if input.KeyCode == Enum.KeyCode.Escape and ((Maps and Maps.Open) or (Selector and Selector.Open) or Window._dialog or Window._closePopup) then
+        Window._consumedKey, Window._consumedAt = input.KeyCode, os.clock()
+    end
+end)
+refreshMaps()
+local defaults = {}; for _, label in ipairs(mapLabels) do if selectedMaps[labelToId[label]] then table.insert(defaults, label) end end
+Maps = MapsGroup:CreateDropdown({Name = "Mapas", Options = mapLabels, MultipleOptions = true, CurrentOption = defaults, Stacked = false, Callback = function(values)
+    if syncingMaps or loadingConfig then return end
+    local nextSet = {}
+    for _, value in ipairs(values) do local id = labelToId[value]; if id then nextSet[id] = true end end
+    for id in pairs(selectedMaps) do if not nextSet[id] then excludedMaps[id] = true end end
+    for id in pairs(nextSet) do excludedMaps[id] = nil end
+    selectedMaps = nextSet
+    target = nil
+    savePolicy()
+    if Selector then Selector:Refresh(visibleEnemies()) end
+    autoSave()
+end})
+Selector = MobsGroup:CreateEnemySelector({Name = "Mobs", Enemies = visibleEnemies(), Flag = "SelectedEnemyIds", Callback = autoSave})
+Actions:CreateButton({Name = "Atualizar mapas", Icon = "refresh-cw", Callback = refreshMaps})
+toggle = Actions:CreateToggle({Name = "Simular Auto Enemie", CurrentValue = false, Flag = "SimulateEnemy", Callback = function(value) enabled = value; if not value then target = nil end; autoSave() end})
+Actions:CreateSlider({Name = "Distância", Min = 30, Max = 112, Increment = 1, CurrentValue = 75, Flag = "EnemyPreviewRange", Callback = function(value) distance = math.clamp(math.round(tonumber(value) or 75), 30, 112); autoSave() end})
 local function addLibraryShowcase(Window, Library)
 local LocalPlayer = game:GetService("Players").LocalPlayer
-local Main = Window:CreateTab({ Name = "Controls", Icon = "sliders-horizontal" })
+local Main = Window:CreateTab({ Name = "Example", Icon = "zap" })
 
 local General = Main:CreateSubTab({ Name = "General" })
 
@@ -22719,11 +20468,11 @@ local Advanced = Main:CreateSubTab({ Name = "Advanced" })
 local Profiles = Advanced:AddLeftGroupbox({ Name = "Profile", Icon = "user-cog" })
 
 Profiles:CreateInput({
-    Name = "Profile name",
-    PlaceholderText = "Aurora",
-    Flag = "DemoProfileName",
+    Name = "Webhook URL",
+    PlaceholderText = "https://",
+    Flag = "WebhookUrl",
     Callback = function(Text)
-        print("[Example] profile", Text)
+        print("[Example] webhook", Text)
     end,
 })
 
@@ -22777,6 +20526,7 @@ local Exclude = Filters:AddTab({ Name = "Exclude", Icon = "minus" })
 Exclude:CreateToggle({ Name = "Common Items", CurrentValue = false, Flag = "ExcludeCommon" })
 Exclude:CreateSlider({ Name = "Below Value", Range = { 0, 1000 }, Increment = 10, CurrentValue = 100, Flag = "ExcludeBelow" })
 
+Main:CreateSubTab({ Name = "Queue" }) -- an empty sub tab shows the empty state
 
 --------------------------------------------------------------------------------
 -- Status: live readouts. Pin = true also shows a value on the minimized island
@@ -23074,25 +20824,85 @@ Dialogs:CreateButton({
     end,
 })
 end
+addLibraryShowcase(Window, Library)
 
--- A unique registry key keeps this demo separate from other windows.
-local player = game:GetService("Players").LocalPlayer
-local window = Library:CreateAngelWindow({
-    Name = "FlowUI Example", Brand = "Angel Hub", LoadingSubtitle = "Component gallery",
-    ToggleUIKeybind = "RightControl", AllowMultiple = true,
-    Parent = player:WaitForChild("PlayerGui"),
-    ConfigurationSaving = {
-        Enabled = true, AutoSave = false,
-        FolderName = "AngelHub/FlowUIExample/" .. tostring(player.UserId),
-    },
-    Home = {
-        Name = "Home", Stats = {"Players", "Friends", "Execs", "Session", "FPS", "Ping"},
-        Discord = "https://discord.gg/WnXdbsrk4c", DiscordTitle = "Join the community",
-    },
-}, function(w, ui)
-    local gallery = addGallery(w, ui)
-    addLibraryShowcase(w, ui)
-    w:CreateSettingsTab()
-    w:SelectTab(gallery)
+local Settings = Window:CreateSettingsTab()
+local function back()
+    if Selector.Open then Selector:SetOpen(false)
+    elseif Maps.Open then Maps:SetOpen(false)
+    elseif Window._dialog then Window._dialog.Close()
+    elseif Window._closePopup then Window:_closePopups()
+    elseif Window.CurrentTab ~= Window.Home then Window:SelectTab(Window.Home) end
+end
+Window:_listen("Began", function(input)
+    if input.KeyCode ~= Enum.KeyCode.Escape then return end
+    if Window._consumedKey == input.KeyCode and os.clock() - (Window._consumedAt or 0) < 0.1 then return end
+    back()
 end)
-return window
+local timer, scanTimer, opened = 0, 0, false
+Window:_listen("Render", function(dt)
+    if Window._destroyed then return end
+    if not opened and Window._introDone then opened = true; Window:SelectTab(Main) end
+    scanTimer += dt
+    if scanTimer >= 1 then scanTimer = 0; refreshMaps() end
+    timer += dt; if timer < 0.25 then return end
+    timer = 0; updates += 1
+    local chosen = {}; for _, id in ipairs(Selector:Get()) do chosen[id] = true end
+    local root = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
+    local function valid(npc)
+        if not root or not npc or not npc.Parent or not npc:IsA("Model") then return false end
+        local world = tostring(npc:GetAttribute("WorldIndex") or 1)
+        local id = world .. ":" .. tostring(npc:GetAttribute("NPCId") or npc.Name)
+        local part = npc.PrimaryPart or npc:FindFirstChild("HumanoidRootPart")
+        return selectedMaps[world] and chosen[id] and part and world == tostring(player:GetAttribute("CurrentWorld") or 1)
+            and (tonumber(npc:GetAttribute("Health")) or 0) > 0 and not npc:GetAttribute("Defeated")
+            and (part.Position - root.Position).Magnitude <= distance
+    end
+    local inRange = 0
+    local container = workspace:FindFirstChild("LiveNPCs")
+    if not enabled or not valid(target) then target = nil end
+    if container then
+        for _, npc in ipairs(container:GetChildren()) do
+            if valid(npc) then
+                inRange += 1
+                if enabled and not target then target = npc end
+            end
+        end
+    end
+    if target then
+        local world = tostring(target:GetAttribute("WorldIndex") or 1)
+        TargetCard:Set({Name = target.Name, Model = target, Health = target:GetAttribute("Health"), MaxHealth = target:GetAttribute("MaxHealth"),
+            State = "Simulando", Subtitle = "Prévia do alvo selecionado", Map = mapInfo[world] and mapInfo[world].Name,
+            Distance = (target:GetPivot().Position - root.Position).Magnitude, InRange = inRange})
+    else
+        TargetCard:Set({State = enabled and "Aguardando" or "Parado", Subtitle = not enabled and "Simulação inativa" or #Selector:Get() == 0 and "Selecione os mobs" or "Nenhum selecionado no alcance", InRange = inRange})
+    end
+end)
+env.FlowUIReview = {
+    Library = Library, Window = Window, Main = Main, General = General, Settings = Settings,
+    Maps = Maps, Selector = Selector, Toggle = toggle, TargetCard = TargetCard, Refresh = refreshMaps,
+    Back = back, Detect = function() return allEnemies end,
+    SetMaps = function(worldIds)
+        local requested = {}; for _, id in ipairs(worldIds) do requested[tostring(id)] = true end
+        local labels = {}; for _, label in ipairs(mapLabels) do if requested[labelToId[label]] then table.insert(labels, label) end end
+        Maps:Set(labels)
+    end,
+    TestMapPolicy = function()
+        local selected, excluded = {}, {}
+        reconcileCurrent(selected, excluded, "4"); assert(selected["4"])
+        selected["4"], excluded["4"] = nil, true
+        reconcileCurrent(selected, excluded, "4"); assert(not selected["4"])
+        reconcileCurrent(selected, excluded, "5"); assert(selected["5"])
+        excluded["4"] = nil; reconcileCurrent(selected, excluded, "4"); assert(selected["4"])
+        return true
+    end,
+    SimulationSnapshot = function()
+        return {Enabled = enabled, Target = target and target.Name, Distance = distance, Updates = updates, Destroyed = Window._destroyed,
+            Selected = Selector:Get(), Maps = ids(selectedMaps), Excluded = ids(excludedMaps), MapCount = #mapLabels, EnemyCount = #allEnemies,
+            CurrentWorld = tostring(player:GetAttribute("CurrentWorld") or 1), Dim = Window._backdropDim == true}
+    end,
+}
+Window:LoadAutoload()
+loadingConfig = false
+savePolicy()
+print("[FlowUI Review] maps, mobs and simulation ready")
