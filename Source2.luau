@@ -16879,7 +16879,8 @@ end
 -- clipping frame expands; one progress value also supports mid-flight reversal.
 function Library.StyleAngelMotion(w)
     if w._angelAperture or not w._fader then return end
-    w._angelMotionTimes={Open=.34,Close=.19}
+    w._angelMotionTimes={Open=.30,Close=.16}
+    w._angelMotionVersion=2
     w._angelAperture=true
     local native,mask,body=w.Toggle,w._fader,w.Body
     local full, center=UDim2.fromScale(1,1), UDim2.fromScale(.5,.5)
@@ -16896,13 +16897,6 @@ function Library.StyleAngelMotion(w)
         Name="IntroTint",Size=full,BackgroundColor3=Theme.Background,BorderSizePixel=0,
         BackgroundTransparency=1,Active=false,ZIndex=15,Visible=false,Parent=clip,
     })
-    local emblem=create("ImageLabel",{
-        Name="Mark",Size=UDim2.fromOffset(30,30),AnchorPoint=Vector2.new(.5,.5),
-        Position=center,BackgroundTransparency=1,ImageColor3=Theme.Accent,ZIndex=2,Parent=veil,
-    })
-    applyIcon(emblem,w._logoIcon,true)
-    local halo=Library.AngelLight(veil,"Icon",emblem,"ImageColor3",center)
-    halo.Size=UDim2.fromOffset(145,103)
     local edge=stroke(clip,Theme.Accent,1)
     local function smooth(x)
         x=math.clamp(x,0,1)
@@ -16913,22 +16907,19 @@ function Library.StyleAngelMotion(w)
         return 1-2*math.round((1-fraction)*extent*.5)/extent
     end
     local function draw(p)
-        -- Width leads height, with a slow approach to the final bounds.
-        local width=1-(1-p)^3.7
-        local height=1-(1-p)^2.65
-        local show=smooth((p-.075)/.32)
-        local mark=smooth((p-.06)/.19)
-        local fade=smooth(p/.16)
+        -- A quick opening stroke settles gently; the canvas keeps its pixel size.
+        local width=1-(1-p)^3.4
+        local height=1-(1-p)^2.8
+        local show=smooth((p-.08)/.54)
+        local fade=smooth(p/.28)
         local pixels=w.Root.AbsoluteSize
         clip.Size=UDim2.fromScale(snap(x0+(1-x0)*width,pixels.X),snap(y0+(1-y0)*height,pixels.Y))
-        radius.CornerRadius=UDim.new(0,math.round(24+(restRadius-24)*width))
-        mask.GroupTransparency=.68*(1-fade)
+        radius.CornerRadius=UDim.new(0,16+(restRadius-16)*width)
+        mask.GroupTransparency=.24*(1-fade)
         veil.Visible=show<1
         veil.BackgroundTransparency=show
-        emblem.ImageTransparency=mark
-        halo.ImageTransparency=.68+.32*mark
-        edge.Transparency=.56+.44*smooth(p/.65)
-        w.Shadow.ImageTransparency=1-(1-w._shadowRest)*smooth((p-.25)/.65)
+        edge.Transparency=.8+.2*smooth(p/.7)
+        w.Shadow.ImageTransparency=1-(1-w._shadowRest)*smooth((p-.2)/.75)
     end
     progress.Changed:Connect(function(value)
         if moving and not w._destroyed then draw(value) end
@@ -16961,7 +16952,7 @@ function Library.StyleAngelMotion(w)
             body.Size=UDim2.fromOffset(math.round(size.X),math.round(size.Y))
             body.AnchorPoint,body.Position=Vector2.new(.5,.5),center
             mask.AnchorPoint,mask.Position,mask.Size=Vector2.zero,UDim2.new(),full
-            x0,y0=math.min(.32,78/math.max(1,body.Size.X.Offset)),math.min(.26,48/math.max(1,body.Size.Y.Offset))
+            x0,y0=math.clamp(112/math.max(1,body.Size.X.Offset),.12,.2),math.clamp(72/math.max(1,body.Size.Y.Offset),.14,.24)
             restRadius=Library._radius(10)
             progress.Value=open and 0 or 1
             body.Parent=clip
@@ -17778,6 +17769,7 @@ end
 Library.AngelPresentationVersion = 2
 Library.PotionRefillVersion = 1
 Library.TeamManualVersion = 1
+Library.AngelMotionVersion = 2
 Library.AngelModules = {}
 -- FarmView
 Library.AngelModules.createFarmView = (function()
@@ -18898,7 +18890,7 @@ return function(window, _dimensions)
     local clip = window._angelMotionClip or mask
     local times = window._angelMotionTimes
     local oldOpen, oldClose = times and times.Open, times and times.Close
-    if times then times.Open, times.Close = .34, .19 end
+    if times then times.Open, times.Close = .30, .16 end
     local ornaments = {}
     for _, child in ipairs(root:GetChildren()) do
         if child.Name == "OuterLight" or child.Name == "FocusLight" or child == window._grip then
