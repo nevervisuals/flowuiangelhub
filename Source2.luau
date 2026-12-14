@@ -34,9 +34,7 @@ local function normalize(source, map)
         end
     end
     for from, to in pairs(map or {}) do
-        if opts[to] == nil and opts[from] ~= nil then
-            opts[to] = opts[from]
-        end
+        if opts[to] == nil and opts[from] ~= nil then opts[to] = opts[from] end
     end
     if opts.Range then
         opts.Min = opts.Min or opts.Range[1]
@@ -59,56 +57,32 @@ local function finishElement(tab, opts, element, frame, kind)
     local searchText = opts.Name or opts.Text or opts.Title
     element._searchName = type(searchText) == "string" and searchText or ""
     element._searchKey = string.lower(element._searchName)
-    if tab and tab._items then
-        table.insert(tab._items, element)
-    end
+    if tab and tab._items then table.insert(tab._items, element) end
     if opts.Flag then
         Library.Flags[opts.Flag] = element
-        if window then
-            window:_flagCreated(opts.Flag, element)
-        end
+        if window then window:_flagCreated(opts.Flag, element) end
     end
     element._userVisible = opts.Visible ~= false
-    function element:IsVisible()
-        return element._userVisible
-    end
+    function element:IsVisible() return element._userVisible end
     function element:_isShown()
         return element._userVisible and not element._dependHidden and not (tab and tab._userVisible == false)
     end
     function element:SetVisible(visible)
         visible = visible and true or false
-        if visible == element._userVisible or element._destroyed then
-            return
-        end
+        if visible == element._userVisible or element._destroyed then return end
         element._userVisible = visible
         if not visible then
-            if element._onHide then
-                element._onHide()
-            end
-            if element.Open and type(element.SetOpen) == "function" then
-                element:SetOpen(false)
-            end
+            if element._onHide then element._onHide() end
+            if element.Open and type(element.SetOpen) == "function" then element:SetOpen(false) end
         end
-        if frame then
-            frame.Visible = visible and not element._dependHidden
-        end
-        if window then
-            window._controlsDirty = true
-        end
+        if frame then frame.Visible = visible and not element._dependHidden end
+        if window then window._controlsDirty = true end
     end
-    if frame and not element._userVisible then
-        frame.Visible = false
-    end
+    if frame and not element._userVisible then frame.Visible = false end
     -- Disabled: dimmed under a cover that swallows input.
-    function element:SetDisabled(disabled)
-        Library._setDisabled(element, frame, disabled)
-    end
-    function element:IsDisabled()
-        return element.Disabled == true
-    end
-    if opts.Disabled == true then
-        element:SetDisabled(true)
-    end
+    function element:SetDisabled(disabled) Library._setDisabled(element, frame, disabled) end
+    function element:IsDisabled() return element.Disabled == true end
+    if opts.Disabled == true then element:SetDisabled(true) end
     -- DependsOn: shown (or enabled, with DependsMode = "Disable") only while
     -- other flags allow it. See Library._dependsMet for the rule forms.
     function element:SetDependsOn(rule, mode)
@@ -133,59 +107,38 @@ local function finishElement(tab, opts, element, frame, kind)
             window:_attachTooltip(element, frame)
         end
     end
-    function element:GetTooltip()
-        return element._tooltip
-    end
-    if opts.Tooltip ~= nil and opts.Tooltip ~= false then
-        element:SetTooltip(opts.Tooltip)
-    end
+    function element:GetTooltip() return element._tooltip end
+    if opts.Tooltip ~= nil and opts.Tooltip ~= false then element:SetTooltip(opts.Tooltip) end
     function element:Destroy(keepFrame)
-        if element._destroyed then
-            return
-        end
+        if element._destroyed then return end
         element._destroyed = true
         if element._onHide then pcall(element._onHide) end
-        if window and window._tipOwner == element then
-            window:_hideTooltip()
-        end
+        if window and window._tipOwner == element then window:_hideTooltip() end
         for _, disconnect in ipairs(element._listeners) do
             pcall(disconnect)
         end
         element._listeners = {}
         if tab and tab._items then
             local index = table.find(tab._items, element)
-            if index then
-                table.remove(tab._items, index)
-            end
+            if index then table.remove(tab._items, index) end
         end
-        if opts.Flag and Library.Flags[opts.Flag] == element then
-            Library.Flags[opts.Flag] = nil
-        end
+        if opts.Flag and Library.Flags[opts.Flag] == element then Library.Flags[opts.Flag] = nil end
         if window then
             if window._elements then window._elements[element] = nil end
             window._controlsDirty = true
         end
-        if frame and not keepFrame then
-            frame:Destroy()
-        end
+        if frame and not keepFrame then frame:Destroy() end
     end
     return element
 end
 
 Library.Theme = {
-    Background = Color3.fromRGB(15, 15, 15),
-    Surface = Color3.fromRGB(20, 20, 20),
-    Surface2 = Color3.fromRGB(25, 25, 25),
-    Surface3 = Color3.fromRGB(50, 50, 50),
-    Stroke = Color3.fromRGB(40, 40, 40),
-    StrokeHover = Color3.fromRGB(70, 70, 70),
-    Accent = Color3.fromRGB(128, 160, 246),
-    AccentDark = Color3.fromRGB(12, 12, 12),
-    Text = Color3.fromRGB(255, 255, 255),
-    Muted = Color3.fromRGB(140, 140, 140),
-    Warning = Color3.fromRGB(240, 176, 108),
-    Success = Color3.fromRGB(150, 220, 170),
-    Error = Color3.fromRGB(240, 120, 120),
+    Background = Color3.fromRGB(15, 15, 15), Surface = Color3.fromRGB(20, 20, 20),
+    Surface2 = Color3.fromRGB(25, 25, 25), Surface3 = Color3.fromRGB(50, 50, 50), Stroke = Color3.fromRGB(40, 40, 40),
+    StrokeHover = Color3.fromRGB(70, 70, 70), Accent = Color3.fromRGB(128, 160, 246),
+    AccentDark = Color3.fromRGB(12, 12, 12), Text = Color3.fromRGB(255, 255, 255),
+    Muted = Color3.fromRGB(140, 140, 140), Warning = Color3.fromRGB(240, 176, 108),
+    Success = Color3.fromRGB(150, 220, 170), Error = Color3.fromRGB(240, 120, 120),
 }
 
 -- Order decides which key wins when two theme colors are identical.
@@ -194,40 +147,30 @@ local THEME_KEYS = {
     "Stroke", "StrokeHover", "Text", "Muted", "Warning", "Success", "Error",
 }
 
-local function rgb(r, g, b)
-    return Color3.fromRGB(r, g, b)
-end
+local function rgb(r, g, b) return Color3.fromRGB(r, g, b) end
 
 -- Muted text is drawn small, so lift it toward Text until it clears WCAG AA
 -- (4.5:1) against Surface2, the lightest surface it usually sits on.
 function Library._readableMuted(muted, text, surface)
     local function luminance(color)
-        local function channel(v)
-            return v <= 0.03928 and v / 12.92 or ((v + 0.055) / 1.055) ^ 2.4
-        end
+        local function channel(v) return v <= 0.03928 and v / 12.92 or ((v + 0.055) / 1.055) ^ 2.4 end
         return 0.2126 * channel(color.R) + 0.7152 * channel(color.G) + 0.0722 * channel(color.B)
     end
     local back = luminance(surface)
     for step = 0, 20 do
         local candidate = muted:Lerp(text, step / 20)
         local front = luminance(candidate)
-        if (math.max(front, back) + 0.05) / (math.min(front, back) + 0.05) >= 4.6 then
-            return candidate
-        end
+        if (math.max(front, back) + 0.05) / (math.min(front, back) + 0.05) >= 4.6 then return candidate end
     end
     return text
 end
 
 local function preset(background, surface, surface2, surface3, strokeColor, strokeHover, accent, accentDark, text, muted)
     return {
-        Background = rgb(table.unpack(background)),
-        Surface = rgb(table.unpack(surface)),
-        Surface2 = rgb(table.unpack(surface2)),
-        Surface3 = rgb(table.unpack(surface3)),
-        Stroke = rgb(table.unpack(strokeColor)),
-        StrokeHover = rgb(table.unpack(strokeHover)),
-        Accent = rgb(table.unpack(accent)),
-        AccentDark = rgb(table.unpack(accentDark)),
+        Background = rgb(table.unpack(background)), Surface = rgb(table.unpack(surface)),
+        Surface2 = rgb(table.unpack(surface2)), Surface3 = rgb(table.unpack(surface3)),
+        Stroke = rgb(table.unpack(strokeColor)), StrokeHover = rgb(table.unpack(strokeHover)),
+        Accent = rgb(table.unpack(accent)), AccentDark = rgb(table.unpack(accentDark)),
         Text = rgb(table.unpack(text)),
         Muted = Library._readableMuted(rgb(table.unpack(muted)), rgb(table.unpack(text)), rgb(table.unpack(surface2))),
     }
@@ -272,18 +215,14 @@ Library.ThemePresets.Default = table.clone(Library.Theme)
 Library.ThemeName = "Default"
 
 Library.Assets = {
-    Shadow = "rbxassetid://6014261993",
-    Glow = "rbxassetid://8992230677",
-    Logo = "rbxassetid://103859712365480",
+    Shadow = "rbxassetid://6014261993", Glow = "rbxassetid://8992230677", Logo = "rbxassetid://103859712365480",
 }
 
 local LUCIDE_URL = "https://raw.githubusercontent.com/Footagesus/Icons/refs/heads/main/lucide/dist/Icons.lua"
 local lucideSet = nil
 
 local function loadLucide()
-    if lucideSet ~= nil then
-        return lucideSet
-    end
+    if lucideSet ~= nil then return lucideSet end
     local ok, result = pcall(function()
         local source = game:HttpGet(LUCIDE_URL)
         return loadstring(source)()
@@ -306,10 +245,8 @@ local FONT_PRESETS = {
 }
 
 local FONT_WEIGHTS = {
-    Regular = { 400, Enum.FontWeight.Regular },
-    Medium = { 500, Enum.FontWeight.Medium },
-    SemiBold = { 600, Enum.FontWeight.SemiBold },
-    Bold = { 700, Enum.FontWeight.Bold },
+    Regular = { 400, Enum.FontWeight.Regular }, Medium = { 500, Enum.FontWeight.Medium },
+    SemiBold = { 600, Enum.FontWeight.SemiBold }, Bold = { 700, Enum.FontWeight.Bold },
 }
 
 function Library:LoadFont(opts)
@@ -337,9 +274,7 @@ function Library:LoadFont(opts)
             local path = folder .. "/" .. name .. "-" .. weightName .. ".ttf"
             local ok = true
             if not isfile(path) then
-                ok = pcall(function()
-                    writefile(path, game:HttpGet(url))
-                end)
+                ok = pcall(function() writefile(path, game:HttpGet(url)) end)
             end
             if ok then
                 table.insert(faces, { name = weightName, weight = info[1], style = "normal", assetId = getcustomasset(path) })
@@ -348,22 +283,16 @@ function Library:LoadFont(opts)
             end
         end
     end
-    if #faces == 0 then
-        return false
-    end
+    if #faces == 0 then return false end
     local familyPath = folder .. "/" .. name .. ".json"
     local okWrite = pcall(function()
         writefile(familyPath, HttpService:JSONEncode({ name = name, faces = faces }))
     end)
-    if not okWrite then
-        return false
-    end
+    if not okWrite then return false end
     local family = getcustomasset(familyPath)
     local function face(weightName, fallback)
         local info = FONT_WEIGHTS[weightName]
-        if info and weights[weightName] then
-            return Font.new(family, info[2])
-        end
+        if info and weights[weightName] then return Font.new(family, info[2]) end
         return fallback
     end
     Library.Fonts.Regular = face("Regular", Library.Fonts.Regular)
@@ -372,20 +301,14 @@ function Library:LoadFont(opts)
     return true
 end
 
-function Library:PreloadIcons()
-    return loadLucide() ~= false
-end
+function Library:PreloadIcons() return loadLucide() ~= false end
 
 -- Numbers, digit strings and asset URLs are custom images; anything else is
 -- a lucide name.
 local function assetId(value)
-    if type(value) == "number" then
-        return "rbxassetid://" .. string.format("%.0f", value)
-    end
+    if type(value) == "number" then return "rbxassetid://" .. string.format("%.0f", value) end
     if type(value) == "string" then
-        if value:match("^%d+$") then
-            return "rbxassetid://" .. value
-        end
+        if value:match("^%d+$") then return "rbxassetid://" .. value end
         if value:find("^rbxassetid://") or value:find("^rbxasset://") or value:find("^rbxthumb://") or value:find("^http") then
             return value
         end
@@ -400,23 +323,15 @@ local function resolveIcon(icon)
         return assetId(icon.Image) or icon.Image, icon.RectOffset, icon.RectSize, true, icon.Tint == true
     end
     local asset = assetId(icon)
-    if asset then
-        return asset, nil, nil, true, false
-    end
-    if type(icon) ~= "string" then
-        return nil
-    end
+    if asset then return asset, nil, nil, true, false end
+    if type(icon) ~= "string" then return nil end
     local name = icon:gsub("^lucide:", "")
     local set = loadLucide()
-    if not set then
-        return nil
-    end
+    if not set then return nil end
     local entry = (set.Icons and set.Icons[name]) or set[name]
     if type(entry) == "table" then
         local image = entry.Image
-        if type(image) == "number" then
-            image = "rbxassetid://" .. tostring(image)
-        end
+        if type(image) == "number" then image = "rbxassetid://" .. tostring(image) end
         local sheet = (set.Spritesheets and set.Spritesheets[tostring(image)]) or image
         return sheet, entry.ImageRectPosition, entry.ImageRectSize
     elseif type(entry) == "string" then
@@ -430,8 +345,7 @@ local BUTTON_HINT_ICON = "chevron-right"
 
 local FONT_FAMILY = "rbxasset://fonts/families/BuilderSans.json"
 Library.Fonts = {
-    Regular = Font.new(FONT_FAMILY, Enum.FontWeight.Regular),
-    Medium = Font.new(FONT_FAMILY, Enum.FontWeight.Medium),
+    Regular = Font.new(FONT_FAMILY, Enum.FontWeight.Regular), Medium = Font.new(FONT_FAMILY, Enum.FontWeight.Medium),
     Bold = Font.new(FONT_FAMILY, Enum.FontWeight.SemiBold),
 }
 
@@ -467,9 +381,7 @@ local function decodeBase64(data)
 end
 
 pcall(function()
-    if type(writefile) ~= "function" or typeof(getcustomasset) ~= "function" then
-        return
-    end
+    if type(writefile) ~= "function" or typeof(getcustomasset) ~= "function" then return end
     local folder = "AirFlowAssets"
     if type(isfolder) == "function" and type(makefolder) == "function" and not isfolder(folder) then
         makefolder(folder)
@@ -477,13 +389,9 @@ pcall(function()
     local path = folder .. "/OuroFlowLogo.png"
     local png = decodeBase64(EMBEDDED_LOGO)
     local fresh = type(isfile) == "function" and type(readfile) == "function" and isfile(path) and readfile(path) == png
-    if not fresh then
-        writefile(path, png)
-    end
+    if not fresh then writefile(path, png) end
     local asset = getcustomasset(path)
-    if type(asset) == "string" and asset ~= "" then
-        Assets.Logo = asset
-    end
+    if type(asset) == "string" and asset ~= "" then Assets.Logo = asset end
 end)
 local Fonts = Library.Fonts
 
@@ -505,29 +413,13 @@ local STACK_BELOW = 440
 -- rows sit flush inside a groupbox.
 local METRICS = {
     Card = {
-        Compact = false,
-        Height = CARD_HEIGHT,
-        DescHeight = CARD_HEIGHT_DESC,
-        Chip = CHIP_HEIGHT,
-        Option = DROPDOWN_OPTION_HEIGHT,
-        TextSize = 14,
-        DescSize = 13,
-        TitleHeight = 18,
-        DescGap = 20,
-        DescLine = 17,
+        Compact = false, Height = CARD_HEIGHT, DescHeight = CARD_HEIGHT_DESC, Chip = CHIP_HEIGHT,
+        Option = DROPDOWN_OPTION_HEIGHT, TextSize = 14, DescSize = 13, TitleHeight = 18, DescGap = 20, DescLine = 17,
         Slider = CARD_HEIGHT_DESC,
     },
     Row = {
-        Compact = true,
-        Height = TOUCH and 40 or 32,
-        DescHeight = TOUCH and 54 or 46,
-        Chip = TOUCH and 30 or 24,
-        Option = TOUCH and 34 or 28,
-        TextSize = 13,
-        DescSize = 12,
-        TitleHeight = 16,
-        DescGap = 17,
-        DescLine = 15,
+        Compact = true, Height = TOUCH and 40 or 32, DescHeight = TOUCH and 54 or 46, Chip = TOUCH and 30 or 24,
+        Option = TOUCH and 34 or 28, TextSize = 13, DescSize = 12, TitleHeight = 16, DescGap = 17, DescLine = 15,
         Slider = TOUCH and 54 or 46,
     },
 }
@@ -552,9 +444,7 @@ local function pruneTable(map, counted)
             if orphanMarks[object] then
                 map[object] = nil
                 orphanMarks[object] = nil
-                if counted then
-                    bindingCount -= 1
-                end
+                if counted then bindingCount -= 1 end
             else
                 orphanMarks[object] = true
             end
@@ -593,9 +483,7 @@ local function bindColors(object, props)
                     bound = {}
                     themeBindings[object] = bound
                     bindingCount += 1
-                    if bindingCount >= sweepAt then
-                        sweepBindings()
-                    end
+                    if bindingCount >= sweepAt then sweepBindings() end
                 end
                 bound[property] = name
             elseif bound then
@@ -615,9 +503,7 @@ local themeDriver = nil
 local function paintBinding(object, bound, colors)
     for property, name in pairs(bound) do
         local color = colors[name]
-        if color then
-            object[property] = color
-        end
+        if color then object[property] = color end
     end
 end
 
@@ -679,9 +565,7 @@ end
 
 local function tween(object, props, duration, style, direction, raw)
     duration = duration or 0.2
-    if not raw then
-        bindColors(object, props)
-    end
+    if not raw then bindColors(object, props) end
     if duration <= 0 then
         for key, value in pairs(props) do
             object[key] = value
@@ -704,9 +588,7 @@ end
 local function create(className, props, children)
     local inst = Instance.new(className)
     for key, value in pairs(props) do
-        if key ~= "Parent" then
-            inst[key] = value
-        end
+        if key ~= "Parent" then inst[key] = value end
     end
     bindColors(inst, props)
     if children then
@@ -715,9 +597,7 @@ local function create(className, props, children)
         end
     end
 
-    if props.Parent then
-        inst.Parent = props.Parent
-    end
+    if props.Parent then inst.Parent = props.Parent end
     return inst
 end
 
@@ -736,9 +616,7 @@ local function corner(parent, radius)
         CornerRadius = radius.Scale == 0 and UDim.new(0, math.floor(radius.Offset * Library.Roundness + 0.5)) or radius,
         Parent = parent,
     })
-    if radius.Scale == 0 then
-        Library._cornerBases[object] = radius.Offset
-    end
+    if radius.Scale == 0 then Library._cornerBases[object] = radius.Offset end
     return object
 end
 
@@ -749,38 +627,26 @@ function Library._fixedCorner(parent, radius)
 end
 
 -- The radius the window's own corners are drawn at right now.
-function Library._radius(pixels)
-    return math.floor(pixels * Library.Roundness + 0.5)
-end
+function Library._radius(pixels) return math.floor(pixels * Library.Roundness + 0.5) end
 
 local function stroke(parent, color, transparency, thickness)
     return create("UIStroke", {
-        Color = color or Theme.Stroke,
-        Transparency = transparency or 0,
-        Thickness = thickness or 1,
-        ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
-        Parent = parent,
+        Color = color or Theme.Stroke, Transparency = transparency or 0, Thickness = thickness or 1,
+        ApplyStrokeMode = Enum.ApplyStrokeMode.Border, Parent = parent,
     })
 end
 
 local function padding(parent, left, right, top, bottom)
     return create("UIPadding", {
-        PaddingLeft = UDim.new(0, left or 0),
-        PaddingRight = UDim.new(0, right or 0),
-        PaddingTop = UDim.new(0, top or 0),
-        PaddingBottom = UDim.new(0, bottom or 0),
-        Parent = parent,
+        PaddingLeft = UDim.new(0, left or 0), PaddingRight = UDim.new(0, right or 0),
+        PaddingTop = UDim.new(0, top or 0), PaddingBottom = UDim.new(0, bottom or 0), Parent = parent,
     })
 end
 
 local function label(props)
     local defaults = {
-        BackgroundTransparency = 1,
-        TextColor3 = Theme.Text,
-        TextSize = 14,
-        FontFace = Fonts.Medium,
-        TextXAlignment = Enum.TextXAlignment.Left,
-        TextYAlignment = Enum.TextYAlignment.Center,
+        BackgroundTransparency = 1, TextColor3 = Theme.Text, TextSize = 14, FontFace = Fonts.Medium,
+        TextXAlignment = Enum.TextXAlignment.Left, TextYAlignment = Enum.TextYAlignment.Center,
         TextTruncate = Enum.TextTruncate.AtEnd,
     }
     for key, value in pairs(props) do
@@ -791,36 +657,19 @@ end
 
 local function glow(parent, size, position, transparency, rotation)
     local image = create("ImageLabel", {
-        AnchorPoint = Vector2.new(0.5, 0.5),
-        Position = position,
-        Size = size,
-        BackgroundTransparency = 1,
-        Image = Assets.Glow,
-        ImageColor3 = Color3.fromRGB(226, 218, 230),
-        ImageTransparency = 1,
-        Visible = false,
-        ZIndex = 0,
-        Parent = parent,
+        AnchorPoint = Vector2.new(0.5, 0.5), Position = position, Size = size, BackgroundTransparency = 1,
+        Image = Assets.Glow, ImageColor3 = Color3.fromRGB(226, 218, 230), ImageTransparency = 1, Visible = false,
+        ZIndex = 0, Parent = parent,
     })
-    local gradient = create("UIGradient", {
-        Rotation = rotation or 90,
-        Parent = image,
-    })
-    onTheme(gradient, function()
-        gradient.Color = ColorSequence.new(Color3.fromRGB(255, 255, 255), Theme.Accent)
-    end)
+    local gradient = create("UIGradient", { Rotation = rotation or 90, Parent = image, })
+    onTheme(gradient, function() gradient.Color = ColorSequence.new(Color3.fromRGB(255, 255, 255), Theme.Accent) end)
     return image
 end
 
 local function edgeHighlight(parent)
     return create("Frame", {
-        Position = UDim2.fromOffset(0, 0),
-        Size = UDim2.new(1, 0, 0, 1),
-        BackgroundColor3 = Color3.new(1, 1, 1),
-        BackgroundTransparency = 1,
-        BorderSizePixel = 0,
-        ZIndex = 0,
-        Parent = parent,
+        Position = UDim2.fromOffset(0, 0), Size = UDim2.new(1, 0, 0, 1), BackgroundColor3 = Color3.new(1, 1, 1),
+        BackgroundTransparency = 1, BorderSizePixel = 0, ZIndex = 0, Parent = parent,
     })
 end
 
@@ -828,16 +677,12 @@ local CUSTOM_ICON_SCALE = 1.35
 
 local function applyIcon(imageLabel, icon, fixedSize)
     local image, rectOffset, rectSize, custom, tint = resolveIcon(icon)
-    if not image then
-        return
-    end
+    if not image then return end
     imageLabel.Image = image
     imageLabel.ImageRectOffset = rectOffset or Vector2.zero
     imageLabel.ImageRectSize = rectSize or Vector2.zero
     -- The built-in logo is a white mark meant to be tinted.
-    if icon == Assets.Logo then
-        tint = true
-    end
+    if icon == Assets.Logo then tint = true end
     local keepColours = custom and not tint
     imageLabel:SetAttribute("CustomIcon", keepColours or nil)
     if keepColours then
@@ -870,13 +715,9 @@ end
 local function defaultParent()
     local hidden
     pcall(function()
-        if typeof(gethui) == "function" then
-            hidden = gethui()
-        end
+        if typeof(gethui) == "function" then hidden = gethui() end
     end)
-    if typeof(hidden) == "Instance" then
-        return hidden
-    end
+    if typeof(hidden) == "Instance" then return hidden end
     local core
     pcall(function()
         core = game:GetService("CoreGui")
@@ -884,9 +725,7 @@ local function defaultParent()
         probe.Parent = core
         probe:Destroy()
     end)
-    if core then
-        return core
-    end
+    if core then return core end
     return LocalPlayer:WaitForChild("PlayerGui")
 end
 
@@ -904,9 +743,7 @@ local function isPress(input)
     return input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch
 end
 
-local function usingTouch()
-    return UserInputService:GetLastInputType() == Enum.UserInputType.Touch
-end
+local function usingTouch() return UserInputService:GetLastInputType() == Enum.UserInputType.Touch end
 
 -- A press that turned into a scroll is not a tap. Returns a check to call
 -- from the click handler.
@@ -936,17 +773,11 @@ end
 
 local function glowIcon(parent, icon, color, position)
     local holder = create("Frame", {
-        AnchorPoint = Vector2.new(0, 0.5),
-        Position = position,
-        Size = UDim2.fromOffset(16, 16),
-        BackgroundTransparency = 1,
-        Parent = parent,
+        AnchorPoint = Vector2.new(0, 0.5), Position = position, Size = UDim2.fromOffset(16, 16),
+        BackgroundTransparency = 1, Parent = parent,
     })
     local image = create("ImageLabel", {
-        Size = UDim2.fromScale(1, 1),
-        BackgroundTransparency = 1,
-        ImageColor3 = color,
-        ScaleType = Enum.ScaleType.Fit,
+        Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, ImageColor3 = color, ScaleType = Enum.ScaleType.Fit,
         Parent = holder,
     })
     applyIcon(image, icon)
@@ -955,28 +786,19 @@ end
 
 local function arrowIndicator(parent, anchorX, offsetX)
     local holder = create("Frame", {
-        AnchorPoint = Vector2.new(anchorX, 0.5),
-        Position = UDim2.new(anchorX, offsetX, 0.5, 0),
-        Size = UDim2.fromOffset(18, 18),
-        BackgroundTransparency = 1,
-        Parent = parent,
+        AnchorPoint = Vector2.new(anchorX, 0.5), Position = UDim2.new(anchorX, offsetX, 0.5, 0),
+        Size = UDim2.fromOffset(18, 18), BackgroundTransparency = 1, Parent = parent,
     })
     local indicator = {}
     local image = create("ImageLabel", {
-        AnchorPoint = Vector2.new(0.5, 0.5),
-        Position = UDim2.fromScale(0.5, 0.5),
-        Size = UDim2.fromOffset(16, 16),
-        BackgroundTransparency = 1,
-        ImageColor3 = Theme.Muted,
-        ScaleType = Enum.ScaleType.Fit,
-        Parent = holder,
+        AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(16, 16),
+        BackgroundTransparency = 1, ImageColor3 = Theme.Muted, ScaleType = Enum.ScaleType.Fit, Parent = holder,
     })
     applyIcon(image, "chevron-down")
     if image.Image ~= "" then
         function indicator:Set(open)
             tween(image, {
-                Rotation = open and 180 or 0,
-                ImageColor3 = open and Theme.Accent or Theme.Muted,
+                Rotation = open and 180 or 0, ImageColor3 = open and Theme.Accent or Theme.Muted,
             }, 0.3, Enum.EasingStyle.Quint)
         end
         return indicator
@@ -984,16 +806,9 @@ local function arrowIndicator(parent, anchorX, offsetX)
     image:Destroy()
     local function glyph(rotation, transparency)
         return label({
-            AnchorPoint = Vector2.new(0.5, 0.5),
-            Position = UDim2.fromScale(0.5, 0.5),
-            Size = UDim2.fromOffset(18, 18),
-            Text = "›",
-            TextSize = 22,
-            TextXAlignment = Enum.TextXAlignment.Center,
-            TextColor3 = Theme.Muted,
-            TextTransparency = transparency,
-            Rotation = rotation,
-            Parent = holder,
+            AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5),
+            Size = UDim2.fromOffset(18, 18), Text = "›", TextSize = 22, TextXAlignment = Enum.TextXAlignment.Center,
+            TextColor3 = Theme.Muted, TextTransparency = transparency, Rotation = rotation, Parent = holder,
         })
     end
     local down = glyph(90, 0)
@@ -1019,9 +834,7 @@ local function ripple(button)
     end
     if not circle then
         circle = create("Frame", {
-            AnchorPoint = Vector2.new(0.5, 0.5),
-            BackgroundColor3 = Theme.Accent,
-            BorderSizePixel = 0,
+            AnchorPoint = Vector2.new(0.5, 0.5), BackgroundColor3 = Theme.Accent, BorderSizePixel = 0,
         })
         corner(circle, UDim.new(1, 0))
     end
@@ -1048,51 +861,31 @@ local function ripple(button)
 end
 
 local function flashStroke(strokeObject)
-    if not strokeObject or strokeObject:GetAttribute("Hidden") then
-        return
-    end
+    if not strokeObject or strokeObject:GetAttribute("Hidden") then return end
     tween(strokeObject, { Color = Theme.Accent, Transparency = 0.2 }, 0.08)
-    task.delay(0.12, function()
-        tween(strokeObject, { Color = Theme.Stroke, Transparency = 0 }, 0.35)
-    end)
+    task.delay(0.12, function() tween(strokeObject, { Color = Theme.Stroke, Transparency = 0 }, 0.35) end)
 end
 
 local function hoverStroke(target, strokeObject)
-    target.MouseEnter:Connect(function()
-        tween(strokeObject, { Color = Theme.StrokeHover }, 0.12)
-    end)
-    target.MouseLeave:Connect(function()
-        tween(strokeObject, { Color = Theme.Stroke }, 0.25)
-    end)
+    target.MouseEnter:Connect(function() tween(strokeObject, { Color = Theme.StrokeHover }, 0.12) end)
+    target.MouseLeave:Connect(function() tween(strokeObject, { Color = Theme.Stroke }, 0.25) end)
 end
 
 local KEY_NAMES = {
-    [Enum.KeyCode.LeftControl] = "LCtrl",
-    [Enum.KeyCode.RightControl] = "RCtrl",
-    [Enum.KeyCode.LeftShift] = "LShift",
-    [Enum.KeyCode.RightShift] = "RShift",
-    [Enum.KeyCode.LeftAlt] = "LAlt",
-    [Enum.KeyCode.RightAlt] = "RAlt",
-    [Enum.KeyCode.Return] = "Enter",
-    [Enum.KeyCode.Escape] = "Esc",
-    [Enum.KeyCode.Backspace] = "Backspace",
+    [Enum.KeyCode.LeftControl] = "LCtrl", [Enum.KeyCode.RightControl] = "RCtrl", [Enum.KeyCode.LeftShift] = "LShift",
+    [Enum.KeyCode.RightShift] = "RShift", [Enum.KeyCode.LeftAlt] = "LAlt", [Enum.KeyCode.RightAlt] = "RAlt",
+    [Enum.KeyCode.Return] = "Enter", [Enum.KeyCode.Escape] = "Esc", [Enum.KeyCode.Backspace] = "Backspace",
 }
 
 local function keyName(keyCode)
-    if keyCode == nil then
-        return "None"
-    end
+    if keyCode == nil then return "None" end
     return KEY_NAMES[keyCode] or keyCode.Name
 end
 
 local function safeCall(callback, ...)
-    if type(callback) ~= "function" then
-        return
-    end
+    if type(callback) ~= "function" then return end
     local ok, err = pcall(callback, ...)
-    if not ok then
-        warn("[OuroFlow] callback error: " .. tostring(err))
-    end
+    if not ok then warn("[OuroFlow] callback error: " .. tostring(err)) end
 end
 
 -- Runs a user callback on its own thread and waits for it with task.wait.
@@ -1101,9 +894,7 @@ end
 -- keeping that on a separate thread leaves the caller's identity intact.
 local function isolatedCall(callback)
     local result = nil
-    task.spawn(function()
-        result = table.pack(pcall(callback))
-    end)
+    task.spawn(function() result = table.pack(pcall(callback)) end)
     while result == nil do
         task.wait()
     end
@@ -1131,15 +922,11 @@ local function numberFormat(min, max, step)
             value = min + math.floor((value - min) / step + 0.5) * step
             return math.clamp(value, min, max)
         end,
-        format = function(value)
-            return string.format(pattern, value)
-        end,
+        format = function(value) return string.format(pattern, value) end,
     }
 end
 
-local function metricsOf(tab)
-    return tab._metrics or METRICS.Card
-end
+local function metricsOf(tab) return tab._metrics or METRICS.Card end
 
 -- Width of a value control inside a groupbox row. Every dropdown and input in
 -- a groupbox uses the same share of the row, so their left edges line up.
@@ -1151,11 +938,8 @@ end
 local function card(tab, className, height, opts)
     local compact = metricsOf(tab).Compact
     local props = {
-        Size = UDim2.new(1, 0, 0, height),
-        BackgroundColor3 = Theme.Surface2,
-        BackgroundTransparency = compact and 1 or 0,
-        BorderSizePixel = 0,
-        LayoutOrder = tab:_nextOrder(),
+        Size = UDim2.new(1, 0, 0, height), BackgroundColor3 = Theme.Surface2,
+        BackgroundTransparency = compact and 1 or 0, BorderSizePixel = 0, LayoutOrder = tab:_nextOrder(),
         Parent = tab.List,
     }
     if className == "TextButton" then
@@ -1166,9 +950,7 @@ local function card(tab, className, height, opts)
     frame:SetAttribute("NoDrag", true)
     corner(frame)
     local frameStroke = stroke(frame, Theme.Stroke, compact and 1 or 0)
-    if compact then
-        frameStroke:SetAttribute("Hidden", true)
-    end
+    if compact then frameStroke:SetAttribute("Hidden", true) end
     return frame, frameStroke
 end
 
@@ -1178,28 +960,18 @@ local function titleDesc(parent, name, desc, rightReserve, metrics)
     if desc then
         local top = math.floor((metrics.DescHeight - (metrics.DescGap + metrics.DescLine)) / 2)
         title = label({
-            Position = UDim2.fromOffset(14, top),
-            Size = UDim2.new(1, -(14 + rightReserve), 0, metrics.TitleHeight),
-            Text = name,
-            TextSize = metrics.TextSize,
-            Parent = parent,
+            Position = UDim2.fromOffset(14, top), Size = UDim2.new(1, -(14 + rightReserve), 0, metrics.TitleHeight),
+            Text = name, TextSize = metrics.TextSize, Parent = parent,
         })
         descLabel = label({
             Position = UDim2.fromOffset(14, top + metrics.DescGap),
-            Size = UDim2.new(1, -(14 + rightReserve), 0, metrics.DescLine),
-            Text = desc,
-            TextSize = metrics.DescSize,
-            FontFace = Fonts.Regular,
-            TextColor3 = Theme.Muted,
-            Parent = parent,
+            Size = UDim2.new(1, -(14 + rightReserve), 0, metrics.DescLine), Text = desc, TextSize = metrics.DescSize,
+            FontFace = Fonts.Regular, TextColor3 = Theme.Muted, Parent = parent,
         })
     else
         title = label({
-            Position = UDim2.fromOffset(14, 0),
-            Size = UDim2.new(1, -(14 + rightReserve), 1, 0),
-            Text = name,
-            TextSize = metrics.TextSize,
-            Parent = parent,
+            Position = UDim2.fromOffset(14, 0), Size = UDim2.new(1, -(14 + rightReserve), 1, 0), Text = name,
+            TextSize = metrics.TextSize, Parent = parent,
         })
     end
     return title, descLabel
@@ -1219,12 +991,8 @@ local function beginElement(tab, opts, map, className, rightReserve, fallbackNam
 end
 
 local function reserveRight(title, descLabel, width)
-    if title then
-        title.Size = UDim2.new(1, -(14 + width), title.Size.Y.Scale, title.Size.Y.Offset)
-    end
-    if descLabel then
-        descLabel.Size = UDim2.new(1, -(14 + width), 0, descLabel.Size.Y.Offset)
-    end
+    if title then title.Size = UDim2.new(1, -(14 + width), title.Size.Y.Scale, title.Size.Y.Offset) end
+    if descLabel then descLabel.Size = UDim2.new(1, -(14 + width), 0, descLabel.Size.Y.Offset) end
 end
 
 local Tab = {}
@@ -1237,34 +1005,21 @@ end
 
 function Tab:Section(text)
     local visible = not (type(text) == "table" and text.Visible == false)
-    if type(text) == "table" then
-        text = text.Name or text.Title or ""
-    end
+    if type(text) == "table" then text = text.Name or text.Title or "" end
     local inset = metricsOf(self).Compact and 14 or 2
     local holder = create("Frame", {
-        Size = UDim2.new(1, 0, 0, 28),
-        BackgroundTransparency = 1,
-        LayoutOrder = self:_nextOrder(),
+        Size = UDim2.new(1, 0, 0, 28), BackgroundTransparency = 1, LayoutOrder = self:_nextOrder(),
         Parent = self.List,
     })
     local text_ = label({
-        Position = UDim2.fromOffset(inset, 8),
-        Size = UDim2.new(0, 0, 0, 16),
-        AutomaticSize = Enum.AutomaticSize.X,
-        Text = string.upper(text),
-        TextSize = 12,
-        TextColor3 = Theme.Muted,
-        TextTruncate = Enum.TextTruncate.None,
+        Position = UDim2.fromOffset(inset, 8), Size = UDim2.new(0, 0, 0, 16), AutomaticSize = Enum.AutomaticSize.X,
+        Text = string.upper(text), TextSize = 12, TextColor3 = Theme.Muted, TextTruncate = Enum.TextTruncate.None,
         Parent = holder,
     })
     local ruleInset = inset == 2 and 0 or inset
     local rule = create("Frame", {
-        AnchorPoint = Vector2.new(1, 0.5),
-        Position = UDim2.new(1, -ruleInset, 0, 16),
-        Size = UDim2.new(1, -12, 0, 1),
-        BackgroundColor3 = Theme.Stroke,
-        BorderSizePixel = 0,
-        Parent = holder,
+        AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -ruleInset, 0, 16), Size = UDim2.new(1, -12, 0, 1),
+        BackgroundColor3 = Theme.Stroke, BorderSizePixel = 0, Parent = holder,
     })
     local function fitRule()
         rule.Size = UDim2.new(1, -(text_.AbsoluteSize.X / self.Window.Scale.Scale + inset + 12 + ruleInset), 0, 1)
@@ -1272,9 +1027,7 @@ function Tab:Section(text)
     text_:GetPropertyChangedSignal("AbsoluteSize"):Connect(fitRule)
     task.defer(fitRule)
     return finishElement(self, { Visible = visible }, {
-        Set = function(_, value)
-            text_.Text = string.upper(value)
-        end,
+        Set = function(_, value) text_.Text = string.upper(value) end,
     }, holder, "Section")
 end
 
@@ -1284,22 +1037,13 @@ function Tab:Divider(opts)
         -- A centred caption with a rule on each side.
         local inset = metricsOf(self).Compact and 14 or 2
         local holder = create("Frame", {
-            Size = UDim2.new(1, 0, 0, 18),
-            BackgroundTransparency = 1,
-            LayoutOrder = self:_nextOrder(),
+            Size = UDim2.new(1, 0, 0, 18), BackgroundTransparency = 1, LayoutOrder = self:_nextOrder(),
             Parent = self.List,
         })
         local text_ = label({
-            AnchorPoint = Vector2.new(0.5, 0.5),
-            Position = UDim2.fromScale(0.5, 0.5),
-            Size = UDim2.new(0, 0, 0, 14),
-            AutomaticSize = Enum.AutomaticSize.X,
-            Text = caption,
-            TextSize = 12,
-            FontFace = Fonts.Regular,
-            TextColor3 = Theme.Muted,
-            TextTruncate = Enum.TextTruncate.None,
-            Parent = holder,
+            AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.new(0, 0, 0, 14),
+            AutomaticSize = Enum.AutomaticSize.X, Text = caption, TextSize = 12, FontFace = Fonts.Regular,
+            TextColor3 = Theme.Muted, TextTruncate = Enum.TextTruncate.None, Parent = holder,
         })
         padding(text_, 8, 8)
         local rules = {}
@@ -1307,9 +1051,7 @@ function Tab:Divider(opts)
             rules[index] = create("Frame", {
                 AnchorPoint = Vector2.new(anchor, 0.5),
                 Position = UDim2.new(anchor, anchor == 0 and inset or -inset, 0.5, 0),
-                Size = UDim2.new(0.5, -inset, 0, 1),
-                BackgroundColor3 = Theme.Stroke,
-                BorderSizePixel = 0,
+                Size = UDim2.new(0.5, -inset, 0, 1), BackgroundColor3 = Theme.Stroke, BorderSizePixel = 0,
                 Parent = holder,
             })
         end
@@ -1322,27 +1064,19 @@ function Tab:Divider(opts)
         text_:GetPropertyChangedSignal("AbsoluteSize"):Connect(fitRules)
         task.defer(fitRules)
         return finishElement(self, { Visible = not (type(opts) == "table" and opts.Visible == false) }, {
-            Set = function(_, value)
-                text_.Text = tostring(value)
-            end,
+            Set = function(_, value) text_.Text = tostring(value) end,
         }, holder, "Divider")
     end
     local line = create("Frame", {
-        Size = UDim2.new(1, 0, 0, 1),
-        BackgroundColor3 = Theme.Stroke,
-        BorderSizePixel = 0,
-        LayoutOrder = self:_nextOrder(),
-        Parent = self.List,
+        Size = UDim2.new(1, 0, 0, 1), BackgroundColor3 = Theme.Stroke, BorderSizePixel = 0,
+        LayoutOrder = self:_nextOrder(), Parent = self.List,
     })
     if metricsOf(self).Compact then
         line.BackgroundTransparency = 1
         line.Size = UDim2.new(1, 0, 0, 9)
         create("Frame", {
-            Position = UDim2.fromOffset(14, 4),
-            Size = UDim2.new(1, -28, 0, 1),
-            BackgroundColor3 = Theme.Stroke,
-            BorderSizePixel = 0,
-            Parent = line,
+            Position = UDim2.fromOffset(14, 4), Size = UDim2.new(1, -28, 0, 1), BackgroundColor3 = Theme.Stroke,
+            BorderSizePixel = 0, Parent = line,
         })
     end
     return finishElement(self, { Visible = not (type(opts) == "table" and opts.Visible == false) }, {}, line, "Divider")
@@ -1352,16 +1086,9 @@ function Tab:Label(opts)
     opts = normalize(opts, { Name = "Text", Title = "Text" })
     -- Obsidian-style: plain full-strength text sitting on the groupbox, wrapping.
     local text_ = label({
-        Size = UDim2.new(1, 0, 0, 18),
-        AutomaticSize = Enum.AutomaticSize.Y,
-        Text = Library._rich(opts.Text or ""),
-        TextSize = 14,
-        FontFace = Fonts.Regular,
-        TextColor3 = Library._color(opts.Color) or Theme.Text,
-        TextWrapped = true,
-        TextTruncate = Enum.TextTruncate.None,
-        RichText = true,
-        LayoutOrder = self:_nextOrder(),
+        Size = UDim2.new(1, 0, 0, 18), AutomaticSize = Enum.AutomaticSize.Y, Text = Library._rich(opts.Text or ""),
+        TextSize = 14, FontFace = Fonts.Regular, TextColor3 = Library._color(opts.Color) or Theme.Text,
+        TextWrapped = true, TextTruncate = Enum.TextTruncate.None, RichText = true, LayoutOrder = self:_nextOrder(),
         Parent = self.List,
     })
     if metricsOf(self).Compact then
@@ -1370,23 +1097,15 @@ function Tab:Label(opts)
         padding(text_, 2, 2)
     end
     local handle = {
-        Set = function(_, value)
-            text_.Text = Library._rich(value)
-        end,
-        Get = function()
-            return text_.Text
-        end,
-        SetColor = function(_, color)
-            tween(text_, { TextColor3 = Library._color(color) or Theme.Text }, 0.25)
-        end,
+        Set = function(_, value) text_.Text = Library._rich(value) end,
+        Get = function() return text_.Text end,
+        SetColor = function(_, color) tween(text_, { TextColor3 = Library._color(color) or Theme.Text }, 0.25) end,
     }
     if type(opts.Update) == "function" then
         local rate = math.max(tonumber(opts.UpdateRate) or 1, 0.05)
         local running = true
         handle._listeners = handle._listeners or {}
-        table.insert(handle._listeners, function()
-            running = false
-        end)
+        table.insert(handle._listeners, function() running = false end)
         task.spawn(function()
             while running and text_.Parent do
                 local ok, value = isolatedCall(opts.Update)
@@ -1398,9 +1117,7 @@ function Tab:Label(opts)
                 task.wait(rate)
             end
         end)
-        function handle:SetUpdateRate(seconds)
-            rate = math.max(tonumber(seconds) or rate, 0.05)
-        end
+        function handle:SetUpdateRate(seconds) rate = math.max(tonumber(seconds) or rate, 0.05) end
     end
     return finishElement(self, opts, handle, text_, "Label")
 end
@@ -1414,35 +1131,16 @@ function Tab:Paragraph(opts)
     else
         padding(frame, 14, 14, 11, 12)
     end
-    create("UIListLayout", {
-        SortOrder = Enum.SortOrder.LayoutOrder,
-        Padding = UDim.new(0, 4),
-        Parent = frame,
-    })
-    label({
-        Size = UDim2.new(1, 0, 0, 14),
-        Text = opts.Name or "",
-        LayoutOrder = 1,
-        Parent = frame,
-    })
+    create("UIListLayout", { SortOrder = Enum.SortOrder.LayoutOrder, Padding = UDim.new(0, 4), Parent = frame, })
+    label({ Size = UDim2.new(1, 0, 0, 14), Text = opts.Name or "", LayoutOrder = 1, Parent = frame, })
     local content = label({
-        Size = UDim2.new(1, 0, 0, 0),
-        AutomaticSize = Enum.AutomaticSize.Y,
-        Text = Library._rich(opts.Content or ""),
-        TextSize = 13,
-        FontFace = Fonts.Regular,
-        TextColor3 = Theme.Muted,
-        TextWrapped = true,
-        TextTruncate = Enum.TextTruncate.None,
-        TextYAlignment = Enum.TextYAlignment.Top,
-        RichText = true,
-        LayoutOrder = 2,
-        Parent = frame,
+        Size = UDim2.new(1, 0, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, Text = Library._rich(opts.Content or ""),
+        TextSize = 13, FontFace = Fonts.Regular, TextColor3 = Theme.Muted, TextWrapped = true,
+        TextTruncate = Enum.TextTruncate.None, TextYAlignment = Enum.TextYAlignment.Top, RichText = true,
+        LayoutOrder = 2, Parent = frame,
     })
     return finishElement(self, opts, {
-        Set = function(_, value)
-            content.Text = Library._rich(value)
-        end,
+        Set = function(_, value) content.Text = Library._rich(value) end,
     }, frame, "Paragraph")
 end
 
@@ -1453,63 +1151,39 @@ local function rowButton(tab, opts)
     local button = card(tab, "TextButton", height, opts)
 
     local box = create("Frame", {
-        Position = UDim2.fromOffset(14, 3),
-        Size = UDim2.new(1, -28, 0, boxHeight),
+        Position = UDim2.fromOffset(14, 3), Size = UDim2.new(1, -28, 0, boxHeight),
         BackgroundColor3 = primary and Theme.Accent or Theme.Surface3,
-        BackgroundTransparency = primary and 0.12 or 0.45,
-        BorderSizePixel = 0,
-        ClipsDescendants = true,
+        BackgroundTransparency = primary and 0.12 or 0.45, BorderSizePixel = 0, ClipsDescendants = true,
         Parent = button,
     })
     corner(box, UDim.new(0, 6))
     local boxStroke = stroke(box, primary and Theme.Accent or Theme.Stroke, primary and 0.4 or 0)
 
     local row = create("Frame", {
-        AnchorPoint = Vector2.new(0.5, 0.5),
-        Position = UDim2.fromScale(0.5, 0.5),
-        Size = UDim2.new(0, 0, 1, 0),
-        AutomaticSize = Enum.AutomaticSize.X,
-        BackgroundTransparency = 1,
-        Parent = box,
+        AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.new(0, 0, 1, 0),
+        AutomaticSize = Enum.AutomaticSize.X, BackgroundTransparency = 1, Parent = box,
     })
     create("UIListLayout", {
-        FillDirection = Enum.FillDirection.Horizontal,
-        VerticalAlignment = Enum.VerticalAlignment.Center,
-        SortOrder = Enum.SortOrder.LayoutOrder,
-        Padding = UDim.new(0, 6),
-        Parent = row,
+        FillDirection = Enum.FillDirection.Horizontal, VerticalAlignment = Enum.VerticalAlignment.Center,
+        SortOrder = Enum.SortOrder.LayoutOrder, Padding = UDim.new(0, 6), Parent = row,
     })
     local textColor = primary and Theme.AccentDark or Theme.Text
     if opts.Icon then
         local image = create("ImageLabel", {
-            Size = UDim2.fromOffset(14, 14),
-            BackgroundTransparency = 1,
-            ImageColor3 = primary and Theme.AccentDark or Theme.Accent,
-            ScaleType = Enum.ScaleType.Fit,
-            LayoutOrder = 1,
-            Parent = row,
+            Size = UDim2.fromOffset(14, 14), BackgroundTransparency = 1,
+            ImageColor3 = primary and Theme.AccentDark or Theme.Accent, ScaleType = Enum.ScaleType.Fit,
+            LayoutOrder = 1, Parent = row,
         })
         applyIcon(image, opts.Icon)
     end
     local title = label({
-        Size = UDim2.new(0, 0, 1, 0),
-        AutomaticSize = Enum.AutomaticSize.X,
-        Text = opts.Name or "Button",
-        TextSize = 13,
-        TextColor3 = textColor,
-        TextTruncate = Enum.TextTruncate.None,
-        LayoutOrder = 2,
-        Parent = row,
+        Size = UDim2.new(0, 0, 1, 0), AutomaticSize = Enum.AutomaticSize.X, Text = opts.Name or "Button",
+        TextSize = 13, TextColor3 = textColor, TextTruncate = Enum.TextTruncate.None, LayoutOrder = 2, Parent = row,
     })
     if opts.Desc then
         label({
-            Position = UDim2.fromOffset(14, boxHeight + 6),
-            Size = UDim2.new(1, -28, 0, 14),
-            Text = opts.Desc,
-            TextSize = 12,
-            FontFace = Fonts.Regular,
-            TextColor3 = Theme.Muted,
-            Parent = button,
+            Position = UDim2.fromOffset(14, boxHeight + 6), Size = UDim2.new(1, -28, 0, 14), Text = opts.Desc,
+            TextSize = 12, FontFace = Fonts.Regular, TextColor3 = Theme.Muted, Parent = button,
         })
     end
 
@@ -1528,23 +1202,15 @@ local function rowButton(tab, opts)
     end)
 
     return finishElement(tab, opts, {
-        _title = title,
-        _titleColor = textColor,
-        _fillHost = box,
-        SetText = function(_, value)
-            title.Text = value
-        end,
+        _title = title, _titleColor = textColor, _fillHost = box,
+        SetText = function(_, value) title.Text = value end,
     }, button, "Button")
 end
 
 function Tab:Button(opts)
     opts = normalize(opts, { Title = "Name", Description = "Desc" })
-    if (opts.Confirm or opts.HoldToConfirm) and not opts._gated then
-        return Library._gateButton(self, opts)
-    end
-    if metricsOf(self).Compact then
-        return rowButton(self, opts)
-    end
+    if (opts.Confirm or opts.HoldToConfirm) and not opts._gated then return Library._gateButton(self, opts) end
+    if metricsOf(self).Compact then return rowButton(self, opts) end
     local primary = opts.Style == "Primary"
     local height = opts.Desc and CARD_HEIGHT_DESC or CARD_HEIGHT
     local button, buttonStroke = card(self, "TextButton", height, opts)
@@ -1583,9 +1249,7 @@ function Tab:Button(opts)
     end
     if primary then
         for _, child in ipairs(button:GetChildren()) do
-            if child:IsA("TextLabel") then
-                tween(child, { TextColor3 = textColor }, 0)
-            end
+            if child:IsA("TextLabel") then tween(child, { TextColor3 = textColor }, 0) end
         end
     end
 
@@ -1597,12 +1261,8 @@ function Tab:Button(opts)
     end)
 
     return finishElement(self, opts, {
-        _title = title,
-        _titleColor = textColor,
-        _fillHost = button,
-        SetText = function(_, value)
-            title.Text = value
-        end,
+        _title = title, _titleColor = textColor, _fillHost = button,
+        SetText = function(_, value) title.Text = value end,
     }, button, "Button")
 end
 
@@ -1611,35 +1271,23 @@ function Tab:Toggle(opts)
     opts, button, buttonStroke = beginElement(self, opts, { Title = "Name", Description = "Desc", CurrentValue = "Default", Value = "Default" }, "TextButton", 56, "Toggle")
 
     local pill = create("Frame", {
-        AnchorPoint = Vector2.new(1, 0.5),
-        Position = UDim2.new(1, -14, 0.5, 0),
-        Size = TOUCH and UDim2.fromOffset(44, 24) or UDim2.fromOffset(36, 20),
-        BackgroundColor3 = Theme.Surface3,
-        BorderSizePixel = 0,
-        Parent = button,
+        AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -14, 0.5, 0),
+        Size = TOUCH and UDim2.fromOffset(44, 24) or UDim2.fromOffset(36, 20), BackgroundColor3 = Theme.Surface3,
+        BorderSizePixel = 0, Parent = button,
     })
     corner(pill, UDim.new(1, 0))
     stroke(pill, Theme.Stroke)
 
     local knob = create("Frame", {
-        AnchorPoint = Vector2.new(0, 0.5),
-        Position = UDim2.new(0, 3, 0.5, 0),
-        Size = TOUCH and UDim2.fromOffset(18, 18) or UDim2.fromOffset(14, 14),
-        BackgroundColor3 = Theme.Muted,
-        BorderSizePixel = 0,
-        Parent = pill,
+        AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, 3, 0.5, 0),
+        Size = TOUCH and UDim2.fromOffset(18, 18) or UDim2.fromOffset(14, 14), BackgroundColor3 = Theme.Muted,
+        BorderSizePixel = 0, Parent = pill,
     })
     corner(knob, UDim.new(1, 0))
     local pillGlow = create("ImageLabel", {
-        AnchorPoint = Vector2.new(0.5, 0.5),
-        Position = UDim2.fromScale(0.5, 0.5),
-        Size = UDim2.new(1, 24, 1, 24),
-        BackgroundTransparency = 1,
-        Image = Assets.Glow,
-        ImageColor3 = Theme.Accent,
-        ImageTransparency = 1,
-        ZIndex = 0,
-        Parent = pill,
+        AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.new(1, 24, 1, 24),
+        BackgroundTransparency = 1, Image = Assets.Glow, ImageColor3 = Theme.Accent, ImageTransparency = 1,
+        ZIndex = 0, Parent = pill,
     })
 
     local self_ = { Value = opts.Default == true }
@@ -1665,22 +1313,14 @@ function Tab:Toggle(opts)
     local fromClick = false
     function self_:Set(value, silent)
         value = value == true
-        if value == self_.Value then
-            return
-        end
+        if value == self_.Value then return end
         self_.Value = value
         render(true)
-        if not fromClick then
-            flashStroke(buttonStroke)
-        end
-        if not silent then
-            safeCall(opts.Callback, value)
-        end
+        if not fromClick then flashStroke(buttonStroke) end
+        if not silent then safeCall(opts.Callback, value) end
     end
 
-    function self_:Get()
-        return self_.Value
-    end
+    function self_:Get() return self_.Value end
 
     render(false)
     button.MouseButton1Click:Connect(function()
@@ -1690,9 +1330,7 @@ function Tab:Toggle(opts)
     end)
 
     local handle = finishElement(self, opts, self_, button, "Toggle")
-    if self_.Value then
-        safeCall(opts.Callback, true)
-    end
+    if self_.Value then safeCall(opts.Callback, true) end
     return handle
 end
 
@@ -1712,63 +1350,33 @@ function Tab:Slider(opts)
     hoverStroke(frame, frameStroke)
 
     label({
-        Position = UDim2.fromOffset(14, compact and 5 or 12),
-        Size = UDim2.new(1, -120, 0, 18),
-        Text = opts.Name or "Slider",
-        TextSize = metrics.TextSize,
-        Parent = frame,
+        Position = UDim2.fromOffset(14, compact and 5 or 12), Size = UDim2.new(1, -120, 0, 18),
+        Text = opts.Name or "Slider", TextSize = metrics.TextSize, Parent = frame,
     })
 
     local valueChip = create("Frame", {
-        AnchorPoint = Vector2.new(1, 0),
-        Position = UDim2.new(1, compact and -14 or -10, 0, compact and 2 or 9),
-        Size = UDim2.fromOffset(40, 24),
-        BackgroundColor3 = Theme.Surface,
-        BorderSizePixel = 0,
-        ClipsDescendants = true,
-        Parent = frame,
+        AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, compact and -14 or -10, 0, compact and 2 or 9),
+        Size = UDim2.fromOffset(40, 24), BackgroundColor3 = Theme.Surface, BorderSizePixel = 0,
+        ClipsDescendants = true, Parent = frame,
     })
     corner(valueChip, UDim.new(0, 6))
     local chipStroke = stroke(valueChip)
     local valueLabel = label({
-        Size = UDim2.new(1, 0, 1, 0),
-        TextSize = 13,
-        TextColor3 = Theme.Accent,
-        TextXAlignment = Enum.TextXAlignment.Center,
-        TextTruncate = Enum.TextTruncate.None,
-        Parent = valueChip,
+        Size = UDim2.new(1, 0, 1, 0), TextSize = 13, TextColor3 = Theme.Accent,
+        TextXAlignment = Enum.TextXAlignment.Center, TextTruncate = Enum.TextTruncate.None, Parent = valueChip,
     })
     local valueBox = create("TextBox", {
-        Position = UDim2.fromOffset(9, 0),
-        Size = UDim2.new(0, 0, 1, 0),
-        AutomaticSize = Enum.AutomaticSize.X,
-        BackgroundTransparency = 1,
-        Text = "",
-        TextColor3 = Theme.Text,
-        TextSize = 13,
-        FontFace = Fonts.Medium,
-        TextXAlignment = Enum.TextXAlignment.Left,
-        ClearTextOnFocus = false,
-        Visible = false,
-        Parent = valueChip,
+        Position = UDim2.fromOffset(9, 0), Size = UDim2.new(0, 0, 1, 0), AutomaticSize = Enum.AutomaticSize.X,
+        BackgroundTransparency = 1, Text = "", TextColor3 = Theme.Text, TextSize = 13, FontFace = Fonts.Medium,
+        TextXAlignment = Enum.TextXAlignment.Left, ClearTextOnFocus = false, Visible = false, Parent = valueChip,
     })
     create("UISizeConstraint", { MinSize = Vector2.new(14, 0), Parent = valueBox })
     local suffixLabel = label({
-        Size = UDim2.new(0, 0, 1, 0),
-        AutomaticSize = Enum.AutomaticSize.X,
-        Text = suffix,
-        TextSize = 13,
-        TextColor3 = Theme.Accent,
-        TextTruncate = Enum.TextTruncate.None,
-        Visible = false,
-        Parent = valueChip,
+        Size = UDim2.new(0, 0, 1, 0), AutomaticSize = Enum.AutomaticSize.X, Text = suffix, TextSize = 13,
+        TextColor3 = Theme.Accent, TextTruncate = Enum.TextTruncate.None, Visible = false, Parent = valueChip,
     })
     local chipButton = create("TextButton", {
-        Size = UDim2.fromScale(1, 1),
-        BackgroundTransparency = 1,
-        Text = "",
-        AutoButtonColor = false,
-        ZIndex = 2,
+        Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Text = "", AutoButtonColor = false, ZIndex = 2,
         Parent = valueChip,
     })
     local editing = false
@@ -1788,73 +1396,44 @@ function Tab:Slider(opts)
         end
     end
     valueLabel:GetPropertyChangedSignal("TextBounds"):Connect(function()
-        if not editing then
-            fitChip(false)
-        end
+        if not editing then fitChip(false) end
     end)
     valueBox:GetPropertyChangedSignal("AbsoluteSize"):Connect(function()
-        if editing then
-            fitChip(false)
-        end
+        if editing then fitChip(false) end
     end)
 
     local track = create("Frame", {
-        Position = UDim2.new(0, 14, 0, height - (compact and 13 or 18)),
-        Size = UDim2.new(1, -28, 0, 5),
-        BackgroundColor3 = Theme.Surface3,
-        BorderSizePixel = 0,
-        Parent = frame,
+        Position = UDim2.new(0, 14, 0, height - (compact and 13 or 18)), Size = UDim2.new(1, -28, 0, 5),
+        BackgroundColor3 = Theme.Surface3, BorderSizePixel = 0, Parent = frame,
     })
     corner(track, UDim.new(1, 0))
     local fill = create("Frame", {
-        Size = UDim2.new(0, 0, 1, 0),
-        BackgroundColor3 = Theme.Accent,
-        BorderSizePixel = 0,
-        Parent = track,
+        Size = UDim2.new(0, 0, 1, 0), BackgroundColor3 = Theme.Accent, BorderSizePixel = 0, Parent = track,
     })
     corner(fill, UDim.new(1, 0))
 
     local knobGlow = create("ImageLabel", {
-        AnchorPoint = Vector2.new(0.5, 0.5),
-        Position = UDim2.new(0, 0, 0.5, 0),
-        Size = UDim2.fromOffset(28, 28),
-        BackgroundTransparency = 1,
-        Image = Assets.Glow,
-        ImageColor3 = Theme.Accent,
-        ImageTransparency = 0.85,
-        ZIndex = 2,
-        Parent = track,
+        AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0, 0, 0.5, 0), Size = UDim2.fromOffset(28, 28),
+        BackgroundTransparency = 1, Image = Assets.Glow, ImageColor3 = Theme.Accent, ImageTransparency = 0.85,
+        ZIndex = 2, Parent = track,
     })
     local knob = create("Frame", {
-        AnchorPoint = Vector2.new(0.5, 0.5),
-        Position = UDim2.new(0, 0, 0.5, 0),
-        Size = UDim2.fromOffset(12, 12),
-        BackgroundColor3 = Theme.Accent,
-        BorderSizePixel = 0,
-        ZIndex = 3,
-        Parent = track,
+        AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0, 0, 0.5, 0), Size = UDim2.fromOffset(12, 12),
+        BackgroundColor3 = Theme.Accent, BorderSizePixel = 0, ZIndex = 3, Parent = track,
     })
     corner(knob, UDim.new(1, 0))
 
     local hit = create("TextButton", {
         Position = UDim2.new(0, 8, 0, height - (compact and 13 or 18) - (TOUCH and 19 or 13)),
-        Size = UDim2.new(1, -16, 0, TOUCH and 40 or 28),
-        BackgroundTransparency = 1,
-        Text = "",
-        AutoButtonColor = false,
-        ZIndex = 4,
-        Parent = frame,
+        Size = UDim2.new(1, -16, 0, TOUCH and 40 or 28), BackgroundTransparency = 1, Text = "",
+        AutoButtonColor = false, ZIndex = 4, Parent = frame,
     })
 
     local self_: {[string]: any} = { Value = numbers.snap(opts.Default or min) }
     local dragging = false
-    chipButton.MouseEnter:Connect(function()
-        tween(chipStroke, { Color = Theme.StrokeHover }, 0.12)
-    end)
+    chipButton.MouseEnter:Connect(function() tween(chipStroke, { Color = Theme.StrokeHover }, 0.12) end)
     chipButton.MouseLeave:Connect(function()
-        if not valueBox:IsFocused() then
-            tween(chipStroke, { Color = Theme.Stroke }, 0.2)
-        end
+        if not valueBox:IsFocused() then tween(chipStroke, { Color = Theme.Stroke }, 0.2) end
     end)
     chipButton.MouseButton1Click:Connect(function()
         editing = true
@@ -1875,27 +1454,19 @@ function Tab:Slider(opts)
         valueLabel.Visible = true
         chipButton.Visible = true
         tween(chipStroke, { Color = Theme.Stroke }, 0.2)
-        if typed then
-            self_:Set(typed)
-        end
+        if typed then self_:Set(typed) end
         fitChip(false)
     end)
     hit.MouseEnter:Connect(function()
-        if not dragging then
-            tween(knobGlow, { ImageTransparency = 0.78, Size = UDim2.fromOffset(34, 34) }, 0.15)
-        end
+        if not dragging then tween(knobGlow, { ImageTransparency = 0.78, Size = UDim2.fromOffset(34, 34) }, 0.15) end
     end)
     hit.MouseLeave:Connect(function()
-        if not dragging then
-            tween(knobGlow, { ImageTransparency = 0.85, Size = UDim2.fromOffset(28, 28) }, 0.2)
-        end
+        if not dragging then tween(knobGlow, { ImageTransparency = 0.85, Size = UDim2.fromOffset(28, 28) }, 0.2) end
     end)
 
     local snap = numbers.snap
 
-    local function fraction()
-        return (max - min) == 0 and 0 or (self_.Value - min) / (max - min)
-    end
+    local function fraction() return (max - min) == 0 and 0 or (self_.Value - min) / (max - min) end
 
     local function moveTo(frac, duration, style)
         style = style or Enum.EasingStyle.Linear
@@ -1915,9 +1486,7 @@ function Tab:Slider(opts)
         local overshoot = (target >= previousFrac and 1 or -1) * (5 / width)
         moveTo(math.clamp(target + overshoot, 0, 1), 0.22, Enum.EasingStyle.Quint)
         task.delay(0.22, function()
-            if not dragging then
-                moveTo(fraction(), 0.18, Enum.EasingStyle.Quint)
-            end
+            if not dragging then moveTo(fraction(), 0.18, Enum.EasingStyle.Quint) end
         end)
         valueLabel.Text = numbers.format(self_.Value) .. suffix
     end
@@ -1933,9 +1502,7 @@ function Tab:Slider(opts)
 
     function self_:Set(value, silent)
         value = snap(tonumber(value) or min)
-        if value == self_.Value then
-            return
-        end
+        if value == self_.Value then return end
         local previousFrac = fraction()
         self_.Value = value
         if dragging then
@@ -1945,14 +1512,10 @@ function Tab:Slider(opts)
             bounceKnob()
             flashStroke(frameStroke)
         end
-        if not silent then
-            safeCall(opts.Callback, value)
-        end
+        if not silent then safeCall(opts.Callback, value) end
     end
 
-    function self_:Get()
-        return self_.Value
-    end
+    function self_:Get() return self_.Value end
 
     local function updateFromX(x)
         local frac = math.clamp((x - track.AbsolutePosition.X) / track.AbsoluteSize.X, 0, 1)
@@ -1970,9 +1533,7 @@ function Tab:Slider(opts)
     end)
 
     self.Window:_listen("Changed", function(input)
-        if dragging and isMove(input) then
-            updateFromX(pointerPosition().X)
-        end
+        if dragging and isMove(input) then updateFromX(pointerPosition().X) end
     end, self_)
 
     self.Window:_listen("Ended", function(input)
@@ -2020,10 +1581,7 @@ function Tab:Dropdown(opts)
     end
 
     local header = create("TextButton", {
-        Size = UDim2.new(1, 0, 0, height),
-        BackgroundTransparency = 1,
-        Text = "",
-        AutoButtonColor = false,
+        Size = UDim2.new(1, 0, 0, height), BackgroundTransparency = 1, Text = "", AutoButtonColor = false,
         Parent = frame,
     })
     local titleLabel, descLabel
@@ -2031,68 +1589,46 @@ function Tab:Dropdown(opts)
         titleLabel, descLabel = titleDesc(header, opts.Name or "Dropdown", opts.Desc, 180, metrics)
     elseif stackTop > 2 then
         titleLabel = label({
-            Position = UDim2.fromOffset(14, 1),
-            Size = UDim2.new(1, -28, 0, 16),
-            Text = opts.Name,
-            TextSize = metrics.TextSize,
-            Parent = header,
+            Position = UDim2.fromOffset(14, 1), Size = UDim2.new(1, -28, 0, 16), Text = opts.Name,
+            TextSize = metrics.TextSize, Parent = header,
         })
     end
 
     local chip = create("Frame", {
         AnchorPoint = stacked and Vector2.zero or Vector2.new(1, 0.5),
         Position = stacked and UDim2.fromOffset(14, stackTop) or UDim2.new(1, compact and -14 or -10, 0.5, 0),
-        Size = UDim2.fromOffset(60, chipHeight),
-        BackgroundColor3 = Theme.Background,
-        BorderSizePixel = 0,
-        ClipsDescendants = true,
-        Parent = header,
+        Size = UDim2.fromOffset(60, chipHeight), BackgroundColor3 = Theme.Background, BorderSizePixel = 0,
+        ClipsDescendants = true, Parent = header,
     })
     corner(chip, UDim.new(0, 6))
     local chipStroke = stroke(chip)
     local valueLabel = label({
-        Position = UDim2.fromOffset(10, 0),
-        Size = UDim2.new(1, -34, 1, 0),
-        TextColor3 = Theme.Muted,
-        TextSize = 13,
-        TextTruncate = Enum.TextTruncate.None,
-        ClipsDescendants = true,
-        Parent = chip,
+        Position = UDim2.fromOffset(10, 0), Size = UDim2.new(1, -34, 1, 0), TextColor3 = Theme.Muted, TextSize = 13,
+        TextTruncate = Enum.TextTruncate.None, ClipsDescendants = true, Parent = chip,
     })
     local arrow = arrowIndicator(chip, 1, -6)
     local measure = label({
-        Size = UDim2.fromOffset(0, chipHeight),
-        AutomaticSize = Enum.AutomaticSize.X,
-        TextSize = 13,
-        Visible = false,
+        Size = UDim2.fromOffset(0, chipHeight), AutomaticSize = Enum.AutomaticSize.X, TextSize = 13, Visible = false,
         Parent = chip,
     })
     local fullText = ""
     local function trimmed()
         local maxText = (stacked and frame.AbsoluteSize.X / window.Scale.Scale - 28 or compact and rowControlWidth(frame, window) or 190) - 10 - 34
         measure.Text = fullText
-        if measure.TextBounds.X <= maxText then
-            return fullText
-        end
+        if measure.TextBounds.X <= maxText then return fullText end
         local text = fullText
         while #text > 1 do
             text = text:sub(1, -2)
             measure.Text = text .. ".."
-            if measure.TextBounds.X <= maxText then
-                return text .. ".."
-            end
+            if measure.TextBounds.X <= maxText then return text .. ".." end
         end
         return ".."
     end
     -- Multi picks that overflow the chip scroll sideways in a loop instead
     -- of truncating, so every selected value comes past.
     local marqueeText = label({
-        Size = UDim2.fromScale(0, 1),
-        AutomaticSize = Enum.AutomaticSize.X,
-        TextSize = 13,
-        TextTruncate = Enum.TextTruncate.None,
-        Visible = false,
-        Parent = valueLabel,
+        Size = UDim2.fromScale(0, 1), AutomaticSize = Enum.AutomaticSize.X, TextSize = 13,
+        TextTruncate = Enum.TextTruncate.None, Visible = false, Parent = valueLabel,
     })
     local marqueeStep, marqueeOffset, marqueeWanted = nil, 0, false
     local function updateMarquee(scroll)
@@ -2146,9 +1682,7 @@ function Tab:Dropdown(opts)
         end
     end
     valueLabel:GetPropertyChangedSignal("TextBounds"):Connect(function()
-        if not compact then
-            fitChip(false)
-        end
+        if not compact then fitChip(false) end
     end)
     if compact then
         -- The chip follows the row every frame; re-measuring the text waits
@@ -2156,9 +1690,7 @@ function Tab:Dropdown(opts)
         local lastWidth, pending = 0, false
         frame:GetPropertyChangedSignal("AbsoluteSize"):Connect(function()
             local width = frame.AbsoluteSize.X
-            if width == lastWidth then
-                return
-            end
+            if width == lastWidth then return end
             lastWidth = width
             fitChip(true)
             if not pending then
@@ -2177,66 +1709,37 @@ function Tab:Dropdown(opts)
     -- The popup is a plain clipped frame that unfolds out of the chip, so text
     -- stays crisp. The shadow sits outside the clip.
     local popup = create("Frame", {
-        AnchorPoint = Vector2.new(1, 0),
-        Size = UDim2.fromOffset(220, 0),
-        BackgroundTransparency = 1,
-        Visible = false,
-        ZIndex = 45,
-        Parent = window.Body,
+        AnchorPoint = Vector2.new(1, 0), Size = UDim2.fromOffset(220, 0), BackgroundTransparency = 1, Visible = false,
+        ZIndex = 45, Parent = window.Body,
     })
     popup:SetAttribute("NoDrag", true)
     local popupShadow = create("ImageLabel", {
-        Position = UDim2.fromOffset(-18, -12),
-        Size = UDim2.new(1, 36, 1, 36),
-        BackgroundTransparency = 1,
-        Image = Assets.Shadow,
-        ImageColor3 = Color3.new(0, 0, 0),
-        ImageTransparency = 1,
-        ScaleType = Enum.ScaleType.Slice,
-        SliceCenter = Rect.new(49, 49, 450, 450),
-        Parent = popup,
+        Position = UDim2.fromOffset(-18, -12), Size = UDim2.new(1, 36, 1, 36), BackgroundTransparency = 1,
+        Image = Assets.Shadow, ImageColor3 = Color3.new(0, 0, 0), ImageTransparency = 1,
+        ScaleType = Enum.ScaleType.Slice, SliceCenter = Rect.new(49, 49, 450, 450), Parent = popup,
     })
     local panel = create("Frame", {
-        Size = UDim2.fromScale(1, 1),
-        BackgroundColor3 = Theme.Background,
-        BorderSizePixel = 0,
-        ClipsDescendants = true,
-        Parent = popup,
+        Size = UDim2.fromScale(1, 1), BackgroundColor3 = Theme.Background, BorderSizePixel = 0,
+        ClipsDescendants = true, Parent = popup,
     })
     corner(panel, UDim.new(0, 10))
     local panelStroke = stroke(panel, Theme.Stroke, 1)
     edgeHighlight(panel)
-    local inner = create("Frame", {
-        Size = UDim2.new(1, 0, 0, 120),
-        BackgroundTransparency = 1,
-        Parent = panel,
-    })
+    local inner = create("Frame", { Size = UDim2.new(1, 0, 0, 120), BackgroundTransparency = 1, Parent = panel, })
     padding(inner, 8, 8, 8, 8)
 
     local searchHolder = create("Frame", {
-        Size = UDim2.new(1, 0, 0, 32),
-        BackgroundColor3 = Theme.Background,
-        BorderSizePixel = 0,
-        Parent = inner,
+        Size = UDim2.new(1, 0, 0, 32), BackgroundColor3 = Theme.Background, BorderSizePixel = 0, Parent = inner,
     })
     corner(searchHolder, UDim.new(0, 7))
     local searchStroke = stroke(searchHolder)
     local searchIconHolder, searchIcon = glowIcon(searchHolder, "search", Theme.Muted, UDim2.new(0, 10, 0.5, 0))
     searchIconHolder.Size = UDim2.fromOffset(14, 14)
     local searchBox = create("TextBox", {
-        Position = UDim2.fromOffset(32, 0),
-        Size = UDim2.new(1, -40, 1, 0),
-        BackgroundTransparency = 1,
-        Text = "",
-        PlaceholderText = opts.SearchPlaceholder or "Search",
-        PlaceholderColor3 = Theme.Muted,
-        TextColor3 = Theme.Text,
-        TextSize = 13,
-        FontFace = Fonts.Regular,
-        TextXAlignment = Enum.TextXAlignment.Left,
-        TextTruncate = Enum.TextTruncate.AtEnd,
-        ClearTextOnFocus = false,
-        Parent = searchHolder,
+        Position = UDim2.fromOffset(32, 0), Size = UDim2.new(1, -40, 1, 0), BackgroundTransparency = 1, Text = "",
+        PlaceholderText = opts.SearchPlaceholder or "Search", PlaceholderColor3 = Theme.Muted,
+        TextColor3 = Theme.Text, TextSize = 13, FontFace = Fonts.Regular, TextXAlignment = Enum.TextXAlignment.Left,
+        TextTruncate = Enum.TextTruncate.AtEnd, ClearTextOnFocus = false, Parent = searchHolder,
     })
     searchBox.Focused:Connect(function()
         tween(searchStroke, { Color = Theme.StrokeHover }, 0.15)
@@ -2248,30 +1751,18 @@ function Tab:Dropdown(opts)
     end)
 
     local actions = create("Frame", {
-        Size = UDim2.new(1, 0, 0, 28),
-        BackgroundTransparency = 1,
-        Visible = multi,
-        Parent = inner,
+        Size = UDim2.new(1, 0, 0, 28), BackgroundTransparency = 1, Visible = multi, Parent = inner,
     })
     local function actionButton(text, position)
         local button = create("TextButton", {
-            Position = position,
-            Size = UDim2.new(0.5, -3, 1, 0),
-            BackgroundColor3 = Theme.Surface3,
-            BackgroundTransparency = 0.35,
-            BorderSizePixel = 0,
-            Text = "",
-            AutoButtonColor = false,
-            ClipsDescendants = true,
-            Parent = actions,
+            Position = position, Size = UDim2.new(0.5, -3, 1, 0), BackgroundColor3 = Theme.Surface3,
+            BackgroundTransparency = 0.35, BorderSizePixel = 0, Text = "", AutoButtonColor = false,
+            ClipsDescendants = true, Parent = actions,
         })
         corner(button, UDim.new(0, 6))
         local buttonStroke = stroke(button)
         label({
-            Size = UDim2.fromScale(1, 1),
-            Text = text,
-            TextSize = 12,
-            TextXAlignment = Enum.TextXAlignment.Center,
+            Size = UDim2.fromScale(1, 1), Text = text, TextSize = 12, TextXAlignment = Enum.TextXAlignment.Center,
             Parent = button,
         })
         button.MouseEnter:Connect(function()
@@ -2282,37 +1773,24 @@ function Tab:Dropdown(opts)
             tween(button, { BackgroundTransparency = 0.35 }, 0.25)
             tween(buttonStroke, { Color = Theme.Stroke }, 0.25)
         end)
-        button.MouseButton1Click:Connect(function()
-            ripple(button)
-        end)
+        button.MouseButton1Click:Connect(function() ripple(button) end)
         return button
     end
     local selectAll = actionButton(opts.SelectAllText or "Select all", UDim2.fromOffset(0, 0))
     local clearAll = actionButton(opts.ClearAllText or "Clear all", UDim2.new(0.5, 3, 0, 0))
 
     local list = create("ScrollingFrame", {
-        Size = UDim2.new(1, 0, 0, 100),
-        BackgroundTransparency = 1,
-        BorderSizePixel = 0,
-        ScrollBarThickness = 4,
-        ScrollBarImageColor3 = Theme.Accent,
-        ScrollBarImageTransparency = 0,
+        Size = UDim2.new(1, 0, 0, 100), BackgroundTransparency = 1, BorderSizePixel = 0, ScrollBarThickness = 4,
+        ScrollBarImageColor3 = Theme.Accent, ScrollBarImageTransparency = 0,
         ScrollingDirection = Enum.ScrollingDirection.Y,
         -- Sized by hand: AutomaticCanvasSize under the window's UIScale
         -- sometimes leaves the canvas short, so the list would not scroll.
-        CanvasSize = UDim2.new(),
-        Parent = inner,
+        CanvasSize = UDim2.new(), Parent = inner,
     })
     local noResults = label({
-        Size = UDim2.new(1, 0, 0, ROW),
-        Text = opts.NoResultsText or "No results",
-        TextSize = 13,
-        FontFace = Fonts.Regular,
-        TextColor3 = Theme.Muted,
-        TextXAlignment = Enum.TextXAlignment.Center,
-        LayoutOrder = 0,
-        Visible = false,
-        Parent = list,
+        Size = UDim2.new(1, 0, 0, ROW), Text = opts.NoResultsText or "No results", TextSize = 13,
+        FontFace = Fonts.Regular, TextColor3 = Theme.Muted, TextXAlignment = Enum.TextXAlignment.Center,
+        LayoutOrder = 0, Visible = false, Parent = list,
     })
 
     local self_: {[string]: any} = { Open = false }
@@ -2341,20 +1819,14 @@ function Tab:Dropdown(opts)
         return key
     end
 
-    local function matches(option)
-        return filter == "" or string.find(lowerOf(option), filter, 1, true) ~= nil
-    end
+    local function matches(option) return filter == "" or string.find(lowerOf(option), filter, 1, true) ~= nil end
 
     -- Option labels are rich text, so the part matching the search can light up.
-    local function escapeRich(text)
-        return (text:gsub("&", "&amp;"):gsub("<", "&lt;"):gsub(">", "&gt;"))
-    end
+    local function escapeRich(text) return (text:gsub("&", "&amp;"):gsub("<", "&lt;"):gsub(">", "&gt;")) end
     local function optionText(option)
         local text = tostring(option)
         local at = filter ~= "" and string.find(string.lower(text), filter, 1, true)
-        if not at then
-            return escapeRich(text)
-        end
+        if not at then return escapeRich(text) end
         local stop = at + #filter - 1
         return escapeRich(text:sub(1, at - 1))
             .. '<font color="#' .. Theme.Accent:ToHex() .. '"><b>' .. escapeRich(text:sub(at, stop)) .. "</b></font>"
@@ -2373,16 +1845,12 @@ function Tab:Dropdown(opts)
         if multi then
             local picked = {}
             for _, option in ipairs(options) do
-                if selected[option] then
-                    table.insert(picked, option)
-                end
+                if selected[option] then table.insert(picked, option) end
             end
             return picked
         end
         for _, option in ipairs(options) do
-            if selected[option] then
-                return option
-            end
+            if selected[option] then return option end
         end
         return nil
     end
@@ -2396,9 +1864,7 @@ function Tab:Dropdown(opts)
 
     local function paintOption(button, animate)
         local on = selected[button.Option] == true
-        if button.On == on and animate then
-            return
-        end
+        if button.On == on and animate then return end
         button.On = on
         local duration = animate and 0.18 or 0
         restRow(button, duration)
@@ -2407,8 +1873,7 @@ function Tab:Dropdown(opts)
             tween(button.BoxStroke, { Color = on and Theme.Accent or Theme.Stroke }, duration)
         else
             tween(button.Bar, {
-                BackgroundTransparency = on and 0 or 1,
-                Size = UDim2.fromOffset(3, on and ROW - 10 or 4),
+                BackgroundTransparency = on and 0 or 1, Size = UDim2.fromOffset(3, on and ROW - 10 or 4),
             }, animate and 0.3 or 0, Enum.EasingStyle.Quint)
         end
         tween(button.Check, { ImageTransparency = on and 0 or 1 }, duration)
@@ -2440,17 +1905,13 @@ function Tab:Dropdown(opts)
         local picked = #options > 0 and (if multi then #value > 0 else value ~= nil)
         tween(valueLabel, { TextColor3 = picked and Theme.Text or Theme.Muted }, animate and 0.15 or 0)
         for _, button in ipairs(pool) do
-            if button.Option ~= nil then
-                paintOption(button, animate)
-            end
+            if button.Option ~= nil then paintOption(button, animate) end
         end
     end
 
     local renderRows
 
-    local function visibleCount()
-        return #shown
-    end
+    local function visibleCount() return #shown end
 
     local searchShown = true
     local targetSize = Vector2.new(220, 120)
@@ -2459,9 +1920,7 @@ function Tab:Dropdown(opts)
         searchShown = opts.Searchable ~= false and #options > (opts.SearchAfter or 0)
         searchHolder.Visible = searchShown
         local top = 0
-        if searchShown then
-            top += 38
-        end
+        if searchShown then top += 38 end
         actions.Position = UDim2.fromOffset(0, top)
         if multi and #options > 0 then
             actions.Visible = true
@@ -2481,9 +1940,7 @@ function Tab:Dropdown(opts)
         local bodyHeight = host.AbsoluteSize.Y / scale
         local chipTop = (chip.AbsolutePosition.Y - host.AbsolutePosition.Y) / scale
         local room = math.max(bodyHeight - (chipTop + chip.AbsoluteSize.Y / scale) - 14, chipTop - 14) - top - 16
-        if room >= ROW then
-            listHeight = math.min(listHeight, room)
-        end
+        if room >= ROW then listHeight = math.min(listHeight, room) end
         list.Position = UDim2.fromOffset(0, top)
         list.Size = UDim2.new(1, 0, 0, listHeight)
         renderRows()
@@ -2492,9 +1949,7 @@ function Tab:Dropdown(opts)
         width = math.min(width, math.max(bodyWidth - 16, 120))
         targetSize = Vector2.new(width, top + listHeight + 16)
         inner.Size = UDim2.new(1, 0, 0, targetSize.Y)
-        if not opened then
-            return
-        end
+        if not opened then return end
         if instant then
             popup.Size = UDim2.fromOffset(targetSize.X, targetSize.Y)
         else
@@ -2508,9 +1963,7 @@ function Tab:Dropdown(opts)
         else
             shown = {}
             for _, option in ipairs(options) do
-                if matches(option) then
-                    table.insert(shown, option)
-                end
+                if matches(option) then table.insert(shown, option) end
             end
         end
         renderRows()
@@ -2559,31 +2012,21 @@ function Tab:Dropdown(opts)
     end
     local function scrollToSelected()
         list.CanvasPosition = Vector2.zero
-        if multi then
-            return
-        end
+        if multi then return end
         local value = currentValue()
-        if value == nil then
-            return
-        end
+        if value == nil then return end
         local index = table.find(shown, value)
-        if index then
-            list.CanvasPosition = Vector2.new(0, math.max(0, (index - 2) * STEP) * canvasScale())
-        end
+        if index then list.CanvasPosition = Vector2.new(0, math.max(0, (index - 2) * STEP) * canvasScale()) end
     end
     local function setOpen(open)
-        if open == self_.Open then
-            return
-        end
+        if open == self_.Open then return end
         self_.Open = open
         arrow:Set(open)
         tween(chipStroke, { Color = open and Theme.Accent or Theme.Stroke, Transparency = open and 0.35 or 0 }, 0.2)
         tween(chip, { BackgroundColor3 = open and Theme.Surface or Theme.Background }, 0.2)
         closeGeneration += 1
         if open then
-            if window._closePopup and window._closePopup ~= self_._close then
-                window._closePopup()
-            end
+            if window._closePopup and window._closePopup ~= self_._close then window._closePopup() end
             window._closePopup = self_._close
             scroller = frame:FindFirstAncestorWhichIsA("ScrollingFrame")
             if scroller and scroller.ScrollingEnabled then
@@ -2606,17 +2049,11 @@ function Tab:Dropdown(opts)
             tween(popup, { Size = UDim2.fromOffset(targetSize.X, targetSize.Y) }, 0.3, Enum.EasingStyle.Quint)
             tween(panelStroke, { Transparency = 0 }, 0.12)
             tween(popupShadow, { ImageTransparency = 0.4 }, 0.3)
-            if not stopFollowing then
-                stopFollowing = window:_listen("Render", place)
-            end
+            if not stopFollowing then stopFollowing = window:_listen("Render", place) end
         else
-            if window._closePopup == self_._close then
-                window._closePopup = nil
-            end
+            if window._closePopup == self_._close then window._closePopup = nil end
             unlockScroller()
-            if searchBox:IsFocused() then
-                searchBox:ReleaseFocus()
-            end
+            if searchBox:IsFocused() then searchBox:ReleaseFocus() end
             opened = false
             tween(popup, { Size = UDim2.fromOffset(targetSize.X, 0) }, 0.2, Enum.EasingStyle.Quint)
             tween(popupShadow, { ImageTransparency = 1 }, 0.16)
@@ -2637,9 +2074,7 @@ function Tab:Dropdown(opts)
             end)
         end
     end
-    self_._close = function()
-        setOpen(false)
-    end
+    self_._close = function() setOpen(false) end
 
     local function commit()
         renderValue(true)
@@ -2648,14 +2083,8 @@ function Tab:Dropdown(opts)
 
     local function newEntry()
         local row = create("TextButton", {
-            Size = UDim2.new(1, -6, 0, ROW),
-            BackgroundColor3 = Theme.Surface3,
-            BackgroundTransparency = 1,
-            BorderSizePixel = 0,
-            Text = "",
-            AutoButtonColor = false,
-            Visible = false,
-            Parent = list,
+            Size = UDim2.new(1, -6, 0, ROW), BackgroundColor3 = Theme.Surface3, BackgroundTransparency = 1,
+            BorderSizePixel = 0, Text = "", AutoButtonColor = false, Visible = false, Parent = list,
         })
         corner(row, UDim.new(0, 7))
         -- Multi selection ticks a checkbox on the left. A single pick
@@ -2663,86 +2092,51 @@ function Tab:Dropdown(opts)
         local box, boxStroke, bar, check
         if multi then
             box = create("Frame", {
-                AnchorPoint = Vector2.new(0, 0.5),
-                Position = UDim2.new(0, 8, 0.5, 0),
-                Size = UDim2.fromOffset(18, 18),
-                BackgroundColor3 = Theme.Surface2,
-                BorderSizePixel = 0,
-                Parent = row,
+                AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, 8, 0.5, 0),
+                Size = UDim2.fromOffset(18, 18), BackgroundColor3 = Theme.Surface2, BorderSizePixel = 0, Parent = row,
             })
             corner(box, UDim.new(0, 5))
             boxStroke = stroke(box, Theme.Stroke)
             check = create("ImageLabel", {
-                AnchorPoint = Vector2.new(0.5, 0.5),
-                Position = UDim2.fromScale(0.5, 0.5),
-                Size = UDim2.fromOffset(12, 12),
-                BackgroundTransparency = 1,
-                ImageColor3 = Theme.AccentDark,
-                ImageTransparency = 1,
-                ScaleType = Enum.ScaleType.Fit,
-                Parent = box,
+                AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5),
+                Size = UDim2.fromOffset(12, 12), BackgroundTransparency = 1, ImageColor3 = Theme.AccentDark,
+                ImageTransparency = 1, ScaleType = Enum.ScaleType.Fit, Parent = box,
             })
         else
             bar = create("Frame", {
-                AnchorPoint = Vector2.new(0, 0.5),
-                Position = UDim2.new(0, 2, 0.5, 0),
-                Size = UDim2.fromOffset(3, 4),
-                BackgroundColor3 = Theme.Accent,
-                BackgroundTransparency = 1,
-                BorderSizePixel = 0,
-                Parent = row,
+                AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, 2, 0.5, 0), Size = UDim2.fromOffset(3, 4),
+                BackgroundColor3 = Theme.Accent, BackgroundTransparency = 1, BorderSizePixel = 0, Parent = row,
             })
             corner(bar, UDim.new(1, 0))
             check = create("ImageLabel", {
-                AnchorPoint = Vector2.new(1, 0.5),
-                Position = UDim2.new(1, -10, 0.5, 0),
-                Size = UDim2.fromOffset(14, 14),
-                BackgroundTransparency = 1,
-                ImageColor3 = Theme.Accent,
-                ImageTransparency = 1,
-                ScaleType = Enum.ScaleType.Fit,
-                Visible = false,
-                Parent = row,
+                AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -10, 0.5, 0),
+                Size = UDim2.fromOffset(14, 14), BackgroundTransparency = 1, ImageColor3 = Theme.Accent,
+                ImageTransparency = 1, ScaleType = Enum.ScaleType.Fit, Visible = false, Parent = row,
             })
         end
         applyIcon(check, "check")
         local checkScale = create("UIScale", { Parent = check })
         local text_ = label({
-            Position = UDim2.fromOffset(multi and 36 or 14, 0),
-            Size = UDim2.new(1, multi and -44 or -46, 1, 0),
-            Text = "",
-            TextSize = 13,
-            TextColor3 = Theme.Text,
-            RichText = true,
-            Parent = row,
+            Position = UDim2.fromOffset(multi and 36 or 14, 0), Size = UDim2.new(1, multi and -44 or -46, 1, 0),
+            Text = "", TextSize = 13, TextColor3 = Theme.Text, RichText = true, Parent = row,
         })
         local entry = { Option = nil, Frame = row, Box = box, BoxStroke = boxStroke, Bar = bar, Check = check, CheckScale = checkScale, Label = text_, On = nil, Hover = false }
-        local isTap = tapGuard(row, function()
-            return list
-        end)
+        local isTap = tapGuard(row, function() return list end)
         row.MouseEnter:Connect(function()
             -- Touch fires enter without a matching leave; skip the hover.
-            if usingTouch() then
-                return
-            end
+            if usingTouch() then return end
             entry.Hover = true
             restRow(entry, 0.15)
-            if boxStroke and not selected[entry.Option] then
-                tween(boxStroke, { Color = Theme.StrokeHover }, 0.15)
-            end
+            if boxStroke and not selected[entry.Option] then tween(boxStroke, { Color = Theme.StrokeHover }, 0.15) end
         end)
         row.MouseLeave:Connect(function()
             entry.Hover = false
             restRow(entry, 0.25)
-            if boxStroke and not selected[entry.Option] then
-                tween(boxStroke, { Color = Theme.Stroke }, 0.25)
-            end
+            if boxStroke and not selected[entry.Option] then tween(boxStroke, { Color = Theme.Stroke }, 0.25) end
         end)
         row.MouseButton1Click:Connect(function()
             local option = entry.Option
-            if option == nil or not isTap() then
-                return
-            end
+            if option == nil or not isTap() then return end
             if selected[option] then
                 if not multi and opts.AllowNone == false then
                     setOpen(false)
@@ -2750,15 +2144,11 @@ function Tab:Dropdown(opts)
                 end
                 selected[option] = nil
             else
-                if not multi then
-                    selected = {}
-                end
+                if not multi then selected = {} end
                 selected[option] = true
             end
             commit()
-            if not multi then
-                setOpen(false)
-            end
+            if not multi then setOpen(false) end
         end)
         return entry
     end
@@ -2766,9 +2156,7 @@ function Tab:Dropdown(opts)
     -- Binds the pool to the rows in view: row i of the filtered list sits at
     -- (i - 1) * STEP in the canvas.
     renderRows = function()
-        if not self_.Open then
-            return
-        end
+        if not self_.Open then return end
         -- Each index keeps the same pool slot while it stays in view (slot =
         -- index mod count), so scrolling only rebinds rows entering the edge
         -- instead of reshuffling every row each step.
@@ -2812,9 +2200,7 @@ function Tab:Dropdown(opts)
             entry.Option = nil
         end
         applyFilter()
-        if self_.Open then
-            layoutPopup(false)
-        end
+        if self_.Open then layoutPopup(false) end
     end
 
     selectAll.MouseButton1Click:Connect(function()
@@ -2839,26 +2225,16 @@ function Tab:Dropdown(opts)
         end
         renderValue(self_.Open)
         flashStroke(frameStroke)
-        if not silent then
-            safeCall(opts.Callback, currentValue())
-        end
+        if not silent then safeCall(opts.Callback, currentValue()) end
     end
 
-    function self_:Get()
-        return currentValue()
-    end
+    function self_:Get() return currentValue() end
 
     local function sameValue(a, b)
-        if type(a) ~= "table" or type(b) ~= "table" then
-            return a == b
-        end
-        if #a ~= #b then
-            return false
-        end
+        if type(a) ~= "table" or type(b) ~= "table" then return a == b end
+        if #a ~= #b then return false end
         for index, item in ipairs(a) do
-            if b[index] ~= item then
-                return false
-            end
+            if b[index] ~= item then return false end
         end
         return true
     end
@@ -2868,14 +2244,10 @@ function Tab:Dropdown(opts)
     function self_:Refresh(newOptions, keepSelection, silent)
         local before = currentValue()
         options = newOptions or {}
-        if not keepSelection then
-            selected = {}
-        end
+        if not keepSelection then selected = {} end
         buildOptions()
         renderValue(false)
-        if not silent and not sameValue(before, currentValue()) then
-            safeCall(opts.Callback, currentValue())
-        end
+        if not silent and not sameValue(before, currentValue()) then safeCall(opts.Callback, currentValue()) end
     end
 
     -- SetOptions(list, { KeepSelection = true, Silent = false }): replace the
@@ -2886,20 +2258,14 @@ function Tab:Dropdown(opts)
             keep = settings
         elseif type(settings) == "table" then
             local wanted = settings.KeepSelection
-            if wanted == nil then
-                wanted = settings.keepSelection
-            end
-            if wanted ~= nil then
-                keep = wanted ~= false
-            end
+            if wanted == nil then wanted = settings.keepSelection end
+            if wanted ~= nil then keep = wanted ~= false end
             silent = settings.Silent == true or settings.silent == true
         end
         self_:Refresh(newOptions, keep, silent)
     end
 
-    function self_:GetOptions()
-        return table.clone(options)
-    end
+    function self_:GetOptions() return table.clone(options) end
 
     -- Every pick, including ones whose option isn't in the list right now, so
     -- saving never drops them.
@@ -2911,29 +2277,19 @@ function Tab:Dropdown(opts)
                 seen[item] = true
             end
             for item in pairs(selected) do
-                if not seen[item] then
-                    table.insert(picked, item)
-                end
+                if not seen[item] then table.insert(picked, item) end
             end
             return picked
         end
-        if picked == nil then
-            picked = next(selected)
-        end
+        if picked == nil then picked = next(selected) end
         return picked
     end
 
-    function self_:SetOpen(open)
-        setOpen(open == true)
-    end
+    function self_:SetOpen(open) setOpen(open == true) end
 
-    local headerTap = tapGuard(header, function()
-        return frame:FindFirstAncestorWhichIsA("ScrollingFrame")
-    end)
+    local headerTap = tapGuard(header, function() return frame:FindFirstAncestorWhichIsA("ScrollingFrame") end)
     header.MouseButton1Click:Connect(function()
-        if headerTap() then
-            setOpen(not self_.Open)
-        end
+        if headerTap() then setOpen(not self_.Open) end
     end)
     -- The chip answers the pointer before it is opened.
     header.MouseEnter:Connect(function()
@@ -2952,9 +2308,7 @@ function Tab:Dropdown(opts)
         filter = string.lower(searchBox.Text)
         list.CanvasPosition = Vector2.zero
         applyFilter()
-        if self_.Open then
-            layoutPopup(false)
-        end
+        if self_.Open then layoutPopup(false) end
     end)
     self_._listeners = {
         function()
@@ -2968,16 +2322,12 @@ function Tab:Dropdown(opts)
         end,
     }
     window:_listen("Began", function(input)
-        if not self_.Open then
-            return
-        end
+        if not self_.Open then return end
         if input.KeyCode == Enum.KeyCode.Escape then
             setOpen(false)
         elseif isPress(input) then
             local point = pointerPosition()
-            if not pointInside(point, popup) and not pointInside(point, header) then
-                setOpen(false)
-            end
+            if not pointInside(point, popup) and not pointInside(point, header) then setOpen(false) end
         end
     end, self_)
 
@@ -2993,15 +2343,11 @@ function Library._parseAmount(text)
     text = string.lower(tostring(text)):gsub("[%s,_%$]", "")
     text = text:gsub("kg$", ""):gsub("/s$", "")
     local number = tonumber(text)
-    if number then
-        return number
-    end
+    if number then return number end
     local digits, suffix = text:match("^(.-)(%a+)$")
     local scale = suffix and Library._amountSuffixes[suffix]
     number = digits and tonumber(digits)
-    if number and scale then
-        return number * scale
-    end
+    if number and scale then return number * scale end
     return nil
 end
 
@@ -3012,43 +2358,27 @@ function Tab:Input(opts)
     local boxHeight = compact and metricsOf(self).Chip + 2 or 30
 
     local boxHolder = create("Frame", {
-        AnchorPoint = Vector2.new(1, 0.5),
-        Position = UDim2.new(1, compact and -14 or -10, 0.5, 0),
-        Size = UDim2.fromOffset(170, boxHeight),
-        BackgroundColor3 = Theme.Surface,
-        BorderSizePixel = 0,
+        AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, compact and -14 or -10, 0.5, 0),
+        Size = UDim2.fromOffset(170, boxHeight), BackgroundColor3 = Theme.Surface, BorderSizePixel = 0,
         Parent = frame,
     })
     corner(boxHolder, UDim.new(0, 6))
     local boxStroke = stroke(boxHolder)
 
     local boxIcon = opts.Icon
-    if boxIcon then
-        glowIcon(boxHolder, boxIcon, Theme.Muted, UDim2.new(0, 8, 0.5, 0))
-    end
+    if boxIcon then glowIcon(boxHolder, boxIcon, Theme.Muted, UDim2.new(0, 8, 0.5, 0)) end
     local box = create("TextBox", {
-        Position = UDim2.fromOffset(boxIcon and 30 or 8, 0),
-        Size = UDim2.new(1, boxIcon and -38 or -16, 1, 0),
-        BackgroundTransparency = 1,
-        Text = opts.Default or "",
-        PlaceholderText = opts.Placeholder or "",
-        PlaceholderColor3 = Theme.Muted,
-        TextColor3 = Theme.Text,
-        TextSize = compact and 13 or 14,
-        FontFace = Fonts.Regular,
-        TextXAlignment = Enum.TextXAlignment.Left,
-        ClearTextOnFocus = false,
-        TextTruncate = Enum.TextTruncate.None,
-        ClipsDescendants = true,
-        Parent = boxHolder,
+        Position = UDim2.fromOffset(boxIcon and 30 or 8, 0), Size = UDim2.new(1, boxIcon and -38 or -16, 1, 0),
+        BackgroundTransparency = 1, Text = opts.Default or "", PlaceholderText = opts.Placeholder or "",
+        PlaceholderColor3 = Theme.Muted, TextColor3 = Theme.Text, TextSize = compact and 13 or 14,
+        FontFace = Fonts.Regular, TextXAlignment = Enum.TextXAlignment.Left, ClearTextOnFocus = false,
+        TextTruncate = Enum.TextTruncate.None, ClipsDescendants = true, Parent = boxHolder,
     })
     boxHolder.ClipsDescendants = true
 
     local lastText = box.Text
     local value = opts.Numeric and Library._parseAmount(lastText) or nil
-    if opts.Numeric and not value then
-        lastText = ""
-    end
+    if opts.Numeric and not value then lastText = "" end
     local focused = false
     local textInset = (boxIcon and 30 or 8) + 8
     local function fitBox(instant)
@@ -3059,9 +2389,7 @@ function Tab:Input(opts)
             local cardWidth = frame.AbsoluteSize.X / self.Window.Scale.Scale
             local maxWidth = math.clamp(cardWidth - 14 - 110 - 20, 100, 200)
             local measured = box.TextBounds.X
-            if #box.Text == 0 then
-                measured = math.min(box.TextBounds.X, 90)
-            end
+            if #box.Text == 0 then measured = math.min(box.TextBounds.X, 90) end
             width = math.clamp(measured + textInset + 12, 90, maxWidth) + (focused and 8 or 0)
             width = math.min(width, maxWidth + 8)
         end
@@ -3079,12 +2407,8 @@ function Tab:Input(opts)
             fitBox(true)
         end
     end)
-    box:GetPropertyChangedSignal("Text"):Connect(function()
-        fitBox(false)
-    end)
-    box:GetPropertyChangedSignal("TextBounds"):Connect(function()
-        fitBox(false)
-    end)
+    box:GetPropertyChangedSignal("Text"):Connect(function() fitBox(false) end)
+    box:GetPropertyChangedSignal("TextBounds"):Connect(function() fitBox(false) end)
     task.defer(fitBox, true)
 
     box.Focused:Connect(function()
@@ -3129,9 +2453,7 @@ function Tab:Input(opts)
             end
         end,
         Get = function()
-            if opts.Numeric then
-                return value
-            end
+            if opts.Numeric then return value end
             return box.Text
         end,
         _saveValue = opts.Numeric and function()
@@ -3143,32 +2465,20 @@ end
 function Tab:Keybind(opts)
     local frame, frameStroke, _, titleLabel, descLabel
     opts, frame, frameStroke, _, titleLabel, descLabel = beginElement(self, opts, { Title = "Name", Description = "Desc", CurrentKeybind = "Default", Value = "Default" }, "Frame", 110, "Keybind")
-    if type(opts.Default) == "string" then
-        opts.Default = Enum.KeyCode[opts.Default]
-    end
+    if type(opts.Default) == "string" then opts.Default = Enum.KeyCode[opts.Default] end
     local compact = metricsOf(self).Compact
     local chipHeight = metricsOf(self).Chip
 
     local chip = create("TextButton", {
-        AnchorPoint = Vector2.new(1, 0.5),
-        Position = UDim2.new(1, compact and -14 or -10, 0.5, 0),
-        Size = UDim2.fromOffset(44, chipHeight),
-        BackgroundColor3 = Theme.Surface,
-        BorderSizePixel = 0,
-        Text = "",
-        AutoButtonColor = false,
-        ClipsDescendants = true,
-        Parent = frame,
+        AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, compact and -14 or -10, 0.5, 0),
+        Size = UDim2.fromOffset(44, chipHeight), BackgroundColor3 = Theme.Surface, BorderSizePixel = 0, Text = "",
+        AutoButtonColor = false, ClipsDescendants = true, Parent = frame,
     })
     corner(chip, UDim.new(0, 6))
     local chipStroke = stroke(chip)
     local chipLabel = label({
-        Size = UDim2.new(1, 0, 1, 0),
-        TextSize = 13,
-        TextColor3 = Theme.Muted,
-        TextXAlignment = Enum.TextXAlignment.Center,
-        TextTruncate = Enum.TextTruncate.None,
-        Parent = chip,
+        Size = UDim2.new(1, 0, 1, 0), TextSize = 13, TextColor3 = Theme.Muted,
+        TextXAlignment = Enum.TextXAlignment.Center, TextTruncate = Enum.TextTruncate.None, Parent = chip,
     })
 
     local self_ = { Value = opts.Default, Listening = false }
@@ -3182,9 +2492,7 @@ function Tab:Keybind(opts)
             tween(chip, { Size = UDim2.fromOffset(width, chipHeight) }, 0.2)
         end
     end
-    chipLabel:GetPropertyChangedSignal("TextBounds"):Connect(function()
-        fitChip(false)
-    end)
+    chipLabel:GetPropertyChangedSignal("TextBounds"):Connect(function() fitChip(false) end)
 
     local function render()
         chipLabel.Text = self_.Listening and "..." or keyName(self_.Value)
@@ -3197,12 +2505,8 @@ function Tab:Keybind(opts)
         self_.Value = keyCode
         self_.Listening = false
         render()
-        if not wasListening then
-            flashStroke(frameStroke)
-        end
-        if not silent then
-            safeCall(opts.OnChanged, keyCode)
-        end
+        if not wasListening then flashStroke(frameStroke) end
+        if not silent then safeCall(opts.OnChanged, keyCode) end
     end
 
     chip.MouseButton1Click:Connect(function()
@@ -3211,9 +2515,7 @@ function Tab:Keybind(opts)
     end)
 
     self.Window:_listen("Began", function(input, gameProcessed)
-        if input.UserInputType ~= Enum.UserInputType.Keyboard then
-            return
-        end
+        if input.UserInputType ~= Enum.UserInputType.Keyboard then return end
         if self_.Listening then
             self.Window._consumedKey = input.KeyCode
             self.Window._consumedAt = os.clock()
@@ -3232,9 +2534,7 @@ function Tab:Keybind(opts)
 
     render()
     task.defer(fitChip, true)
-    function self_:Get()
-        return self_.Value
-    end
+    function self_:Get() return self_.Value end
     self_._onHide = function()
         if self_.Listening then
             self_.Listening = false
@@ -3253,95 +2553,61 @@ function Tab:ColorPicker(opts)
     local compact = metrics.Compact
 
     local header = create("TextButton", {
-        Size = UDim2.new(1, 0, 0, height),
-        BackgroundTransparency = 1,
-        Text = "",
-        AutoButtonColor = false,
+        Size = UDim2.new(1, 0, 0, height), BackgroundTransparency = 1, Text = "", AutoButtonColor = false,
         Parent = frame,
     })
     titleDesc(header, opts.Name or "Color", opts.Desc, 140, metrics)
 
     -- Closed, the row shows the hex code beside a rounded swatch.
     local swatch = create("Frame", {
-        AnchorPoint = Vector2.new(1, 0.5),
-        Position = UDim2.new(1, compact and -38 or -34, 0.5, 0),
-        Size = UDim2.fromOffset(22, 22),
-        BorderSizePixel = 0,
-        Parent = header,
+        AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, compact and -38 or -34, 0.5, 0),
+        Size = UDim2.fromOffset(22, 22), BorderSizePixel = 0, Parent = header,
     })
     corner(swatch, UDim.new(0, 6))
     stroke(swatch, Theme.Stroke)
     local swatchHex = label({
-        AnchorPoint = Vector2.new(1, 0.5),
-        Position = UDim2.new(1, compact and -68 or -64, 0.5, 0),
-        Size = UDim2.fromOffset(64, 16),
-        TextSize = 12,
-        FontFace = Fonts.Regular,
-        TextColor3 = Theme.Muted,
-        TextXAlignment = Enum.TextXAlignment.Right,
-        Parent = header,
+        AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, compact and -68 or -64, 0.5, 0),
+        Size = UDim2.fromOffset(64, 16), TextSize = 12, FontFace = Fonts.Regular, TextColor3 = Theme.Muted,
+        TextXAlignment = Enum.TextXAlignment.Right, Parent = header,
     })
     local arrow = arrowIndicator(header, 1, compact and -14 or -12)
 
     local panel = create("Frame", {
-        Position = UDim2.fromOffset(14, height + 2),
-        Size = UDim2.new(1, -28, 0, PANEL_HEIGHT - 12),
-        BackgroundTransparency = 1,
-        Visible = false,
-        Parent = frame,
+        Position = UDim2.fromOffset(14, height + 2), Size = UDim2.new(1, -28, 0, PANEL_HEIGHT - 12),
+        BackgroundTransparency = 1, Visible = false, Parent = frame,
     })
 
     -- Saturation runs left to right, brightness top to bottom.
     local svBox = create("TextButton", {
-        Size = UDim2.new(1, 0, 0, 118),
-        BackgroundColor3 = Color3.new(1, 1, 1),
-        BorderSizePixel = 0,
-        Text = "",
-        AutoButtonColor = false,
-        Parent = panel,
+        Size = UDim2.new(1, 0, 0, 118), BackgroundColor3 = Color3.new(1, 1, 1), BorderSizePixel = 0, Text = "",
+        AutoButtonColor = false, Parent = panel,
     })
     corner(svBox, UDim.new(0, 8))
     stroke(svBox, Theme.Stroke)
     local svHueGradient = create("UIGradient", {
-        Color = ColorSequence.new(Color3.new(1, 1, 1), Color3.new(1, 0, 0)),
-        Parent = svBox,
+        Color = ColorSequence.new(Color3.new(1, 1, 1), Color3.new(1, 0, 0)), Parent = svBox,
     })
     local svDark = create("Frame", {
-        Size = UDim2.fromScale(1, 1),
-        BackgroundColor3 = Color3.new(0, 0, 0),
-        BorderSizePixel = 0,
-        Parent = svBox,
+        Size = UDim2.fromScale(1, 1), BackgroundColor3 = Color3.new(0, 0, 0), BorderSizePixel = 0, Parent = svBox,
     })
     corner(svDark, UDim.new(0, 8))
     create("UIGradient", {
-        Transparency = NumberSequence.new({
-            NumberSequenceKeypoint.new(0, 1),
-            NumberSequenceKeypoint.new(1, 0),
-        }),
-        Rotation = 90,
-        Parent = svDark,
+        Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(1, 0), }),
+        Rotation = 90, Parent = svDark,
     })
 
     -- Both handles are a white ring filled with the colour under them, with a
     -- faint dark edge so they read on light and dark spots alike.
     local function knob(parent, size)
         local ring = create("Frame", {
-            AnchorPoint = Vector2.new(0.5, 0.5),
-            Size = UDim2.fromOffset(size, size),
-            BackgroundColor3 = Color3.new(1, 1, 1),
-            BorderSizePixel = 0,
-            ZIndex = 3,
-            Parent = parent,
+            AnchorPoint = Vector2.new(0.5, 0.5), Size = UDim2.fromOffset(size, size),
+            BackgroundColor3 = Color3.new(1, 1, 1), BorderSizePixel = 0, ZIndex = 3, Parent = parent,
         })
         corner(ring, UDim.new(1, 0))
         stroke(ring, Color3.new(0, 0, 0), 0.7)
         local fill = create("Frame", {
-            AnchorPoint = Vector2.new(0.5, 0.5),
-            Position = UDim2.fromScale(0.5, 0.5),
-            Size = UDim2.new(1, -4, 1, -4),
-            BorderSizePixel = 0,
-            ZIndex = 3,
-            Parent = ring,
+            AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.new(1, -4, 1, -4),
+            BorderSizePixel = 0, ZIndex = 3, Parent = ring,
         })
         corner(fill, UDim.new(1, 0))
         return ring, fill
@@ -3350,13 +2616,8 @@ function Tab:ColorPicker(opts)
 
     -- Hue is a slim horizontal track under the square.
     local hueBar = create("TextButton", {
-        Position = UDim2.fromOffset(0, 132),
-        Size = UDim2.new(1, 0, 0, 10),
-        BackgroundColor3 = Color3.new(1, 1, 1),
-        BorderSizePixel = 0,
-        Text = "",
-        AutoButtonColor = false,
-        Parent = panel,
+        Position = UDim2.fromOffset(0, 132), Size = UDim2.new(1, 0, 0, 10), BackgroundColor3 = Color3.new(1, 1, 1),
+        BorderSizePixel = 0, Text = "", AutoButtonColor = false, Parent = panel,
     })
     corner(hueBar, UDim.new(1, 0))
     create("UIGradient", {
@@ -3376,45 +2637,27 @@ function Tab:ColorPicker(opts)
 
     -- Bottom row: a preview chip and hex field on the left, RGB on the right.
     local hexHolder = create("Frame", {
-        Position = UDim2.fromOffset(0, 154),
-        Size = UDim2.fromOffset(compact and 110 or 124, 28),
-        BackgroundColor3 = Theme.Surface,
-        BorderSizePixel = 0,
-        Parent = panel,
+        Position = UDim2.fromOffset(0, 154), Size = UDim2.fromOffset(compact and 110 or 124, 28),
+        BackgroundColor3 = Theme.Surface, BorderSizePixel = 0, Parent = panel,
     })
     corner(hexHolder, UDim.new(0, 7))
     local hexStroke = stroke(hexHolder)
     local preview = create("Frame", {
-        AnchorPoint = Vector2.new(0, 0.5),
-        Position = UDim2.new(0, 6, 0.5, 0),
-        Size = UDim2.fromOffset(16, 16),
-        BorderSizePixel = 0,
-        Parent = hexHolder,
+        AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, 6, 0.5, 0), Size = UDim2.fromOffset(16, 16),
+        BorderSizePixel = 0, Parent = hexHolder,
     })
     corner(preview, UDim.new(0, 4))
     stroke(preview, Theme.Stroke)
     local hexBox = create("TextBox", {
-        Position = UDim2.fromOffset(30, 0),
-        Size = UDim2.new(1, -38, 1, 0),
-        BackgroundTransparency = 1,
-        Text = "",
-        TextTruncate = Enum.TextTruncate.None,
-        ClipsDescendants = false,
-        TextColor3 = Theme.Text,
-        TextSize = 13,
-        FontFace = Fonts.Regular,
-        TextXAlignment = Enum.TextXAlignment.Left,
-        ClearTextOnFocus = false,
+        Position = UDim2.fromOffset(30, 0), Size = UDim2.new(1, -38, 1, 0), BackgroundTransparency = 1, Text = "",
+        TextTruncate = Enum.TextTruncate.None, ClipsDescendants = false, TextColor3 = Theme.Text, TextSize = 13,
+        FontFace = Fonts.Regular, TextXAlignment = Enum.TextXAlignment.Left, ClearTextOnFocus = false,
         Parent = hexHolder,
     })
     local rgbLabel = label({
         Position = UDim2.fromOffset(compact and 118 or 134, 154),
-        Size = UDim2.new(1, compact and -118 or -134, 0, 28),
-        TextXAlignment = Enum.TextXAlignment.Right,
-        TextSize = 12,
-        FontFace = Fonts.Regular,
-        TextColor3 = Theme.Muted,
-        Parent = panel,
+        Size = UDim2.new(1, compact and -118 or -134, 0, 28), TextXAlignment = Enum.TextXAlignment.Right,
+        TextSize = 12, FontFace = Fonts.Regular, TextColor3 = Theme.Muted, Parent = panel,
     })
 
     local self_: {[string]: any} = { Open = false }
@@ -3423,8 +2666,7 @@ function Tab:ColorPicker(opts)
 
     local function toHex(color)
         return string.format("#%02X%02X%02X",
-            math.floor(color.R * 255 + 0.5),
-            math.floor(color.G * 255 + 0.5),
+            math.floor(color.R * 255 + 0.5), math.floor(color.G * 255 + 0.5),
             math.floor(color.B * 255 + 0.5))
     end
 
@@ -3439,20 +2681,15 @@ function Tab:ColorPicker(opts)
         svHueGradient.Color = ColorSequence.new(Color3.new(1, 1, 1), Color3.fromHSV(hue, 1, 1))
         tween(svCursor, { Position = UDim2.fromScale(sat, 1 - val) }, duration, Enum.EasingStyle.Quint)
         tween(hueCursor, { Position = UDim2.fromScale(hue, 0.5) }, duration, Enum.EasingStyle.Quint)
-        if not hexBox:IsFocused() then
-            hexBox.Text = toHex(color)
-        end
+        if not hexBox:IsFocused() then hexBox.Text = toHex(color) end
         rgbLabel.Text = string.format("%d  %d  %d",
-            math.floor(color.R * 255 + 0.5),
-            math.floor(color.G * 255 + 0.5),
+            math.floor(color.R * 255 + 0.5), math.floor(color.G * 255 + 0.5),
             math.floor(color.B * 255 + 0.5))
     end
 
     local function commit(duration, silent)
         render(duration)
-        if not silent then
-            safeCall(opts.Callback, self_.Value)
-        end
+        if not silent then safeCall(opts.Callback, self_.Value) end
     end
 
     function self_:Set(color, silent)
@@ -3461,9 +2698,7 @@ function Tab:ColorPicker(opts)
         flashStroke(frameStroke)
     end
 
-    function self_:Get()
-        return self_.Value
-    end
+    function self_:Get() return self_.Value end
 
     local function setOpen(open)
         self_.Open = open
@@ -3473,20 +2708,14 @@ function Tab:ColorPicker(opts)
             panel.Visible = true
         else
             task.delay(0.35, function()
-                if not self_.Open then
-                    panel.Visible = false
-                end
+                if not self_.Open then panel.Visible = false end
             end)
         end
     end
 
-    function self_:SetOpen(open)
-        setOpen(open == true)
-    end
+    function self_:SetOpen(open) setOpen(open == true) end
 
-    header.MouseButton1Click:Connect(function()
-        setOpen(not self_.Open)
-    end)
+    header.MouseButton1Click:Connect(function() setOpen(not self_.Open) end)
 
     local function updateSV(position)
         sat = math.clamp((position.X - svBox.AbsolutePosition.X) / svBox.AbsoluteSize.X, 0, 1)
@@ -3513,9 +2742,7 @@ function Tab:ColorPicker(opts)
         end
     end)
     self.Window:_listen("Changed", function(input)
-        if not dragTarget or not isMove(input) then
-            return
-        end
+        if not dragTarget or not isMove(input) then return end
         local position = pointerPosition()
         if dragTarget == "sv" then
             updateSV(position)
@@ -3531,9 +2758,7 @@ function Tab:ColorPicker(opts)
         end
     end, self_)
 
-    hexBox.Focused:Connect(function()
-        tween(hexStroke, { Color = Theme.StrokeHover }, 0.15)
-    end)
+    hexBox.Focused:Connect(function() tween(hexStroke, { Color = Theme.StrokeHover }, 0.15) end)
     hexBox.FocusLost:Connect(function()
         tween(hexStroke, { Color = Theme.Stroke }, 0.15)
         local r, g, b = hexBox.Text:match("^%s*#?(%x%x)(%x%x)(%x%x)%s*$")
@@ -3561,51 +2786,31 @@ function Tab:Stepper(opts)
     local chipHeight = metricsOf(self).Chip
 
     local group = create("Frame", {
-        AnchorPoint = Vector2.new(1, 0.5),
-        Position = UDim2.new(1, compact and -14 or -10, 0.5, 0),
-        Size = UDim2.fromOffset(0, chipHeight),
-        AutomaticSize = Enum.AutomaticSize.X,
-        BackgroundColor3 = Theme.Surface,
-        BorderSizePixel = 0,
-        Parent = frame,
+        AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, compact and -14 or -10, 0.5, 0),
+        Size = UDim2.fromOffset(0, chipHeight), AutomaticSize = Enum.AutomaticSize.X,
+        BackgroundColor3 = Theme.Surface, BorderSizePixel = 0, Parent = frame,
     })
     corner(group, UDim.new(0, 6))
     local groupStroke = stroke(group)
     create("UIListLayout", {
-        FillDirection = Enum.FillDirection.Horizontal,
-        SortOrder = Enum.SortOrder.LayoutOrder,
-        VerticalAlignment = Enum.VerticalAlignment.Center,
-        Parent = group,
+        FillDirection = Enum.FillDirection.Horizontal, SortOrder = Enum.SortOrder.LayoutOrder,
+        VerticalAlignment = Enum.VerticalAlignment.Center, Parent = group,
     })
 
     local function stepButton(text, order)
         local button = create("TextButton", {
-            Size = UDim2.fromOffset(chipHeight, chipHeight),
-            BackgroundTransparency = 1,
-            Text = text,
-            TextColor3 = Theme.Muted,
-            TextSize = 18,
-            FontFace = Fonts.Medium,
-            AutoButtonColor = false,
-            LayoutOrder = order,
-            Parent = group,
+            Size = UDim2.fromOffset(chipHeight, chipHeight), BackgroundTransparency = 1, Text = text,
+            TextColor3 = Theme.Muted, TextSize = 18, FontFace = Fonts.Medium, AutoButtonColor = false,
+            LayoutOrder = order, Parent = group,
         })
-        button.MouseEnter:Connect(function()
-            tween(button, { TextColor3 = Theme.Accent }, 0.12)
-        end)
-        button.MouseLeave:Connect(function()
-            tween(button, { TextColor3 = Theme.Muted }, 0.2)
-        end)
+        button.MouseEnter:Connect(function() tween(button, { TextColor3 = Theme.Accent }, 0.12) end)
+        button.MouseLeave:Connect(function() tween(button, { TextColor3 = Theme.Muted }, 0.2) end)
         return button
     end
     local minus = stepButton("−", 1)
     local valueLabel = label({
-        Size = UDim2.new(0, 30, 1, 0),
-        TextSize = 13,
-        TextColor3 = Theme.Accent,
-        TextXAlignment = Enum.TextXAlignment.Center,
-        TextTruncate = Enum.TextTruncate.None,
-        LayoutOrder = 2,
+        Size = UDim2.new(0, 30, 1, 0), TextSize = 13, TextColor3 = Theme.Accent,
+        TextXAlignment = Enum.TextXAlignment.Center, TextTruncate = Enum.TextTruncate.None, LayoutOrder = 2,
         Parent = group,
     })
     local plus = stepButton("+", 3)
@@ -3617,9 +2822,7 @@ function Tab:Stepper(opts)
             tween(valueLabel, { Size = UDim2.new(0, width, 1, 0) }, 0.2)
         end
     end
-    valueLabel:GetPropertyChangedSignal("TextBounds"):Connect(function()
-        fitValue(false)
-    end)
+    valueLabel:GetPropertyChangedSignal("TextBounds"):Connect(function() fitValue(false) end)
     group:GetPropertyChangedSignal("AbsoluteSize"):Connect(function()
         reserveRight(titleLabel, descLabel, group.AbsoluteSize.X / self.Window.Scale.Scale + (compact and 24 or 20))
     end)
@@ -3634,37 +2837,25 @@ function Tab:Stepper(opts)
     end
     function self_:Set(value, silent)
         value = snap(tonumber(value) or min)
-        if value == self_.Value then
-            return
-        end
+        if value == self_.Value then return end
         self_.Value = value
         render()
-        if not fromButton then
-            flashStroke(frameStroke)
-        end
-        if not silent then
-            safeCall(opts.Callback, value)
-        end
+        if not fromButton then flashStroke(frameStroke) end
+        if not silent then safeCall(opts.Callback, value) end
     end
-    function self_:Get()
-        return self_.Value
-    end
+    function self_:Get() return self_.Value end
 
     local function bump(direction)
         fromButton = true
         self_:Set(self_.Value + direction * step)
         fromButton = false
         tween(groupStroke, { Color = Theme.StrokeHover }, 0.08)
-        task.delay(0.12, function()
-            tween(groupStroke, { Color = Theme.Stroke }, 0.2)
-        end)
+        task.delay(0.12, function() tween(groupStroke, { Color = Theme.Stroke }, 0.2) end)
     end
     local function holdRepeat(button, direction)
         local holding = false
         button.InputBegan:Connect(function(input)
-            if not isPress(input) then
-                return
-            end
+            if not isPress(input) then return end
             holding = true
             bump(direction)
             task.delay(0.4, function()
@@ -3675,13 +2866,9 @@ function Tab:Stepper(opts)
             end)
         end)
         button.InputEnded:Connect(function(input)
-            if isPress(input) then
-                holding = false
-            end
+            if isPress(input) then holding = false end
         end)
-        button.MouseLeave:Connect(function()
-            holding = false
-        end)
+        button.MouseLeave:Connect(function() holding = false end)
     end
     holdRepeat(minus, -1)
     holdRepeat(plus, 1)
@@ -3706,46 +2893,29 @@ function Tab:Progress(opts)
     end
 
     label({
-        Position = UDim2.fromOffset(14, top),
-        Size = UDim2.new(1, -110, 0, 18),
-        Text = opts.Name or "Progress",
-        TextSize = metrics.TextSize,
-        Parent = frame,
+        Position = UDim2.fromOffset(14, top), Size = UDim2.new(1, -110, 0, 18), Text = opts.Name or "Progress",
+        TextSize = metrics.TextSize, Parent = frame,
     })
     if opts.Desc then
         label({
-            Position = UDim2.fromOffset(14, top + metrics.DescGap),
-            Size = UDim2.new(1, -110, 0, metrics.DescLine),
-            Text = opts.Desc,
-            TextSize = metrics.DescSize,
-            FontFace = Fonts.Regular,
-            TextColor3 = Theme.Muted,
+            Position = UDim2.fromOffset(14, top + metrics.DescGap), Size = UDim2.new(1, -110, 0, metrics.DescLine),
+            Text = opts.Desc, TextSize = metrics.DescSize, FontFace = Fonts.Regular, TextColor3 = Theme.Muted,
             Parent = frame,
         })
     end
     local valueLabel = label({
-        AnchorPoint = Vector2.new(1, 0),
-        Position = UDim2.new(1, -14, 0, top),
-        Size = UDim2.fromOffset(90, 18),
-        TextXAlignment = Enum.TextXAlignment.Right,
-        TextSize = 13,
-        TextColor3 = Library._color(opts.TextColor) or Theme.Accent,
-        RichText = true,
-        Parent = frame,
+        AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -14, 0, top), Size = UDim2.fromOffset(90, 18),
+        TextXAlignment = Enum.TextXAlignment.Right, TextSize = 13,
+        TextColor3 = Library._color(opts.TextColor) or Theme.Accent, RichText = true, Parent = frame,
     })
     local track = create("Frame", {
-        Position = UDim2.new(0, 14, 1, compact and -12 or -16),
-        Size = UDim2.new(1, -28, 0, 5),
-        BackgroundColor3 = Theme.Surface3,
-        BorderSizePixel = 0,
-        Parent = frame,
+        Position = UDim2.new(0, 14, 1, compact and -12 or -16), Size = UDim2.new(1, -28, 0, 5),
+        BackgroundColor3 = Theme.Surface3, BorderSizePixel = 0, Parent = frame,
     })
     corner(track, UDim.new(1, 0))
     local fill = create("Frame", {
-        Size = UDim2.new(0, 0, 1, 0),
-        BackgroundColor3 = Library._color(opts.Color) or Theme.Accent,
-        BorderSizePixel = 0,
-        Parent = track,
+        Size = UDim2.new(0, 0, 1, 0), BackgroundColor3 = Library._color(opts.Color) or Theme.Accent,
+        BorderSizePixel = 0, Parent = track,
     })
     corner(fill, UDim.new(1, 0))
 
@@ -3762,29 +2932,19 @@ function Tab:Progress(opts)
     end
     function self_:Set(value, silent)
         value = math.clamp(tonumber(value) or 0, 0, 1)
-        if value == self_.Value then
-            return
-        end
+        if value == self_.Value then return end
         self_.Value = value
         render(0.35)
-        if not silent then
-            safeCall(opts.Callback, value)
-        end
+        if not silent then safeCall(opts.Callback, value) end
     end
-    function self_:Get()
-        return self_.Value
-    end
-    function self_:SetColor(color)
-        tween(fill, { BackgroundColor3 = Library._color(color) or Theme.Accent }, 0.25)
-    end
+    function self_:Get() return self_.Value end
+    function self_:SetColor(color) tween(fill, { BackgroundColor3 = Library._color(color) or Theme.Accent }, 0.25) end
     -- The percentage's colour; nil goes back to the accent.
     function self_:SetTextColor(color)
         tween(valueLabel, { TextColor3 = Library._color(color) or Theme.Accent }, 0.25)
     end
     -- Runs render now, and again on a theme change for theme tags in Format.
-    onTheme(valueLabel, function()
-        render(0)
-    end)
+    onTheme(valueLabel, function() render(0) end)
     return finishElement(self, opts, self_, frame, "Progress")
 end
 
@@ -3816,63 +2976,32 @@ function Tab:OrderList(opts)
     else
         padding(frame, 14, 14, 11, 12)
     end
-    create("UIListLayout", {
-        SortOrder = Enum.SortOrder.LayoutOrder,
-        Padding = UDim.new(0, 6),
-        Parent = frame,
-    })
+    create("UIListLayout", { SortOrder = Enum.SortOrder.LayoutOrder, Padding = UDim.new(0, 6), Parent = frame, })
     local name = tostring(opts.Name or "")
     label({
-        Size = UDim2.new(1, 0, 0, 18),
-        Text = name,
-        TextSize = metrics.TextSize,
-        Visible = name ~= "",
-        LayoutOrder = 1,
-        Parent = frame,
+        Size = UDim2.new(1, 0, 0, 18), Text = name, TextSize = metrics.TextSize, Visible = name ~= "",
+        LayoutOrder = 1, Parent = frame,
     })
     if opts.Desc then
         label({
-            Size = UDim2.new(1, 0, 0, 0),
-            AutomaticSize = Enum.AutomaticSize.Y,
-            Text = opts.Desc,
-            TextSize = metrics.DescSize,
-            FontFace = Fonts.Regular,
-            TextColor3 = Theme.Muted,
-            TextWrapped = true,
-            TextTruncate = Enum.TextTruncate.None,
-            LayoutOrder = 2,
-            Parent = frame,
+            Size = UDim2.new(1, 0, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, Text = opts.Desc,
+            TextSize = metrics.DescSize, FontFace = Fonts.Regular, TextColor3 = Theme.Muted, TextWrapped = true,
+            TextTruncate = Enum.TextTruncate.None, LayoutOrder = 2, Parent = frame,
         })
     end
     local scroller = create("ScrollingFrame", {
-        Size = UDim2.new(1, 0, 0, ROW + 2),
-        BackgroundTransparency = 1,
-        BorderSizePixel = 0,
-        ScrollBarThickness = TOUCH and 4 or 3,
-        ScrollBarImageColor3 = Theme.Accent,
-        ScrollBarImageTransparency = 0.4,
+        Size = UDim2.new(1, 0, 0, ROW + 2), BackgroundTransparency = 1, BorderSizePixel = 0,
+        ScrollBarThickness = TOUCH and 4 or 3, ScrollBarImageColor3 = Theme.Accent, ScrollBarImageTransparency = 0.4,
         ScrollingDirection = Enum.ScrollingDirection.Y,
         -- Sized by hand, like the dropdown list, so it scrolls under UIScale.
-        CanvasSize = UDim2.new(),
-        ScrollingEnabled = false,
-        LayoutOrder = 3,
-        Parent = frame,
+        CanvasSize = UDim2.new(), ScrollingEnabled = false, LayoutOrder = 3, Parent = frame,
     })
     scroller:SetAttribute("NoDrag", true)
-    local content = create("Frame", {
-        Size = UDim2.fromScale(1, 1),
-        BackgroundTransparency = 1,
-        Parent = scroller,
-    })
+    local content = create("Frame", { Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Parent = scroller, })
     local empty = label({
-        Size = UDim2.new(1, 0, 0, ROW),
-        Text = tostring(opts.EmptyText or "Nothing to order"),
-        TextSize = 13,
-        FontFace = Fonts.Regular,
-        TextColor3 = Theme.Muted,
-        TextXAlignment = Enum.TextXAlignment.Center,
-        Visible = false,
-        Parent = content,
+        Size = UDim2.new(1, 0, 0, ROW), Text = tostring(opts.EmptyText or "Nothing to order"), TextSize = 13,
+        FontFace = Fonts.Regular, TextColor3 = Theme.Muted, TextXAlignment = Enum.TextXAlignment.Center,
+        Visible = false, Parent = content,
     })
 
     -- A lucide icon, or a text glyph when the icon set didn't load.
@@ -3883,13 +3012,9 @@ function Tab:OrderList(opts)
         props.Parent = parent
         local button = create("TextButton", props)
         local image = create("ImageLabel", {
-            AnchorPoint = Vector2.new(0.5, 0.5),
-            Position = UDim2.fromScale(0.5, 0.5),
-            Size = TOUCH and UDim2.fromOffset(16, 16) or UDim2.fromOffset(14, 14),
-            BackgroundTransparency = 1,
-            ImageColor3 = Theme.Muted,
-            ScaleType = Enum.ScaleType.Fit,
-            Parent = button,
+            AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5),
+            Size = TOUCH and UDim2.fromOffset(16, 16) or UDim2.fromOffset(14, 14), BackgroundTransparency = 1,
+            ImageColor3 = Theme.Muted, ScaleType = Enum.ScaleType.Fit, Parent = button,
         })
         applyIcon(image, icon)
         if image.Image ~= "" then
@@ -3897,13 +3022,8 @@ function Tab:OrderList(opts)
         end
         image:Destroy()
         local text_ = label({
-            Size = UDim2.fromScale(1, 1),
-            Text = glyph,
-            TextSize = 18,
-            TextColor3 = Theme.Muted,
-            TextXAlignment = Enum.TextXAlignment.Center,
-            TextTruncate = Enum.TextTruncate.None,
-            Rotation = rotation,
+            Size = UDim2.fromScale(1, 1), Text = glyph, TextSize = 18, TextColor3 = Theme.Muted,
+            TextXAlignment = Enum.TextXAlignment.Center, TextTruncate = Enum.TextTruncate.None, Rotation = rotation,
             Parent = button,
         })
         return button, { Object = text_, Color = "TextColor3", Fade = "TextTransparency" }
@@ -3920,9 +3040,7 @@ function Tab:OrderList(opts)
     local dragging = nil
     local nudge, beginDrag
 
-    local function slotY(slot)
-        return 1 + (slot - 1) * STEP
-    end
+    local function slotY(slot) return 1 + (slot - 1) * STEP end
 
     local function values()
         local list = {}
@@ -3956,113 +3074,75 @@ function Tab:OrderList(opts)
         scroller.Size = UDim2.new(1, 0, 0, height)
         scroller.CanvasSize = UDim2.fromOffset(0, canvas)
         content.Size = UDim2.new(1, scrolling and -8 or 0, 0, canvas)
-        if not dragging then
-            scroller.ScrollingEnabled = scrolling
-        end
+        if not dragging then scroller.ScrollingEnabled = scrolling end
         empty.Visible = count == 0
         local maxScroll = math.max(canvas - height, 0)
-        if scroller.CanvasPosition.Y > maxScroll then
-            scroller.CanvasPosition = Vector2.new(0, maxScroll)
-        end
+        if scroller.CanvasPosition.Y > maxScroll then scroller.CanvasPosition = Vector2.new(0, maxScroll) end
     end
 
     local function changed(silent)
         self_.Value = values()
-        if not silent then
-            safeCall(opts.Callback, values())
-        end
+        if not silent then safeCall(opts.Callback, values()) end
     end
 
     local function listScroller()
-        if scroller.ScrollingEnabled then
-            return scroller
-        end
+        if scroller.ScrollingEnabled then return scroller end
         return frame:FindFirstAncestorWhichIsA("ScrollingFrame")
     end
 
     local function newEntry(value)
         local row = create("Frame", {
-            Size = UDim2.new(1, -6, 0, ROW),
-            BackgroundColor3 = Theme.Surface,
-            BorderSizePixel = 0,
-            Parent = content,
+            Size = UDim2.new(1, -6, 0, ROW), BackgroundColor3 = Theme.Surface, BorderSizePixel = 0, Parent = content,
         })
         corner(row, UDim.new(0, 7))
         local entry = { Value = value, Frame = row }
         entry.Stroke = stroke(row)
         local grip
-        grip, entry.GripIcon = iconButton(row, "grip-vertical", "=", 0, {
-            Size = UDim2.new(0, GRIP, 1, 0),
-        })
+        grip, entry.GripIcon = iconButton(row, "grip-vertical", "=", 0, { Size = UDim2.new(0, GRIP, 1, 0), })
         local x = GRIP
         entry.Index = label({
-            Position = UDim2.fromOffset(x, 0),
-            Size = UDim2.new(0, 22, 1, 0),
-            TextSize = 12,
-            TextColor3 = Theme.Accent,
-            TextTruncate = Enum.TextTruncate.None,
-            Visible = numbered,
-            Parent = row,
+            Position = UDim2.fromOffset(x, 0), Size = UDim2.new(0, 22, 1, 0), TextSize = 12,
+            TextColor3 = Theme.Accent, TextTruncate = Enum.TextTruncate.None, Visible = numbered, Parent = row,
         })
-        if numbered then
-            x += 22
-        end
+        if numbered then x += 22 end
         local right = arrows and ARROW * 2 + 8 or 10
         entry.Text = label({
-            Position = UDim2.fromOffset(x, 0),
-            Size = UDim2.new(1, -(x + right), 1, 0),
-            Text = tostring(value),
-            TextSize = 13,
-            Parent = row,
+            Position = UDim2.fromOffset(x, 0), Size = UDim2.new(1, -(x + right), 1, 0), Text = tostring(value),
+            TextSize = 13, Parent = row,
         })
         local buttons = {}
         if arrows then
             local up, down
             up, entry.UpIcon = iconButton(row, "chevron-up", "›", -90, {
-                AnchorPoint = Vector2.new(1, 0),
-                Position = UDim2.new(1, -(ARROW + 6), 0, 0),
+                AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -(ARROW + 6), 0, 0),
                 Size = UDim2.new(0, ARROW, 1, 0),
             })
             down, entry.DownIcon = iconButton(row, "chevron-down", "›", 90, {
-                AnchorPoint = Vector2.new(1, 0),
-                Position = UDim2.new(1, -4, 0, 0),
-                Size = UDim2.new(0, ARROW, 1, 0),
+                AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -4, 0, 0), Size = UDim2.new(0, ARROW, 1, 0),
             })
             for button, direction in pairs({ [up] = -1, [down] = 1 }) do
                 local icon = direction < 0 and entry.UpIcon or entry.DownIcon
                 local isTap = tapGuard(button, listScroller)
                 button.MouseEnter:Connect(function()
-                    if not usingTouch() then
-                        tween(icon.Object, { [icon.Color] = Theme.Accent }, 0.12)
-                    end
+                    if not usingTouch() then tween(icon.Object, { [icon.Color] = Theme.Accent }, 0.12) end
                 end)
-                button.MouseLeave:Connect(function()
-                    tween(icon.Object, { [icon.Color] = Theme.Muted }, 0.2)
-                end)
+                button.MouseLeave:Connect(function() tween(icon.Object, { [icon.Color] = Theme.Muted }, 0.2) end)
                 button.MouseButton1Click:Connect(function()
-                    if isTap() then
-                        nudge(entry, direction)
-                    end
+                    if isTap() then nudge(entry, direction) end
                 end)
                 table.insert(buttons, button)
             end
         end
         grip.InputBegan:Connect(function(input)
-            if isPress(input) then
-                beginDrag(entry)
-            end
+            if isPress(input) then beginDrag(entry) end
         end)
         -- On PC the whole row drags; on touch only the grip does, so a swipe
         -- across the rows still scrolls.
         row.InputBegan:Connect(function(input)
-            if input.UserInputType ~= Enum.UserInputType.MouseButton1 then
-                return
-            end
+            if input.UserInputType ~= Enum.UserInputType.MouseButton1 then return end
             local point = pointerPosition()
             for _, button in ipairs(buttons) do
-                if pointInside(point, button) then
-                    return
-                end
+                if pointInside(point, button) then return end
             end
             beginDrag(entry)
         end)
@@ -4140,21 +3220,15 @@ function Tab:OrderList(opts)
     end
 
     function nudge(entry, direction)
-        if dragging then
-            return
-        end
+        if dragging then return end
         local from = table.find(entries, entry)
         local to = from and from + direction
-        if not to or to < 1 or to > #entries then
-            return
-        end
+        if not to or to < 1 or to > #entries then return end
         entries[from], entries[to] = entries[to], entries[from]
         layout(false)
         tween(entry.Stroke, { Color = Theme.Accent }, 0.08)
         task.delay(0.18, function()
-            if entry ~= dragging then
-                tween(entry.Stroke, { Color = Theme.Stroke }, 0.3)
-            end
+            if entry ~= dragging then tween(entry.Stroke, { Color = Theme.Stroke }, 0.3) end
         end)
         scrollIntoView(to)
         changed(false)
@@ -4186,9 +3260,7 @@ function Tab:OrderList(opts)
     -- Holding the row near the list's top or bottom edge scrolls it, faster
     -- the closer the pointer gets.
     local function autoScroll(deltaTime)
-        if not dragging or not lastPointer then
-            return
-        end
+        if not dragging or not lastPointer then return end
         local scale = window.Scale.Scale
         local top = scroller.AbsolutePosition.Y
         local bottom = top + scroller.AbsoluteSize.Y
@@ -4199,9 +3271,7 @@ function Tab:OrderList(opts)
         elseif lastPointer.Y > bottom - zone then
             speed = (lastPointer.Y - (bottom - zone)) / zone
         end
-        if speed == 0 then
-            return
-        end
+        if speed == 0 then return end
         local maxScroll = math.max(scroller.CanvasSize.Y.Offset - scroller.AbsoluteWindowSize.Y / scale, 0)
         local y = pixelAlign(math.clamp(scroller.CanvasPosition.Y + math.clamp(speed, -1.5, 1.5) * 360 * deltaTime, 0, maxScroll))
         if y ~= scroller.CanvasPosition.Y then
@@ -4211,9 +3281,7 @@ function Tab:OrderList(opts)
     end
 
     function beginDrag(entry)
-        if dragging or #entries < 2 or self_._destroyed then
-            return
-        end
+        if dragging or #entries < 2 or self_._destroyed then return end
         dragging = entry
         if entry.PositionTween then entry.PositionTween:Cancel(); entry.PositionTween = nil end
         startEntries = table.clone(entries)
@@ -4235,9 +3303,7 @@ function Tab:OrderList(opts)
 
     local function endDrag(silent)
         local entry = dragging
-        if not entry then
-            return
-        end
+        if not entry then return end
         dragging = nil
         lastPointer = nil
         if stopRender then
@@ -4252,9 +3318,7 @@ function Tab:OrderList(opts)
         tween(entry.Stroke, { Color = Theme.Stroke }, 0.25)
         tint(entry.GripIcon, Theme.Muted, 0, 0.25)
         task.delay(0.22, function()
-            if entry ~= dragging then
-                entry.Frame.ZIndex = 1
-            end
+            if entry ~= dragging then entry.Frame.ZIndex = 1 end
         end)
         layout(false)
         fit()
@@ -4273,23 +3337,15 @@ function Tab:OrderList(opts)
         end
     end, self_)
     window:_listen("Ended", function(input)
-        if dragging and isPress(input) then
-            endDrag(false)
-        end
+        if dragging and isPress(input) then endDrag(false) end
     end, self_)
-    table.insert(self_._listeners, function()
-        endDrag(true)
-    end)
-    self_._onHide = function()
-        endDrag(false)
-    end
+    table.insert(self_._listeners, function() endDrag(true) end)
+    self_._onHide = function() endDrag(false) end
 
     -- Reorders the items already in the list. Unknown items are remembered for
     -- a later Refresh; items missing from the list keep their order after.
     function self_:Set(list, silent)
-        if type(list) ~= "table" then
-            return
-        end
+        if type(list) ~= "table" then return end
         endDrag(true)
         remembered = table.clone(list)
         build(arrange(values(), remembered))
@@ -4298,9 +3354,7 @@ function Tab:OrderList(opts)
         changed(silent)
     end
 
-    function self_:Get()
-        return values()
-    end
+    function self_:Get() return values() end
 
     -- Replaces the items. Items that were already there keep the player's
     -- order unless keepOrder is false; new ones go to the end.
@@ -4358,9 +3412,7 @@ local function detectExecutor()
             name = getexecutorname()
         end
     end)
-    if type(name) == "string" and #name > 0 then
-        return name
-    end
+    if type(name) == "string" and #name > 0 then return name end
     return RunService:IsStudio() and "Studio" or "Unknown"
 end
 
@@ -4377,21 +3429,14 @@ local function executorReport(opts)
         return executor, false, "Not on the supported list. Some features may not work."
     end
     local capabilities = {
-        { "writefile", writefile },
-        { "readfile", readfile },
-        { "getcustomasset", getcustomasset },
-        { "setclipboard", setclipboard or toclipboard },
-        { "request", request or http_request },
+        { "writefile", writefile }, { "readfile", readfile }, { "getcustomasset", getcustomasset },
+        { "setclipboard", setclipboard or toclipboard }, { "request", request or http_request },
     }
     local missing = {}
     for _, entry in ipairs(capabilities) do
-        if type(entry[2]) ~= "function" then
-            table.insert(missing, entry[1])
-        end
+        if type(entry[2]) ~= "function" then table.insert(missing, entry[1]) end
     end
-    if #missing == 0 then
-        return executor, true, "Your executor is supported and fully compatible."
-    end
+    if #missing == 0 then return executor, true, "Your executor is supported and fully compatible." end
     return executor, false, "Missing " .. table.concat(missing, ", ") .. ". Some features may not work."
 end
 
@@ -4401,37 +3446,27 @@ end
 -- A table, not separate locals: the main chunk is at Luau's 200 local limit.
 local UnsupportedSkip = {}
 
-function UnsupportedSkip.Path(folder)
-    return tostring(folder) .. "/unsupported_skip.txt"
-end
+function UnsupportedSkip.Path(folder) return tostring(folder) .. "/unsupported_skip.txt" end
 
 function UnsupportedSkip.Available()
     return type(writefile) == "function" and type(readfile) == "function" and type(isfile) == "function"
 end
 
 function UnsupportedSkip.Saved(folder, executor)
-    if not UnsupportedSkip.Available() then
-        return false
-    end
+    if not UnsupportedSkip.Available() then return false end
     local path = UnsupportedSkip.Path(folder)
-    local ok, saved = pcall(function()
-        return isfile(path) and readfile(path) or nil
-    end)
+    local ok, saved = pcall(function() return isfile(path) and readfile(path) or nil end)
     return ok and saved == executor
 end
 
 function UnsupportedSkip.Write(folder, path, content)
-    if not UnsupportedSkip.Available() then
-        return false
-    end
+    if not UnsupportedSkip.Available() then return false end
     return pcall(function()
         if type(isfolder) == "function" and type(makefolder) == "function" then
             local built = ""
             for segment in tostring(folder):gmatch("[^/\\]+") do
                 built = built == "" and segment or built .. "/" .. segment
-                if not isfolder(built) then
-                    makefolder(built)
-                end
+                if not isfolder(built) then makefolder(built) end
             end
         end
         writefile(path, content)
@@ -4446,9 +3481,7 @@ end
 -- disclaimers.txt. The key is the disclaimer's Id, or a hash of its title
 -- and text, so rewording a disclaimer shows it again.
 function UnsupportedSkip.DisclaimerKey(entry)
-    if entry.Id ~= nil then
-        return (tostring(entry.Id):gsub("[\r\n]", " "))
-    end
+    if entry.Id ~= nil then return (tostring(entry.Id):gsub("[\r\n]", " ")) end
     local source = tostring(entry.Title) .. "\0" .. tostring(entry.Text)
     local hash = 5381
     for index = 1, #source do
@@ -4458,36 +3491,22 @@ function UnsupportedSkip.DisclaimerKey(entry)
 end
 
 function UnsupportedSkip.DisclaimerAccepted(folder, key)
-    if not UnsupportedSkip.Available() then
-        return false
-    end
+    if not UnsupportedSkip.Available() then return false end
     local path = tostring(folder) .. "/disclaimers.txt"
-    local ok, saved = pcall(function()
-        return isfile(path) and readfile(path) or ""
-    end)
-    if not ok or type(saved) ~= "string" then
-        return false
-    end
+    local ok, saved = pcall(function() return isfile(path) and readfile(path) or "" end)
+    if not ok or type(saved) ~= "string" then return false end
     for line in saved:gmatch("[^\r\n]+") do
-        if line == key then
-            return true
-        end
+        if line == key then return true end
     end
     return false
 end
 
 function UnsupportedSkip.AcceptDisclaimer(folder, key)
-    if UnsupportedSkip.DisclaimerAccepted(folder, key) then
-        return true
-    end
+    if UnsupportedSkip.DisclaimerAccepted(folder, key) then return true end
     local path = tostring(folder) .. "/disclaimers.txt"
-    local ok, saved = pcall(function()
-        return isfile(path) and readfile(path) or ""
-    end)
+    local ok, saved = pcall(function() return isfile(path) and readfile(path) or "" end)
     saved = ok and type(saved) == "string" and saved or ""
-    if saved ~= "" and not saved:match("\n$") then
-        saved ..= "\n"
-    end
+    if saved ~= "" and not saved:match("\n$") then saved ..= "\n" end
     return UnsupportedSkip.Write(folder, path, saved .. key .. "\n")
 end
 
@@ -4495,9 +3514,7 @@ local gameInfoCache = nil
 
 local function fetchGameInfo()
     if gameInfoCache == nil then
-        local ok, info = pcall(function()
-            return MarketplaceService:GetProductInfo(game.PlaceId)
-        end)
+        local ok, info = pcall(function() return MarketplaceService:GetProductInfo(game.PlaceId) end)
         gameInfoCache = ok and type(info) == "table" and info or false
     end
     return gameInfoCache or nil
@@ -4505,9 +3522,7 @@ end
 
 local function detectGameName()
     local info = fetchGameInfo()
-    if info and info.Name then
-        return info.Name
-    end
+    if info and info.Name then return info.Name end
     return RunService:IsStudio() and "Studio" or "Unknown game"
 end
 
@@ -4540,9 +3555,7 @@ end
 
 local NOTIFY_COLORS = setmetatable({}, {
     __index = function(_, kind)
-        if kind == "Success" or kind == "Warning" or kind == "Error" then
-            return Theme[kind]
-        end
+        if kind == "Success" or kind == "Warning" or kind == "Error" then return Theme[kind] end
         return nil
     end,
 })
@@ -4552,47 +3565,26 @@ Window.__index = Window
 
 -- Shared across executions of the script, so a rerun can find the last window.
 function Library._registry()
-    local ok, env = pcall(function()
-        return getgenv and getgenv() or shared
-    end)
+    local ok, env = pcall(function() return getgenv and getgenv() or shared end)
     env = ok and type(env) == "table" and env or shared
-    if type(env) ~= "table" then
-        return nil
-    end
-    if type(env.__AirFlowWindows) ~= "table" then
-        env.__AirFlowWindows = {}
-    end
+    if type(env) ~= "table" then return nil end
+    if type(env.__AirFlowWindows) ~= "table" then env.__AirFlowWindows = {} end
     return env.__AirFlowWindows
 end
 
 function Library.Window(_, opts)
     opts = normalize(opts, { Name = "Title", LoadingSubtitle = "Subtitle", ToggleUIKeybind = "Keybind" })
 
-    if type(opts.Keybind) == "string" then
-        opts.Keybind = Enum.KeyCode[opts.Keybind]
-    end
+    if type(opts.Keybind) == "string" then opts.Keybind = Enum.KeyCode[opts.Keybind] end
     local size = opts.Size or UDim2.fromOffset(760, 520)
     local keybind = opts.Keybind or Enum.KeyCode.RightControl
 
     local self = setmetatable({
-        Tabs = {},
-        CurrentTab = nil,
-        Open = true,
-        Keybind = keybind,
-        _connections = {},
-        _controls = {},
-        _inputListeners = { Began = {}, Changed = {}, Ended = {}, Render = {} },
-        _frameSteps = {},
-        _destroyed = false,
-        _identity = { Names = {}, Avatars = {} },
-        _pinned = {},
-        Minimized = false,
-        _hideName = false,
-        _hideAvatar = false,
-        Title = opts.Title or "Airflow",
-        _logoIcon = opts.Icon or Assets.Logo,
-        _sessionStart = os.clock(),
-        _islandLocked = opts.IslandDraggable == false,
+        Tabs = {}, CurrentTab = nil, Open = true, Keybind = keybind, _connections = {}, _controls = {},
+        _inputListeners = { Began = {}, Changed = {}, Ended = {}, Render = {} }, _frameSteps = {}, _destroyed = false,
+        _identity = { Names = {}, Avatars = {} }, _pinned = {}, Minimized = false, _hideName = false,
+        _hideAvatar = false, Title = opts.Title or "Airflow", _logoIcon = opts.Icon or Assets.Logo,
+        _sessionStart = os.clock(), _islandLocked = opts.IslandDraggable == false,
     }, Window)
     local saving = type(opts.ConfigurationSaving) == "table" and opts.ConfigurationSaving or {}
     self.ConfigFolder = saving.FolderName or "AirflowUI"
@@ -4622,19 +3614,13 @@ function Library.Window(_, opts)
     self._pendingFlags = {}
 
     local startTheme = opts.DefaultTheme or opts.Theme
-    if startTheme ~= nil then
-        Library.DefaultTheme = startTheme
-    end
+    if startTheme ~= nil then Library.DefaultTheme = startTheme end
     self:_applyDefaultTheme()
     self._uiScale = math.clamp(tonumber(opts.UIScale) or 1, 0.6, 1.5)
     self._adaptive = opts.AdaptiveSize ~= false
     self.UIScale = self._uiScale
-    if opts.Density ~= nil then
-        Library:SetDensity(opts.Density)
-    end
-    if opts.CornerRadius ~= nil then
-        Library:SetCornerRadius(opts.CornerRadius, true)
-    end
+    if opts.Density ~= nil then Library:SetDensity(opts.Density) end
+    if opts.CornerRadius ~= nil then Library:SetCornerRadius(opts.CornerRadius, true) end
     local function dispatch(kind)
         return function(...)
             for _, handler in ipairs(self._inputListeners[kind]) do
@@ -4654,36 +3640,23 @@ function Library.Window(_, opts)
     table.insert(self._connections, UserInputService.InputEnded:Connect(dispatch("Ended")))
 
     local gui = create("ScreenGui", {
-        Name = opts.Name or "AirflowUI",
-        IgnoreGuiInset = true,
-        ResetOnSpawn = false,
-        DisplayOrder = 999,
+        Name = opts.Name or "AirflowUI", IgnoreGuiInset = true, ResetOnSpawn = false, DisplayOrder = 999,
         ZIndexBehavior = Enum.ZIndexBehavior.Sibling,
     })
     self.Gui = gui
 
     local root = create("Frame", {
-        Name = "Window",
-        AnchorPoint = Vector2.new(0.5, 0.5),
-        Position = UDim2.fromScale(0.5, 0.5),
-        Size = size,
-        BackgroundTransparency = 1,
-        Parent = gui,
+        Name = "Window", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = size,
+        BackgroundTransparency = 1, Parent = gui,
     })
     self.Root = root
     local scale = create("UIScale", { Parent = root })
     self.Scale = scale
 
     local shadow = create("ImageLabel", {
-        Position = UDim2.fromOffset(-25, -25),
-        Size = UDim2.new(1, 50, 1, 50),
-        BackgroundTransparency = 1,
-        Image = Assets.Shadow,
-        ImageColor3 = Color3.new(0, 0, 0),
-        ImageTransparency = 0.6,
-        ScaleType = Enum.ScaleType.Slice,
-        SliceCenter = Rect.new(49, 49, 450, 450),
-        Parent = root,
+        Position = UDim2.fromOffset(-25, -25), Size = UDim2.new(1, 50, 1, 50), BackgroundTransparency = 1,
+        Image = Assets.Shadow, ImageColor3 = Color3.new(0, 0, 0), ImageTransparency = 0.6,
+        ScaleType = Enum.ScaleType.Slice, SliceCenter = Rect.new(49, 49, 450, 450), Parent = root,
     })
     self.Shadow = shadow
     self._shadowRest = 0.6
@@ -4691,23 +3664,14 @@ function Library.Window(_, opts)
     -- The body is a plain Frame so resizing never re-renders the window into a
     -- texture. It only moves into the fader CanvasGroup while fading.
     local fader = create("CanvasGroup", {
-        Name = "Fader",
-        Size = UDim2.fromScale(1, 1),
-        BackgroundTransparency = 1,
-        GroupTransparency = 1,
-        ZIndex = 2,
+        Name = "Fader", Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, GroupTransparency = 1, ZIndex = 2,
         Parent = root,
     })
     self._fader = fader
     self._bodyAlpha = 1
     local body = create("Frame", {
-        Name = "Body",
-        Size = UDim2.fromScale(1, 1),
-        BackgroundColor3 = Theme.Background,
-        BorderSizePixel = 0,
-        ClipsDescendants = true,
-        ZIndex = 2,
-        Parent = fader,
+        Name = "Body", Size = UDim2.fromScale(1, 1), BackgroundColor3 = Theme.Background, BorderSizePixel = 0,
+        ClipsDescendants = true, ZIndex = 2, Parent = fader,
     })
     self.Body = body
     corner(body, UDim.new(0, 10))
@@ -4715,14 +3679,8 @@ function Library.Window(_, opts)
     edgeHighlight(body)
     -- Background image: made first so everything else in the body draws over it.
     self._backgroundImage = create("ImageLabel", {
-        Name = "BackgroundImage",
-        Size = UDim2.fromScale(1, 1),
-        BackgroundTransparency = 1,
-        ScaleType = Enum.ScaleType.Crop,
-        ImageTransparency = 1,
-        Visible = false,
-        ZIndex = 0,
-        Parent = body,
+        Name = "BackgroundImage", Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1,
+        ScaleType = Enum.ScaleType.Crop, ImageTransparency = 1, Visible = false, ZIndex = 0, Parent = body,
     })
     corner(self._backgroundImage, UDim.new(0, 10))
     self.BackgroundTransparency = math.clamp(tonumber(opts.BackgroundTransparency) or 0.35, 0, 1)
@@ -4731,187 +3689,111 @@ function Library.Window(_, opts)
     -- The sidebar is a flush, solid rail down the left edge, split from the
     -- content by a single hairline.
     local sidebar = create("Frame", {
-        Name = "Sidebar",
-        Size = UDim2.new(0, SIDEBAR_WIDTH, 1, 0),
-        BackgroundTransparency = 1,
-        BorderSizePixel = 0,
-        ClipsDescendants = true,
-        Parent = body,
+        Name = "Sidebar", Size = UDim2.new(0, SIDEBAR_WIDTH, 1, 0), BackgroundTransparency = 1, BorderSizePixel = 0,
+        ClipsDescendants = true, Parent = body,
     })
     self.Sidebar = sidebar
     -- One rounded fill that runs past the rail's right edge, where the rail
     -- clips it: the left corners round with the window, the right edge is
     -- square, and nothing overlaps, so it fades evenly when see-through.
     local sidebarFill = create("Frame", {
-        Name = "Fill",
-        Size = UDim2.new(1, 24, 1, 0),
-        BackgroundColor3 = Theme.Surface,
-        BorderSizePixel = 0,
-        ZIndex = 0,
-        Parent = sidebar,
+        Name = "Fill", Size = UDim2.new(1, 24, 1, 0), BackgroundColor3 = Theme.Surface, BorderSizePixel = 0,
+        ZIndex = 0, Parent = sidebar,
     })
     corner(sidebarFill, UDim.new(0, 10))
     self.SidebarFill = sidebarFill
     create("Frame", {
-        Name = "Divider",
-        AnchorPoint = Vector2.new(1, 0),
-        Position = UDim2.fromScale(1, 0),
-        Size = UDim2.new(0, 1, 1, 0),
-        BackgroundColor3 = Theme.Stroke,
-        BorderSizePixel = 0,
-        ZIndex = 2,
+        Name = "Divider", AnchorPoint = Vector2.new(1, 0), Position = UDim2.fromScale(1, 0),
+        Size = UDim2.new(0, 1, 1, 0), BackgroundColor3 = Theme.Stroke, BorderSizePixel = 0, ZIndex = 2,
         Parent = sidebar,
     })
 
     local header = create("Frame", {
-        Name = "Header",
-        Size = UDim2.new(1, 0, 0, HEADER_HEIGHT),
-        BackgroundTransparency = 1,
-        Parent = sidebar,
+        Name = "Header", Size = UDim2.new(1, 0, 0, HEADER_HEIGHT), BackgroundTransparency = 1, Parent = sidebar,
     })
     local logo = create("ImageLabel", {
-        AnchorPoint = Vector2.new(0, 0.5),
-        Position = UDim2.new(0, 14, 0.5, 0),
-        Size = UDim2.fromOffset(32, 32),
-        BackgroundTransparency = 1,
-        Image = "",
-        ImageColor3 = Theme.Accent,
-        ScaleType = Enum.ScaleType.Fit,
+        AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, 14, 0.5, 0), Size = UDim2.fromOffset(32, 32),
+        BackgroundTransparency = 1, Image = "", ImageColor3 = Theme.Accent, ScaleType = Enum.ScaleType.Fit,
         Parent = header,
     })
     applyIcon(logo, opts.Icon or Assets.Logo, true)
     local subtitle = opts.Version or opts.Subtitle
     label({
-        Position = UDim2.new(0, 56, 0.5, subtitle and -15 or -9),
-        Size = UDim2.new(1, -68, 0, 18),
-        Text = self.Title,
-        TextSize = 14,
-        FontFace = Fonts.Bold,
-        Parent = header,
+        Position = UDim2.new(0, 56, 0.5, subtitle and -15 or -9), Size = UDim2.new(1, -68, 0, 18), Text = self.Title,
+        TextSize = 14, FontFace = Fonts.Bold, Parent = header,
     })
     if subtitle then
         label({
-            Position = UDim2.new(0, 56, 0.5, 3),
-            Size = UDim2.new(1, -68, 0, 14),
-            Text = tostring(subtitle),
-            TextSize = 12,
-            FontFace = Fonts.Regular,
-            TextColor3 = Theme.Muted,
-            Parent = header,
+            Position = UDim2.new(0, 56, 0.5, 3), Size = UDim2.new(1, -68, 0, 14), Text = tostring(subtitle),
+            TextSize = 12, FontFace = Fonts.Regular, TextColor3 = Theme.Muted, Parent = header,
         })
     end
 
     local profileEnabled = opts.Profile ~= false
     local tabList = create("ScrollingFrame", {
-        Name = "Tabs",
-        Position = UDim2.fromOffset(0, HEADER_HEIGHT),
+        Name = "Tabs", Position = UDim2.fromOffset(0, HEADER_HEIGHT),
         Size = UDim2.new(1, 0, 1, -(HEADER_HEIGHT + (profileEnabled and PROFILE_HEIGHT + 4 or 12))),
-        BackgroundTransparency = 1,
-        BorderSizePixel = 0,
-        ScrollBarThickness = 0,
-        ScrollingDirection = Enum.ScrollingDirection.Y,
-        AutomaticCanvasSize = Enum.AutomaticSize.Y,
-        CanvasSize = UDim2.new(),
-        Parent = sidebar,
+        BackgroundTransparency = 1, BorderSizePixel = 0, ScrollBarThickness = 0,
+        ScrollingDirection = Enum.ScrollingDirection.Y, AutomaticCanvasSize = Enum.AutomaticSize.Y,
+        CanvasSize = UDim2.new(), Parent = sidebar,
     })
     self.TabList = tabList
     -- The highlight sits beside the stack of buttons, so it scrolls and clips
     -- with them and glides between tiles.
     local indicator = create("Frame", {
-        Position = UDim2.fromOffset(8, 2),
-        Size = UDim2.new(1, -16, 0, TAB_TILE_HEIGHT),
-        BackgroundColor3 = Theme.Surface3,
-        BackgroundTransparency = 0.35,
-        BorderSizePixel = 0,
-        Visible = false,
+        Position = UDim2.fromOffset(8, 2), Size = UDim2.new(1, -16, 0, TAB_TILE_HEIGHT),
+        BackgroundColor3 = Theme.Surface3, BackgroundTransparency = 0.35, BorderSizePixel = 0, Visible = false,
         Parent = tabList,
     })
     corner(indicator, UDim.new(0, 7))
     -- The active tab is just a quiet neutral fill with white text; the bar
     -- is kept for callers but stays hidden.
     local pill = create("Frame", {
-        AnchorPoint = Vector2.new(0, 0.5),
-        Position = UDim2.new(0, 0, 0.5, 0),
-        Size = UDim2.fromOffset(2, 14),
-        BackgroundColor3 = Theme.Accent,
-        Visible = false,
-        BorderSizePixel = 0,
-        Parent = indicator,
+        AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, 0, 0.5, 0), Size = UDim2.fromOffset(2, 14),
+        BackgroundColor3 = Theme.Accent, Visible = false, BorderSizePixel = 0, Parent = indicator,
     })
     corner(pill, UDim.new(1, 0))
     self._indicatorPill = pill
     self.Indicator = indicator
     local stack = create("Frame", {
-        Name = "Stack",
-        Position = UDim2.fromOffset(8, 2),
-        Size = UDim2.new(1, -16, 0, 0),
-        AutomaticSize = Enum.AutomaticSize.Y,
-        BackgroundTransparency = 1,
-        ZIndex = 2,
-        Parent = tabList,
+        Name = "Stack", Position = UDim2.fromOffset(8, 2), Size = UDim2.new(1, -16, 0, 0),
+        AutomaticSize = Enum.AutomaticSize.Y, BackgroundTransparency = 1, ZIndex = 2, Parent = tabList,
     })
-    create("UIListLayout", {
-        SortOrder = Enum.SortOrder.LayoutOrder,
-        Padding = UDim.new(0, 2),
-        Parent = stack,
-    })
+    create("UIListLayout", { SortOrder = Enum.SortOrder.LayoutOrder, Padding = UDim.new(0, 2), Parent = stack, })
     self._tabStack = stack
 
     -- More tabs than fit: a fade and a small "more" chip at the hidden end.
     self:_overflowHint(sidebar, tabList, stack, true, Theme.Surface)
 
-    if profileEnabled then
-        self:_buildProfile(sidebar)
-    end
+    if profileEnabled then self:_buildProfile(sidebar) end
 
     local content = create("Frame", {
-        Name = "Content",
-        Position = UDim2.fromOffset(SIDEBAR_WIDTH + 1, 0),
-        Size = UDim2.new(1, -(SIDEBAR_WIDTH + 1), 1, 0),
-        BackgroundTransparency = 1,
-        ClipsDescendants = true,
+        Name = "Content", Position = UDim2.fromOffset(SIDEBAR_WIDTH + 1, 0),
+        Size = UDim2.new(1, -(SIDEBAR_WIDTH + 1), 1, 0), BackgroundTransparency = 1, ClipsDescendants = true,
         Parent = body,
     })
     self.Content = content
     self:_sidebarResize(sidebar, tonumber(opts.SidebarWidth) or SIDEBAR_WIDTH)
     self._outLayer = create("CanvasGroup", {
-        Name = "TransitionOut",
-        Size = UDim2.fromScale(1, 1),
-        BackgroundTransparency = 1,
-        Visible = false,
-        ZIndex = 2,
+        Name = "TransitionOut", Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Visible = false, ZIndex = 2,
         Parent = content,
     })
     self._inLayer = create("CanvasGroup", {
-        Name = "TransitionIn",
-        Size = UDim2.fromScale(1, 1),
-        BackgroundTransparency = 1,
-        Visible = false,
-        ZIndex = 3,
+        Name = "TransitionIn", Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Visible = false, ZIndex = 3,
         Parent = content,
     })
 
     local minimizeButton = create("TextButton", {
-        AnchorPoint = Vector2.new(1, 0),
-        Position = UDim2.new(1, -14, 0, 14),
-        Size = UDim2.fromOffset(34, 34),
-        BackgroundColor3 = Theme.Surface2,
-        BackgroundTransparency = 1,
-        Text = "",
-        AutoButtonColor = false,
-        ZIndex = 5,
+        AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -14, 0, 14), Size = UDim2.fromOffset(34, 34),
+        BackgroundColor3 = Theme.Surface2, BackgroundTransparency = 1, Text = "", AutoButtonColor = false, ZIndex = 5,
         Parent = content,
     })
     minimizeButton:SetAttribute("NoDrag", true)
     -- A bare "minimize" arrows glyph, no box: muted at rest, full text
     -- colour and a touch smaller on hover, as if pulling in.
     local minimizeGlyph = create("ImageLabel", {
-        AnchorPoint = Vector2.new(0.5, 0.5),
-        Position = UDim2.fromScale(0.5, 0.5),
-        Size = UDim2.fromOffset(20, 20),
-        BackgroundTransparency = 1,
-        ImageColor3 = Theme.Muted,
-        ScaleType = Enum.ScaleType.Fit,
+        AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(20, 20),
+        BackgroundTransparency = 1, ImageColor3 = Theme.Muted, ScaleType = Enum.ScaleType.Fit,
         Parent = minimizeButton,
     })
     applyIcon(minimizeGlyph, "minimize-2")
@@ -4921,32 +3803,20 @@ function Library.Window(_, opts)
     minimizeButton.MouseLeave:Connect(function()
         tween(minimizeGlyph, { ImageColor3 = Theme.Muted, Size = UDim2.fromOffset(20, 20) }, 0.25, Enum.EasingStyle.Quint)
     end)
-    minimizeButton.MouseButton1Click:Connect(function()
-        self:Minimize()
-    end)
+    minimizeButton.MouseButton1Click:Connect(function() self:Minimize() end)
     self.MinimizeButton = minimizeButton
 
-    if opts.Search ~= false then
-        self:_buildSearch(content)
-    end
+    if opts.Search ~= false then self:_buildSearch(content) end
 
     local notifyHolder = create("Frame", {
-        Name = "Notifications",
-        AnchorPoint = Vector2.new(1, 1),
-        Position = UDim2.new(1, -20, 1, -20),
-        Size = UDim2.new(0, 280, 1, -40),
-        BackgroundTransparency = 1,
-        Parent = gui,
+        Name = "Notifications", AnchorPoint = Vector2.new(1, 1), Position = UDim2.new(1, -20, 1, -20),
+        Size = UDim2.new(0, 280, 1, -40), BackgroundTransparency = 1, Parent = gui,
     })
-    local function fitToasts()
-        notifyHolder.Size = UDim2.new(0, math.min(280, gui.AbsoluteSize.X - 40), 1, -40)
-    end
+    local function fitToasts() notifyHolder.Size = UDim2.new(0, math.min(280, gui.AbsoluteSize.X - 40), 1, -40) end
     table.insert(self._connections, gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(fitToasts))
     create("UIListLayout", {
-        SortOrder = Enum.SortOrder.LayoutOrder,
-        VerticalAlignment = Enum.VerticalAlignment.Bottom,
-        Padding = UDim.new(0, 4),
-        Parent = notifyHolder,
+        SortOrder = Enum.SortOrder.LayoutOrder, VerticalAlignment = Enum.VerticalAlignment.Bottom,
+        Padding = UDim.new(0, 4), Parent = notifyHolder,
     })
     self.NotifyHolder = notifyHolder
     self._notifyOrder = 0
@@ -4954,21 +3824,13 @@ function Library.Window(_, opts)
     self.MaxNotifications = opts.MaxNotifications or 4
 
     self._controlsDirty = true
-    table.insert(self._connections, body.DescendantAdded:Connect(function()
-        self._controlsDirty = true
-    end))
-    table.insert(self._connections, body.DescendantRemoving:Connect(function()
-        self._controlsDirty = true
-    end))
+    table.insert(self._connections, body.DescendantAdded:Connect(function() self._controlsDirty = true end))
+    table.insert(self._connections, body.DescendantRemoving:Connect(function() self._controlsDirty = true end))
 
     self:SetDragStyle(opts.DragStyle or (opts.DragSkeleton == false and "Off" or "Outline"))
     self:SetIslandStyle(opts.IslandStyle)
-    if opts.Transparent then
-        self:SetTransparent(true)
-    end
-    if opts.Background then
-        task.spawn(self.SetBackground, self, opts.Background)
-    end
+    if opts.Transparent then self:SetTransparent(true) end
+    if opts.Background then task.spawn(self.SetBackground, self, opts.Background) end
     self:_enableDrag()
     self.MaxSize = opts.MaxSize
     self.KeepOnScreen = opts.KeepOnScreen ~= false
@@ -4992,9 +3854,7 @@ function Library.Window(_, opts)
     end
 
     table.insert(self._connections, UserInputService.InputBegan:Connect(function(input, gameProcessed)
-        if gameProcessed then
-            return
-        end
+        if gameProcessed then return end
         if input.UserInputType == Enum.UserInputType.Keyboard and input.KeyCode == self.Keybind then
             task.defer(function()
                 local consumed = self._consumedKey == input.KeyCode and os.clock() - (self._consumedAt or 0) < 0.2
@@ -5022,27 +3882,19 @@ function Library.Window(_, opts)
         self:_clampToScreen()
     end))
     local toggleOpts = opts.ToggleButton
-    if toggleOpts == nil or toggleOpts == true then
-        toggleOpts = {}
-    end
-    if type(toggleOpts) == "table" then
-        self:_createToggleButton(toggleOpts)
-    end
+    if toggleOpts == nil or toggleOpts == true then toggleOpts = {} end
+    if type(toggleOpts) == "table" then self:_createToggleButton(toggleOpts) end
     -- The toggle button already brings a hidden window back.
     local toggleShown = self.ToggleButton ~= nil and self:_toggleButtonAllowed()
     if (opts.OpenButton ~= nil and opts.OpenButton ~= false) or (opts.OpenButton == nil and TOUCH and not toggleShown) then
         self:_createOpenButton(type(opts.OpenButton) == "table" and opts.OpenButton or {})
     end
-    if opts.Backdrop ~= false then
-        self:_buildBackdrop(type(opts.Backdrop) == "table" and opts.Backdrop or {})
-    end
+    if opts.Backdrop ~= false then self:_buildBackdrop(type(opts.Backdrop) == "table" and opts.Backdrop or {}) end
     self._introDone = false
 
     table.insert(Library.Windows, self)
 
-    if opts.Home ~= false then
-        self:_buildHome(type(opts.Home) == "table" and opts.Home or {})
-    end
+    if opts.Home ~= false then self:_buildHome(type(opts.Home) == "table" and opts.Home or {}) end
 
     local loading = opts.Loading
     if type(loading) == "table" then
@@ -5064,18 +3916,11 @@ function Library.Window(_, opts)
             local block = gate.Block == true
             local folder = self.ConfigFolder
             table.insert(prompts, {
-                Title = gate.Title or "Unsupported executor",
-                Subtitle = executor,
+                Title = gate.Title or "Unsupported executor", Subtitle = executor,
                 Text = block and ((gate.Text or message) .. " This script can't run here.") or (gate.Text or message),
-                Icon = "shield-alert",
-                Color = Theme.Warning,
-                ContinueText = "Continue anyway",
-                ExitText = "Exit",
-                Block = block,
-                RememberText = "Don't ask again on this executor",
-                Remember = function()
-                    UnsupportedSkip.Save(folder, executor)
-                end,
+                Icon = "shield-alert", Color = Theme.Warning, ContinueText = "Continue anyway", ExitText = "Exit",
+                Block = block, RememberText = "Don't ask again on this executor",
+                Remember = function() UnsupportedSkip.Save(folder, executor) end,
             })
         end
     end
@@ -5087,9 +3932,7 @@ function Library.Window(_, opts)
     end
     if type(disclaimers) == "table" then
         for _, entry in ipairs(disclaimers) do
-            if type(entry) == "string" then
-                entry = { Text = entry }
-            end
+            if type(entry) == "string" then entry = { Text = entry } end
             if type(entry) == "table" then
                 local key = UnsupportedSkip.DisclaimerKey(entry)
                 local folder = self.ConfigFolder
@@ -5098,35 +3941,25 @@ function Library.Window(_, opts)
                 if not (rememberable and UnsupportedSkip.DisclaimerAccepted(folder, key)) then
                     local callback = entry.Callback
                     table.insert(prompts, {
-                        Title = entry.Title or "Disclaimer",
-                        Subtitle = entry.Subtitle,
-                        Text = entry.Text or "",
-                        Icon = entry.Icon or "info",
-                        Color = entry.Color or Theme.Accent,
+                        Title = entry.Title or "Disclaimer", Subtitle = entry.Subtitle, Text = entry.Text or "",
+                        Icon = entry.Icon or "info", Color = entry.Color or Theme.Accent,
                         ContinueText = entry.AcceptText or "I understand",
                         ExitText = entry.DeclineText == nil and "Exit" or entry.DeclineText,
                         RememberText = rememberable and (entry.RememberText or "Don't show again") or nil,
-                        Remember = function()
-                            UnsupportedSkip.AcceptDisclaimer(folder, key)
-                        end,
-                        Callback = type(callback) == "function" and callback or nil,
-                        Block = block,
+                        Remember = function() UnsupportedSkip.AcceptDisclaimer(folder, key) end,
+                        Callback = type(callback) == "function" and callback or nil, Block = block,
                     })
                 end
             end
         end
     end
-    if #prompts > 0 then
-        opts._prompts = prompts
-    end
+    if #prompts > 0 then opts._prompts = prompts end
     if loading == false and opts._prompts then
         opts.LoadingDuration = opts.LoadingDuration or 0.5
         loading = true
     end
     if loading == false then
-        task.defer(function()
-            self:_playIntro()
-        end)
+        task.defer(function() self:_playIntro() end)
     else
         self:_showLoader(opts)
     end
@@ -5141,34 +3974,26 @@ Library.CreateWindow = Library.Window
 
 function Library:Notify(opts)
     local window = Library.Windows[#Library.Windows]
-    if window then
-        return window:Notify(opts)
-    end
+    if window then return window:Notify(opts) end
     return nil
 end
 
 function Library:Confirm(opts)
     local window = Library.Windows[#Library.Windows]
-    if window then
-        return window:Confirm(opts)
-    end
+    if window then return window:Confirm(opts) end
     return nil
 end
 
 function Library:Dialog(opts)
     local window = Library.Windows[#Library.Windows]
-    if window then
-        return window:Dialog(opts)
-    end
+    if window then return window:Dialog(opts) end
     return nil
 end
 
 local function isShown(object, stopAt, point)
     local child = object
     while child and child ~= stopAt and child:IsA("GuiObject") do
-        if not child.Visible then
-            return false
-        end
+        if not child.Visible then return false end
         local parent = child.Parent
         if parent and parent ~= stopAt and parent:IsA("GuiObject") and (parent.ClipsDescendants or parent:IsA("ScrollingFrame")) and not pointInside(point, parent) then
             return false
@@ -5190,16 +4015,10 @@ function Window:_refreshControls()
 end
 
 function Window:_overControl(point)
-    if self._dialog or self:_overPopout(point) then
-        return true
-    end
-    if self._controlsDirty then
-        self:_refreshControls()
-    end
+    if self._dialog or self:_overPopout(point) then return true end
+    if self._controlsDirty then self:_refreshControls() end
     for _, object in ipairs(self._controls) do
-        if object.Parent and pointInside(point, object) and isShown(object, self.Body, point) then
-            return true
-        end
+        if object.Parent and pointInside(point, object) and isShown(object, self.Body, point) then return true end
     end
     return false
 end
@@ -5209,17 +4028,10 @@ end
 -- after a short hover (straight away when moving from one tooltip to the
 -- next), hides on press, and shows on a long press on touch screens.
 function Window:_tooltipCard()
-    if self._tip then
-        return self._tip
-    end
+    if self._tip then return self._tip end
     local holder = create("CanvasGroup", {
-        Name = "Tooltip",
-        Size = UDim2.fromOffset(0, 0),
-        BackgroundTransparency = 1,
-        GroupTransparency = 1,
-        Visible = false,
-        ZIndex = 60,
-        Parent = self.Gui,
+        Name = "Tooltip", Size = UDim2.fromOffset(0, 0), BackgroundTransparency = 1, GroupTransparency = 1,
+        Visible = false, ZIndex = 60, Parent = self.Gui,
     })
     local tipScale = create("UIScale", { Parent = holder })
     -- Bare text, no card: a dark outline keeps it readable over anything.
@@ -5227,69 +4039,37 @@ function Window:_tooltipCard()
     -- automatic size would stretch it across the screen.
     local PAD = 4
     local panel = create("Frame", {
-        Position = UDim2.fromOffset(PAD, PAD),
-        Size = UDim2.fromOffset(0, 0),
-        AutomaticSize = Enum.AutomaticSize.XY,
-        BackgroundTransparency = 1,
-        Parent = holder,
+        Position = UDim2.fromOffset(PAD, PAD), Size = UDim2.fromOffset(0, 0), AutomaticSize = Enum.AutomaticSize.XY,
+        BackgroundTransparency = 1, Parent = holder,
     })
-    create("UIListLayout", {
-        SortOrder = Enum.SortOrder.LayoutOrder,
-        Padding = UDim.new(0, 2),
-        Parent = panel,
-    })
+    create("UIListLayout", { SortOrder = Enum.SortOrder.LayoutOrder, Padding = UDim.new(0, 2), Parent = panel, })
     local function outline(object)
         create("UIStroke", {
-            Color = Color3.new(0, 0, 0),
-            Transparency = 0.35,
-            Thickness = 1,
-            ApplyStrokeMode = Enum.ApplyStrokeMode.Contextual,
-            Parent = object,
+            Color = Color3.new(0, 0, 0), Transparency = 0.35, Thickness = 1,
+            ApplyStrokeMode = Enum.ApplyStrokeMode.Contextual, Parent = object,
         })
     end
     local head = create("Frame", {
-        Size = UDim2.fromOffset(0, 18),
-        AutomaticSize = Enum.AutomaticSize.X,
-        BackgroundTransparency = 1,
-        LayoutOrder = 1,
-        Parent = panel,
+        Size = UDim2.fromOffset(0, 18), AutomaticSize = Enum.AutomaticSize.X, BackgroundTransparency = 1,
+        LayoutOrder = 1, Parent = panel,
     })
     create("UIListLayout", {
-        FillDirection = Enum.FillDirection.Horizontal,
-        VerticalAlignment = Enum.VerticalAlignment.Center,
-        SortOrder = Enum.SortOrder.LayoutOrder,
-        Padding = UDim.new(0, 6),
-        Parent = head,
+        FillDirection = Enum.FillDirection.Horizontal, VerticalAlignment = Enum.VerticalAlignment.Center,
+        SortOrder = Enum.SortOrder.LayoutOrder, Padding = UDim.new(0, 6), Parent = head,
     })
     local icon = create("ImageLabel", {
-        Size = UDim2.fromOffset(14, 14),
-        BackgroundTransparency = 1,
-        ImageColor3 = Theme.Accent,
-        ScaleType = Enum.ScaleType.Fit,
-        LayoutOrder = 1,
-        Parent = head,
+        Size = UDim2.fromOffset(14, 14), BackgroundTransparency = 1, ImageColor3 = Theme.Accent,
+        ScaleType = Enum.ScaleType.Fit, LayoutOrder = 1, Parent = head,
     })
     local title = label({
-        Size = UDim2.fromOffset(0, 18),
-        AutomaticSize = Enum.AutomaticSize.X,
-        TextSize = 13,
-        FontFace = Fonts.Bold,
-        TextTruncate = Enum.TextTruncate.None,
-        LayoutOrder = 2,
-        Parent = head,
+        Size = UDim2.fromOffset(0, 18), AutomaticSize = Enum.AutomaticSize.X, TextSize = 13, FontFace = Fonts.Bold,
+        TextTruncate = Enum.TextTruncate.None, LayoutOrder = 2, Parent = head,
     })
     outline(title)
     local body = label({
-        Size = UDim2.fromOffset(0, 0),
-        AutomaticSize = Enum.AutomaticSize.XY,
-        TextSize = 12,
-        FontFace = Fonts.Medium,
-        TextWrapped = true,
-        TextTruncate = Enum.TextTruncate.None,
-        TextYAlignment = Enum.TextYAlignment.Top,
-        LineHeight = 1.1,
-        LayoutOrder = 2,
-        Parent = panel,
+        Size = UDim2.fromOffset(0, 0), AutomaticSize = Enum.AutomaticSize.XY, TextSize = 12, FontFace = Fonts.Medium,
+        TextWrapped = true, TextTruncate = Enum.TextTruncate.None, TextYAlignment = Enum.TextYAlignment.Top,
+        LineHeight = 1.1, LayoutOrder = 2, Parent = panel,
     })
     outline(body)
     create("UISizeConstraint", { MaxSize = Vector2.new(240, math.huge), Parent = body })
@@ -5300,25 +4080,15 @@ function Window:_tooltipCard()
     end
     panel:GetPropertyChangedSignal("AbsoluteSize"):Connect(fit)
     local tip = {
-        Touch = false, Snap = false, Position = nil :: Vector2?,
-        Holder = holder,
-        Scale = tipScale,
-        Pad = PAD,
-        Head = head,
-        Icon = icon,
-        Title = title,
-        Body = body,
-        Shown = false,
-        Fit = fit,
+        Touch = false, Snap = false, Position = nil :: Vector2?, Holder = holder, Scale = tipScale, Pad = PAD,
+        Head = head, Icon = icon, Title = title, Body = body, Shown = false, Fit = fit,
     }
     self._tip = tip
     -- Follow the pointer, and drop the card once its element is gone or off
     -- screen (tab switched, window hidden or minimized).
     self:_listen("Render", function(deltaTime)
         local owner = self._tipOwner
-        if not owner then
-            return
-        end
+        if not owner then return end
         local frame = owner._frame
         if owner._destroyed or not self.Open or self.Minimized or not frame or not frame.Parent
             or (owner._isShown and not owner:_isShown()) or not isShown(frame, self.Body, frame.AbsolutePosition + frame.AbsoluteSize / 2) then
@@ -5334,16 +4104,11 @@ function Window:_tooltipCard()
             x, y = pointer.X - size.X / 2, pointer.Y - size.Y - 30
         else
             x, y = pointer.X + 14, pointer.Y + 20
-            if x + size.X > view.X - 8 then
-                x = pointer.X - size.X - 10
-            end
-            if y + size.Y > view.Y - 8 then
-                y = pointer.Y - size.Y - 12
-            end
+            if x + size.X > view.X - 8 then x = pointer.X - size.X - 10 end
+            if y + size.Y > view.Y - 8 then y = pointer.Y - size.Y - 12 end
         end
         local target = Vector2.new(
-            math.clamp(x, 8, math.max(8, view.X - size.X - 8)),
-            math.clamp(y, 8, math.max(8, view.Y - size.Y - 8))
+            math.clamp(x, 8, math.max(8, view.X - size.X - 8)), math.clamp(y, 8, math.max(8, view.Y - size.Y - 8))
         )
         local current = tip.Position
         if not current or tip.Snap then
@@ -5374,16 +4139,12 @@ function Window:_showTooltip(element, touch)
     elseif value ~= nil and value ~= false then
         text = tostring(value)
     end
-    if (text == nil or text == "") and (titleText == nil or titleText == "") then
-        return
-    end
+    if (text == nil or text == "") and (titleText == nil or titleText == "") then return end
     local tip = self:_tooltipCard()
     tip.Title.Text = titleText or ""
     tip.Title.Visible = titleText ~= nil and titleText ~= ""
     tip.Icon.Visible = iconName ~= nil
-    if iconName ~= nil then
-        applyIcon(tip.Icon, iconName)
-    end
+    if iconName ~= nil then applyIcon(tip.Icon, iconName) end
     tip.Head.Visible = tip.Title.Visible or iconName ~= nil
     tip.Body.Text = text or ""
     tip.Body.Visible = text ~= nil and text ~= ""
@@ -5408,9 +4169,7 @@ end
 
 function Window:_hideTooltip(element)
     local tip = self._tip
-    if not tip or not tip.Shown or (element and self._tipOwner ~= element) then
-        return
-    end
+    if not tip or not tip.Shown or (element and self._tipOwner ~= element) then return end
     self._tipOwner = nil
     self._tipHiddenAt = os.clock()
     tip.Shown = false
@@ -5418,9 +4177,7 @@ function Window:_hideTooltip(element)
     local generation = tip.Generation
     tween(tip.Holder, { GroupTransparency = 1 }, 0.1, Enum.EasingStyle.Quad)
     task.delay(0.1, function()
-        if tip.Generation == generation then
-            tip.Holder.Visible = false
-        end
+        if tip.Generation == generation then tip.Holder.Visible = false end
     end)
 end
 
@@ -5430,22 +4187,16 @@ function Window:_attachTooltip(element, frame)
         token += 1
         local mine = token
         task.delay(delay, function()
-            if token ~= mine or not hovering or element._destroyed or self._destroyed then
-                return
-            end
+            if token ~= mine or not hovering or element._destroyed or self._destroyed then return end
             -- A finger that moved was scrolling, not holding.
-            if touch and pressAt and (pointerPosition() - pressAt).Magnitude > 10 then
-                return
-            end
+            if touch and pressAt and (pointerPosition() - pressAt).Magnitude > 10 then return end
             self:_showTooltip(element, touch)
         end)
     end
     table.insert(element._listeners, (function()
         local connections = {
             frame.MouseEnter:Connect(function()
-                if usingTouch() then
-                    return
-                end
+                if usingTouch() then return end
                 hovering = true
                 local recent = os.clock() - (self._tipHiddenAt or 0) < 0.35 or self._tipOwner ~= nil
                 begin(recent and 0 or 0.45, false)
@@ -5487,14 +4238,10 @@ local function makeSkeleton(window)
     local root = window.Root
     local style = window.DragStyle or "Outline"
     local skeleton = create("Frame", {
-        AnchorPoint = root.AnchorPoint,
-        Position = root.Position,
+        AnchorPoint = root.AnchorPoint, Position = root.Position,
         Size = UDim2.fromOffset(root.AbsoluteSize.X, root.AbsoluteSize.Y),
-        BackgroundColor3 = style == "Ghost" and Theme.Background or Theme.Accent,
-        BackgroundTransparency = 1,
-        BorderSizePixel = 0,
-        ZIndex = 40,
-        Parent = window.Gui,
+        BackgroundColor3 = style == "Ghost" and Theme.Background or Theme.Accent, BackgroundTransparency = 1,
+        BorderSizePixel = 0, ZIndex = 40, Parent = window.Gui,
     })
     corner(skeleton, UDim.new(0, 10))
     -- Each part fades from hidden to its shown values, and back on release.
@@ -5511,13 +4258,8 @@ local function makeSkeleton(window)
             local at = UDim2.new(spot.X, spot.X == 0 and inset or -inset, spot.Y, spot.Y == 0 and inset or -inset)
             for _, size in ipairs({ UDim2.fromOffset(length, 2), UDim2.fromOffset(2, length) }) do
                 local bracket = create("Frame", {
-                    AnchorPoint = spot,
-                    Position = at,
-                    Size = size,
-                    BackgroundColor3 = Theme.Accent,
-                    BackgroundTransparency = 1,
-                    BorderSizePixel = 0,
-                    Parent = skeleton,
+                    AnchorPoint = spot, Position = at, Size = size, BackgroundColor3 = Theme.Accent,
+                    BackgroundTransparency = 1, BorderSizePixel = 0, Parent = skeleton,
                 })
                 corner(bracket, UDim.new(1, 0))
                 part(bracket, { BackgroundTransparency = 0 })
@@ -5549,9 +4291,7 @@ local function makeSkeleton(window)
         for _, item in ipairs(parts) do
             tween(item.Object, item.Hidden, 0.2, Enum.EasingStyle.Quad)
         end
-        task.delay(0.22, function()
-            skeleton:Destroy()
-        end)
+        task.delay(0.22, function() skeleton:Destroy() end)
     end
     return skeleton, fade
 end
@@ -5561,12 +4301,8 @@ function Window:_enableDrag()
     local grabOffset, pressPoint = Vector2.zero, Vector2.zero
     local target = nil
     local skeleton, fadeSkeleton = nil, nil
-    local function pixelAlign(value)
-        return math.floor(value + 0.5)
-    end
-    local function pixelAlignPoint(point)
-        return Vector2.new(pixelAlign(point.X), pixelAlign(point.Y))
-    end
+    local function pixelAlign(value) return math.floor(value + 0.5) end
+    local function pixelAlignPoint(point) return Vector2.new(pixelAlign(point.X), pixelAlign(point.Y)) end
 
     local function centre()
         local root = self.Root
@@ -5574,13 +4310,9 @@ function Window:_enableDrag()
     end
 
     local function dropSkeleton()
-        if not skeleton then
-            return
-        end
+        if not skeleton then return end
         local spot = Vector2.new(skeleton.Position.X.Offset, skeleton.Position.Y.Offset)
-        if self.KeepOnScreen then
-            spot = self:_clampedCentre(spot)
-        end
+        if self.KeepOnScreen then spot = self:_clampedCentre(spot) end
         spot = pixelAlignPoint(spot)
         if self._clampTween then
             self._clampTween:Cancel()
@@ -5595,19 +4327,11 @@ function Window:_enableDrag()
     end
 
     table.insert(self._connections, UserInputService.InputBegan:Connect(function(input)
-        if not isPress(input) then
-            return
-        end
-        if not self.Open or not self.Root.Visible then
-            return
-        end
+        if not isPress(input) then return end
+        if not self.Open or not self.Root.Visible then return end
         local point = pointerPosition()
-        if self._resizeActive or (self._grip and pointInside(point, self._grip)) then
-            return
-        end
-        if not pointInside(point, self.Body) or self:_overControl(point) then
-            return
-        end
+        if self._resizeActive or (self._grip and pointInside(point, self._grip)) then return end
+        if not pointInside(point, self.Body) or self:_overControl(point) then return end
         if self._clampTween then
             self._clampTween:Cancel()
             self._clampTween = nil
@@ -5618,9 +4342,7 @@ function Window:_enableDrag()
     end))
 
     table.insert(self._connections, UserInputService.InputEnded:Connect(function(input)
-        if not dragging then
-            return
-        end
+        if not dragging then return end
         if isPress(input) then
             dragging = false
             target = nil
@@ -5633,19 +4355,13 @@ function Window:_enableDrag()
     end))
 
     table.insert(self._frameSteps, function(deltaTime)
-        if not dragging then
-            return
-        end
+        if not dragging then return end
         local point = pointerPosition()
         if not moved and (point - pressPoint).Magnitude > 3 then
             moved = true
-            if self.DragSkeleton then
-                skeleton, fadeSkeleton = makeSkeleton(self)
-            end
+            if self.DragSkeleton then skeleton, fadeSkeleton = makeSkeleton(self) end
         end
-        if not moved then
-            return
-        end
+        if not moved then return end
         -- Hidden or minimized mid-drag: land it where the outline is.
         if skeleton and (not self.Open or not self.Root.Visible) then
             dragging = false
@@ -5674,9 +4390,7 @@ function Window:SetDragStyle(style)
     return style
 end
 
-function Window:GetDragStyle()
-    return self.DragStyle
-end
+function Window:GetDragStyle() return self.DragStyle end
 
 -- How the minimized island shows the session card: opening it while
 -- hovered, or keeping it open the whole time it's minimized.
@@ -5687,15 +4401,11 @@ Library.IslandStyles = { "Show on Hover", "Always Show" }
 function Window:SetIslandStyle(style)
     style = table.find(Library.IslandStyles, style) and style or "Show on Hover"
     self.IslandStyle = style
-    if self._islandSettle then
-        self._islandSettle()
-    end
+    if self._islandSettle then self._islandSettle() end
     return style
 end
 
-function Window:GetIslandStyle()
-    return self.IslandStyle
-end
+function Window:GetIslandStyle() return self.IslandStyle end
 
 -- The older on/off switch: off is the "Off" style, on brings back the
 -- default style if it was off.
@@ -5713,9 +4423,7 @@ function Window:_sidebarResize(sidebar, width)
     local divider = sidebar:FindFirstChild("Divider")
     local want = width
     local function apply(value, remember)
-        if remember ~= false then
-            want = value
-        end
+        if remember ~= false then want = value end
         local room = self.Body.AbsoluteSize.X / self.Scale.Scale - 300
         value = math.floor(math.clamp(value, 104, math.max(math.min(300, room), 104)))
         self.SidebarWidth = value
@@ -5723,34 +4431,20 @@ function Window:_sidebarResize(sidebar, width)
         self.Content.Position = UDim2.fromOffset(value + 1, 0)
         self.Content.Size = UDim2.new(1, -(value + 1), 1, 0)
     end
-    self.SetSidebarWidth = function(_, value)
-        apply(tonumber(value) or SIDEBAR_WIDTH)
-    end
+    self.SetSidebarWidth = function(_, value) apply(tonumber(value) or SIDEBAR_WIDTH) end
     apply(width)
     local grip = create("TextButton", {
-        AnchorPoint = Vector2.new(1, 0),
-        Position = UDim2.new(1, 0, 0, 0),
-        Size = UDim2.new(0, 6, 1, 0),
-        BackgroundTransparency = 1,
-        Text = "",
-        AutoButtonColor = false,
-        ZIndex = 6,
-        Parent = sidebar,
+        AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, 0, 0, 0), Size = UDim2.new(0, 6, 1, 0),
+        BackgroundTransparency = 1, Text = "", AutoButtonColor = false, ZIndex = 6, Parent = sidebar,
     })
     grip:SetAttribute("NoDrag", true)
     local dragging, startX, startWidth = false, 0, width
     local function light(on)
-        if divider then
-            tween(divider, { BackgroundColor3 = on and Theme.Accent or Theme.Stroke }, 0.15)
-        end
+        if divider then tween(divider, { BackgroundColor3 = on and Theme.Accent or Theme.Stroke }, 0.15) end
     end
-    grip.MouseEnter:Connect(function()
-        light(true)
-    end)
+    grip.MouseEnter:Connect(function() light(true) end)
     grip.MouseLeave:Connect(function()
-        if not dragging then
-            light(false)
-        end
+        if not dragging then light(false) end
     end)
     grip.InputBegan:Connect(function(input)
         if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
@@ -5760,9 +4454,7 @@ function Window:_sidebarResize(sidebar, width)
         end
     end)
     self:_listen("Changed", function(input)
-        if dragging and isMove(input) then
-            apply(startWidth + (input.Position.X - startX) / self.Scale.Scale)
-        end
+        if dragging and isMove(input) then apply(startWidth + (input.Position.X - startX) / self.Scale.Scale) end
     end)
     self:_listen("Ended", function(input)
         if dragging and (input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch) then
@@ -5772,9 +4464,7 @@ function Window:_sidebarResize(sidebar, width)
     end)
     -- Shrinking the window pulls an over-wide rail back in.
     self.Body:GetPropertyChangedSignal("AbsoluteSize"):Connect(function()
-        if not dragging then
-            apply(want, false)
-        end
+        if not dragging then apply(want, false) end
     end)
 end
 
@@ -5797,29 +4487,21 @@ end
 local function orderedChildren(parent)
     local children = {}
     for _, child in ipairs(parent:GetChildren()) do
-        if child:IsA("GuiObject") then
-            table.insert(children, child)
-        end
+        if child:IsA("GuiObject") then table.insert(children, child) end
     end
-    table.sort(children, function(a, b)
-        return a.LayoutOrder < b.LayoutOrder
-    end)
+    table.sort(children, function(a, b) return a.LayoutOrder < b.LayoutOrder end)
     return children
 end
 
 -- Page/root transitions already reveal these cards. Scaling layout children
 -- reflows AutomaticSize and rasterizes their text at a moving resolution.
 local function popIn(object, _delay, force)
-    if object.Parent and (object.Visible or force) then
-        object.Visible = true
-    end
+    if object.Parent and (object.Visible or force) then object.Visible = true end
 end
 
 function Window:_revealCards(tab, baseDelay)
     local container = tab.CurrentSubTab or tab
-    if container._revealed then
-        return
-    end
+    if container._revealed then return end
     container._revealed = true
     local index = 0
     local function reveal(object)
@@ -5831,12 +4513,8 @@ function Window:_revealCards(tab, baseDelay)
         if columns and child == columns.Holder then
             local left, right = orderedChildren(columns.Left), orderedChildren(columns.Right)
             for row = 1, math.max(#left, #right) do
-                if left[row] then
-                    reveal(left[row])
-                end
-                if right[row] then
-                    reveal(right[row])
-                end
+                if left[row] then reveal(left[row]) end
+                if right[row] then reveal(right[row]) end
             end
         else
             reveal(child)
@@ -5845,36 +4523,26 @@ function Window:_revealCards(tab, baseDelay)
 end
 
 function Window:_playIntro(morph)
-    if self._introDone or self._destroyed then
-        return
-    end
+    if self._introDone or self._destroyed then return end
     self._introDone = true
     self:_refreshBackdrop(true)
-    task.delay(0.4, function()
-        self:_refreshToggleButton()
-    end)
+    task.delay(0.4, function() self:_refreshToggleButton() end)
     -- Build the minimized bar ahead of time so the first minimize doesn't
     -- pay for it mid-click.
     task.delay(1.5, function()
-        if not self._destroyed and not self.MiniBar then
-            self:_buildMiniBar()
-        end
+        if not self._destroyed and not self.MiniBar then self:_buildMiniBar() end
     end)
     -- "Minimize UI on Start": fold into the island once, right after the
     -- first intro of this execution.
     if self:GetMinimizeOnStart() then
         task.delay(0.6, function()
-            if not self._destroyed and self.Open and not self.Minimized then
-                self:Minimize()
-            end
+            if not self._destroyed and self.Open and not self.Minimized then self:Minimize() end
         end)
     end
     self:_fitToScreen(true)
     local root, shadow, scale = self.Root, self.Shadow, self.Scale
     scale.Scale = self._fitScale or 1
-    if self.CurrentTab then
-        self:_revealCards(self.CurrentTab, morph and 0.15 or 0.25)
-    end
+    if self.CurrentTab then self:_revealCards(self.CurrentTab, morph and 0.15 or 0.25) end
     root.Visible = true
     if morph then
         scale.Scale = self._fitScale or 1
@@ -5888,18 +4556,14 @@ function Window:_playIntro(morph)
         self:_fade(0, 0.35)
         tween(self.BodyStroke, { Transparency = 0 }, 0.35)
     end
-    if not morph then
-        tween(shadow, { ImageTransparency = 0.6 }, 0.5)
-    end
+    if not morph then tween(shadow, { ImageTransparency = 0.6 }, 0.5) end
 
     for index, tab in ipairs(self.Tabs) do
         popIn(tab._button, 0.1 + index * 0.05, true)
     end
     self.Indicator.Visible = false
     task.delay(0.15 + #self.Tabs * 0.05, function()
-        if self.CurrentTab then
-            self:_placeIndicator(self.CurrentTab)
-        end
+        if self.CurrentTab then self:_placeIndicator(self.CurrentTab) end
     end)
 end
 
@@ -5915,80 +4579,45 @@ function Window:_showLoader(opts)
     local listTop = 80
     local height = listTop + #steps * STEP + 18
     local loader = create("CanvasGroup", {
-        AnchorPoint = Vector2.new(0.5, 0.5),
-        Position = UDim2.new(0.5, 0, 0.5, 10),
-        Size = UDim2.fromOffset(WIDTH, height),
-        BackgroundColor3 = Theme.Background,
-        BorderSizePixel = 0,
-        GroupTransparency = 1,
-        ZIndex = 10,
-        Parent = gui,
+        AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0.5, 0, 0.5, 10),
+        Size = UDim2.fromOffset(WIDTH, height), BackgroundColor3 = Theme.Background, BorderSizePixel = 0,
+        GroupTransparency = 1, ZIndex = 10, Parent = gui,
     })
     local loaderCorner = corner(loader, UDim.new(0, 12))
     local loaderStroke = stroke(loader, Theme.Stroke, 1)
     local loaderScale = create("UIScale", { Scale = 0.97, Parent = loader })
     local loaderShadow = create("ImageLabel", {
-        Position = UDim2.fromOffset(-25, -25),
-        Size = UDim2.new(1, 50, 1, 50),
-        BackgroundTransparency = 1,
-        Image = Assets.Shadow,
-        ImageColor3 = Color3.new(0, 0, 0),
-        ImageTransparency = 1,
-        ScaleType = Enum.ScaleType.Slice,
-        SliceCenter = Rect.new(49, 49, 450, 450),
-        ZIndex = 0,
-        Parent = loader,
+        Position = UDim2.fromOffset(-25, -25), Size = UDim2.new(1, 50, 1, 50), BackgroundTransparency = 1,
+        Image = Assets.Shadow, ImageColor3 = Color3.new(0, 0, 0), ImageTransparency = 1,
+        ScaleType = Enum.ScaleType.Slice, SliceCenter = Rect.new(49, 49, 450, 450), ZIndex = 0, Parent = loader,
     })
     local content = create("CanvasGroup", {
-        Size = UDim2.fromScale(1, 1),
-        BackgroundTransparency = 1,
-        Parent = loader,
+        Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Parent = loader,
     })
 
     local logo = create("ImageLabel", {
-        Position = UDim2.fromOffset(PAD, PAD),
-        Size = UDim2.fromOffset(30, 30),
-        BackgroundTransparency = 1,
-        ImageColor3 = Theme.Accent,
-        ScaleType = Enum.ScaleType.Fit,
-        Parent = content,
+        Position = UDim2.fromOffset(PAD, PAD), Size = UDim2.fromOffset(30, 30), BackgroundTransparency = 1,
+        ImageColor3 = Theme.Accent, ScaleType = Enum.ScaleType.Fit, Parent = content,
     })
     applyIcon(logo, opts.Icon or Assets.Logo, true)
     local TEXT_X = PAD + 42
     local titleLabel = label({
-        Position = UDim2.fromOffset(TEXT_X, PAD - 2),
-        Size = UDim2.new(1, -(TEXT_X + 70), 0, 18),
-        Text = opts.LoadingTitle or opts.Title or "Airflow",
-        TextSize = 15,
-        FontFace = Fonts.Bold,
-        Parent = content,
+        Position = UDim2.fromOffset(TEXT_X, PAD - 2), Size = UDim2.new(1, -(TEXT_X + 70), 0, 18),
+        Text = opts.LoadingTitle or opts.Title or "Airflow", TextSize = 15, FontFace = Fonts.Bold, Parent = content,
     })
     local statusLabel = label({
-        Position = UDim2.fromOffset(TEXT_X, PAD + 17),
-        Size = UDim2.new(1, -(TEXT_X + 70), 0, 15),
-        Text = opts.LoadingText or opts.Subtitle or "Loading",
-        TextSize = 12,
-        FontFace = Fonts.Regular,
-        TextColor3 = Theme.Muted,
-        Parent = content,
+        Position = UDim2.fromOffset(TEXT_X, PAD + 17), Size = UDim2.new(1, -(TEXT_X + 70), 0, 15),
+        Text = opts.LoadingText or opts.Subtitle or "Loading", TextSize = 12, FontFace = Fonts.Regular,
+        TextColor3 = Theme.Muted, Parent = content,
     })
     local percentLabel = label({
-        AnchorPoint = Vector2.new(1, 0),
-        Position = UDim2.new(1, -PAD, 0, PAD + 6),
-        Size = UDim2.fromOffset(56, 16),
-        Text = "0%",
-        TextSize = 13,
-        FontFace = Fonts.Medium,
-        TextColor3 = Theme.Muted,
-        TextXAlignment = Enum.TextXAlignment.Right,
-        Parent = content,
+        AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -PAD, 0, PAD + 6), Size = UDim2.fromOffset(56, 16),
+        Text = "0%", TextSize = 13, FontFace = Fonts.Medium, TextColor3 = Theme.Muted,
+        TextXAlignment = Enum.TextXAlignment.Right, Parent = content,
     })
     create("Frame", {
-        Position = UDim2.fromOffset(PAD, listTop - 14),
-        Size = UDim2.new(1, -PAD * 2, 0, 1),
-        BackgroundColor3 = Theme.Stroke,
-        BorderSizePixel = 0,
-        Parent = content,
+        Position = UDim2.fromOffset(PAD, listTop - 14), Size = UDim2.new(1, -PAD * 2, 0, 1),
+        BackgroundColor3 = Theme.Stroke, BorderSizePixel = 0, Parent = content,
     })
 
     -- Each step: a marker and its text. Pending is a dim dot, the running
@@ -5996,63 +4625,36 @@ function Window:_showLoader(opts)
     local rows = {}
     for index, text in ipairs(steps) do
         local row = create("Frame", {
-            Position = UDim2.fromOffset(PAD, listTop + (index - 1) * STEP),
-            Size = UDim2.new(1, -PAD * 2, 0, STEP),
-            BackgroundTransparency = 1,
-            Parent = content,
+            Position = UDim2.fromOffset(PAD, listTop + (index - 1) * STEP), Size = UDim2.new(1, -PAD * 2, 0, STEP),
+            BackgroundTransparency = 1, Parent = content,
         })
         local dot = create("Frame", {
-            AnchorPoint = Vector2.new(0.5, 0.5),
-            Position = UDim2.new(0, 7, 0.5, 0),
-            Size = UDim2.fromOffset(6, 6),
-            BackgroundColor3 = Theme.Surface3,
-            BorderSizePixel = 0,
-            Parent = row,
+            AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0, 7, 0.5, 0), Size = UDim2.fromOffset(6, 6),
+            BackgroundColor3 = Theme.Surface3, BorderSizePixel = 0, Parent = row,
         })
         corner(dot, UDim.new(1, 0))
         local spinner = create("Frame", {
-            AnchorPoint = Vector2.new(0.5, 0.5),
-            Position = UDim2.new(0, 7, 0.5, 0),
-            Size = UDim2.fromOffset(12, 12),
-            BackgroundTransparency = 1,
-            Visible = false,
-            Parent = row,
+            AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0, 7, 0.5, 0), Size = UDim2.fromOffset(12, 12),
+            BackgroundTransparency = 1, Visible = false, Parent = row,
         })
         corner(spinner, UDim.new(1, 0))
-        local spinnerStroke = create("UIStroke", {
-            Color = Theme.Accent,
-            Thickness = 2,
-            Parent = spinner,
-        })
+        local spinnerStroke = create("UIStroke", { Color = Theme.Accent, Thickness = 2, Parent = spinner, })
         create("UIGradient", {
             Transparency = NumberSequence.new({
-                NumberSequenceKeypoint.new(0, 0),
-                NumberSequenceKeypoint.new(0.5, 0),
-                NumberSequenceKeypoint.new(0.501, 1),
-                NumberSequenceKeypoint.new(1, 1),
+                NumberSequenceKeypoint.new(0, 0), NumberSequenceKeypoint.new(0.5, 0),
+                NumberSequenceKeypoint.new(0.501, 1), NumberSequenceKeypoint.new(1, 1),
             }),
             Parent = spinnerStroke,
         })
         local check = create("ImageLabel", {
-            AnchorPoint = Vector2.new(0.5, 0.5),
-            Position = UDim2.new(0, 7, 0.5, 0),
-            Size = UDim2.fromOffset(14, 14),
-            BackgroundTransparency = 1,
-            ImageColor3 = Theme.Accent,
-            ImageTransparency = 1,
-            ScaleType = Enum.ScaleType.Fit,
-            Parent = row,
+            AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0, 7, 0.5, 0), Size = UDim2.fromOffset(14, 14),
+            BackgroundTransparency = 1, ImageColor3 = Theme.Accent, ImageTransparency = 1,
+            ScaleType = Enum.ScaleType.Fit, Parent = row,
         })
         applyIcon(check, "check")
         local stepLabel = label({
-            Position = UDim2.fromOffset(24, 0),
-            Size = UDim2.new(1, -24, 1, 0),
-            Text = tostring(text),
-            TextSize = 13,
-            FontFace = Fonts.Regular,
-            TextColor3 = Theme.Muted,
-            TextTransparency = 1,
-            Parent = row,
+            Position = UDim2.fromOffset(24, 0), Size = UDim2.new(1, -24, 1, 0), Text = tostring(text), TextSize = 13,
+            FontFace = Fonts.Regular, TextColor3 = Theme.Muted, TextTransparency = 1, Parent = row,
         })
         rows[index] = { Dot = dot, Spinner = spinner, Check = check, Label = stepLabel, State = "pending" }
         -- The rows fade in one after another once the card is up.
@@ -6064,9 +4666,7 @@ function Window:_showLoader(opts)
     end
     local function setStep(index, state)
         local row = rows[index]
-        if not row or row.State == state then
-            return
-        end
+        if not row or row.State == state then return end
         row.State = state
         row.Dot.Visible = state == "pending"
         row.Spinner.Visible = state == "active"
@@ -6078,18 +4678,11 @@ function Window:_showLoader(opts)
     end
 
     local track = create("Frame", {
-        AnchorPoint = Vector2.new(0, 1),
-        Position = UDim2.fromScale(0, 1),
-        Size = UDim2.new(1, 0, 0, 2),
-        BackgroundColor3 = Theme.Surface3,
-        BorderSizePixel = 0,
-        Parent = content,
+        AnchorPoint = Vector2.new(0, 1), Position = UDim2.fromScale(0, 1), Size = UDim2.new(1, 0, 0, 2),
+        BackgroundColor3 = Theme.Surface3, BorderSizePixel = 0, Parent = content,
     })
     local fill = create("Frame", {
-        Size = UDim2.fromScale(0, 1),
-        BackgroundColor3 = Theme.Accent,
-        BorderSizePixel = 0,
-        Parent = track,
+        Size = UDim2.fromScale(0, 1), BackgroundColor3 = Theme.Accent, BorderSizePixel = 0, Parent = track,
     })
 
     tween(loader, { GroupTransparency = 0, Position = UDim2.fromScale(0.5, 0.5) }, 0.45, Enum.EasingStyle.Quint)
@@ -6105,9 +4698,7 @@ function Window:_showLoader(opts)
         end
         percentLabel.Text = math.floor(fill.Size.X.Scale * 100 + 0.5) .. "%"
         for _, row in ipairs(rows) do
-            if row.State == "active" then
-                row.Spinner.Rotation = (row.Spinner.Rotation + deltaTime * 360) % 360
-            end
+            if row.State == "active" then row.Spinner.Rotation = (row.Spinner.Rotation + deltaTime * 360) % 360 end
         end
     end)
 
@@ -6115,12 +4706,8 @@ function Window:_showLoader(opts)
 
     for index in ipairs(steps) do
         task.delay(duration * (index - 1) / #steps, function()
-            if not loader.Parent then
-                return
-            end
-            if index > 1 then
-                setStep(index - 1, "done")
-            end
+            if not loader.Parent then return end
+            if index > 1 then setStep(index - 1, "done") end
             setStep(index, "active")
         end)
     end
@@ -6149,9 +4736,7 @@ function Window:_showLoader(opts)
             tween(loaderStroke, { Transparency = 1 }, 0.2)
             tween(loaderShadow, { ImageTransparency = 1 }, 0.2)
         end)
-        task.delay(0.6, function()
-            loader:Destroy()
-        end)
+        task.delay(0.6, function() loader:Destroy() end)
     end
 
     -- Prompt cards (unsupported executor, custom disclaimers): the checklist
@@ -6168,88 +4753,50 @@ function Window:_showLoader(opts)
         -- Fixed width from the start, so the body wraps at its final width
         -- while the loader is still resizing.
         local warnCard = create("CanvasGroup", {
-            AnchorPoint = Vector2.new(0.5, 0),
-            Position = UDim2.fromScale(0.5, 0),
-            Size = UDim2.new(0, WIDTH, 1, 0),
-            BackgroundTransparency = 1,
-            GroupTransparency = 1,
-            ZIndex = 5,
-            Parent = loader,
+            AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.fromScale(0.5, 0), Size = UDim2.new(0, WIDTH, 1, 0),
+            BackgroundTransparency = 1, GroupTransparency = 1, ZIndex = 5, Parent = loader,
         })
         local badge = create("Frame", {
-            Position = UDim2.fromOffset(PAD, PAD),
-            Size = UDim2.fromOffset(44, 44),
-            BackgroundColor3 = tone,
-            BackgroundTransparency = 0.86,
-            BorderSizePixel = 0,
-            Parent = warnCard,
+            Position = UDim2.fromOffset(PAD, PAD), Size = UDim2.fromOffset(44, 44), BackgroundColor3 = tone,
+            BackgroundTransparency = 0.86, BorderSizePixel = 0, Parent = warnCard,
         })
         corner(badge, UDim.new(0, 12))
         stroke(badge, tone, 1).Transparency = 0.6
         local badgeIcon = create("ImageLabel", {
-            AnchorPoint = Vector2.new(0.5, 0.5),
-            Position = UDim2.fromScale(0.5, 0.5),
-            Size = UDim2.fromOffset(22, 22),
-            BackgroundTransparency = 1,
-            ImageColor3 = tone,
-            ScaleType = Enum.ScaleType.Fit,
-            Parent = badge,
+            AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5),
+            Size = UDim2.fromOffset(22, 22), BackgroundTransparency = 1, ImageColor3 = tone,
+            ScaleType = Enum.ScaleType.Fit, Parent = badge,
         })
         applyIcon(badgeIcon, info.Icon or "info")
         label({
             Position = UDim2.fromOffset(PAD + 58, info.Subtitle and PAD + 3 or PAD + 12),
-            Size = UDim2.new(1, -(PAD * 2 + 58), 0, 20),
-            Text = info.Title,
-            TextSize = 17,
-            Parent = warnCard,
+            Size = UDim2.new(1, -(PAD * 2 + 58), 0, 20), Text = info.Title, TextSize = 17, Parent = warnCard,
         })
         if info.Subtitle then
             label({
-                Position = UDim2.fromOffset(PAD + 58, PAD + 25),
-                Size = UDim2.new(1, -(PAD * 2 + 58), 0, 16),
-                Text = tostring(info.Subtitle),
-                TextSize = 13,
-                TextColor3 = tone,
-                Parent = warnCard,
+                Position = UDim2.fromOffset(PAD + 58, PAD + 25), Size = UDim2.new(1, -(PAD * 2 + 58), 0, 16),
+                Text = tostring(info.Subtitle), TextSize = 13, TextColor3 = tone, Parent = warnCard,
             })
         end
         -- Long text scrolls past MAX_BODY instead of pushing the card off screen.
         local scroller = create("ScrollingFrame", {
-            Position = UDim2.fromOffset(PAD, PAD + 60),
-            Size = UDim2.new(1, -PAD * 2, 0, 16),
-            BackgroundTransparency = 1,
-            BorderSizePixel = 0,
-            ScrollBarThickness = TOUCH and 4 or 3,
-            ScrollBarImageColor3 = Theme.Accent,
-            ScrollBarImageTransparency = 0.4,
-            ScrollingDirection = Enum.ScrollingDirection.Y,
-            CanvasSize = UDim2.new(),
-            Parent = warnCard,
+            Position = UDim2.fromOffset(PAD, PAD + 60), Size = UDim2.new(1, -PAD * 2, 0, 16),
+            BackgroundTransparency = 1, BorderSizePixel = 0, ScrollBarThickness = TOUCH and 4 or 3,
+            ScrollBarImageColor3 = Theme.Accent, ScrollBarImageTransparency = 0.4,
+            ScrollingDirection = Enum.ScrollingDirection.Y, CanvasSize = UDim2.new(), Parent = warnCard,
         })
         local body = label({
-            Size = UDim2.new(1, -8, 0, 0),
-            Text = tostring(info.Text),
-            TextSize = 13,
-            FontFace = Fonts.Regular,
-            TextColor3 = Theme.Muted,
-            TextWrapped = true,
-            TextTruncate = Enum.TextTruncate.None,
-            TextYAlignment = Enum.TextYAlignment.Top,
-            Parent = scroller,
+            Size = UDim2.new(1, -8, 0, 0), Text = tostring(info.Text), TextSize = 13, FontFace = Fonts.Regular,
+            TextColor3 = Theme.Muted, TextWrapped = true, TextTruncate = Enum.TextTruncate.None,
+            TextYAlignment = Enum.TextYAlignment.Top, Parent = scroller,
         })
         local row = create("Frame", {
-            AnchorPoint = Vector2.new(0, 1),
-            Position = UDim2.new(0, PAD, 1, -PAD + 4),
-            Size = UDim2.new(1, -PAD * 2, 0, 34),
-            BackgroundTransparency = 1,
-            Parent = warnCard,
+            AnchorPoint = Vector2.new(0, 1), Position = UDim2.new(0, PAD, 1, -PAD + 4),
+            Size = UDim2.new(1, -PAD * 2, 0, 34), BackgroundTransparency = 1, Parent = warnCard,
         })
         create("UIListLayout", {
-            FillDirection = Enum.FillDirection.Horizontal,
-            HorizontalAlignment = Enum.HorizontalAlignment.Right,
-            SortOrder = Enum.SortOrder.LayoutOrder,
-            Padding = UDim.new(0, 8),
-            Parent = row,
+            FillDirection = Enum.FillDirection.Horizontal, HorizontalAlignment = Enum.HorizontalAlignment.Right,
+            SortOrder = Enum.SortOrder.LayoutOrder, Padding = UDim.new(0, 8), Parent = row,
         })
 
         -- Don't ask again: only offered when Continue is, and the executor
@@ -6259,42 +4806,26 @@ function Window:_showLoader(opts)
         if not info.Block and info.RememberText and UnsupportedSkip.Available() then
             local boxSize = TOUCH and 20 or 16
             rememberRow = create("TextButton", {
-                AnchorPoint = Vector2.new(0, 1),
-                Position = UDim2.new(0, PAD, 1, -PAD + 4 - 34 - 12),
-                Size = UDim2.new(1, -PAD * 2, 0, TOUCH and 28 or 22),
-                BackgroundTransparency = 1,
-                Text = "",
-                AutoButtonColor = false,
-                Parent = warnCard,
+                AnchorPoint = Vector2.new(0, 1), Position = UDim2.new(0, PAD, 1, -PAD + 4 - 34 - 12),
+                Size = UDim2.new(1, -PAD * 2, 0, TOUCH and 28 or 22), BackgroundTransparency = 1, Text = "",
+                AutoButtonColor = false, Parent = warnCard,
             })
             local box = create("Frame", {
-                AnchorPoint = Vector2.new(0, 0.5),
-                Position = UDim2.fromScale(0, 0.5),
-                Size = UDim2.fromOffset(boxSize, boxSize),
-                BackgroundColor3 = Theme.Surface2,
-                BorderSizePixel = 0,
+                AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.fromScale(0, 0.5),
+                Size = UDim2.fromOffset(boxSize, boxSize), BackgroundColor3 = Theme.Surface2, BorderSizePixel = 0,
                 Parent = rememberRow,
             })
             corner(box, UDim.new(0, 4))
             local boxStroke = stroke(box, Theme.Stroke, 1)
             local check = create("ImageLabel", {
-                AnchorPoint = Vector2.new(0.5, 0.5),
-                Position = UDim2.fromScale(0.5, 0.5),
-                Size = UDim2.fromOffset(boxSize - 4, boxSize - 4),
-                BackgroundTransparency = 1,
-                ImageColor3 = Theme.AccentDark,
-                ImageTransparency = 1,
-                ScaleType = Enum.ScaleType.Fit,
-                Parent = box,
+                AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5),
+                Size = UDim2.fromOffset(boxSize - 4, boxSize - 4), BackgroundTransparency = 1,
+                ImageColor3 = Theme.AccentDark, ImageTransparency = 1, ScaleType = Enum.ScaleType.Fit, Parent = box,
             })
             applyIcon(check, "check")
             local rememberLabel = label({
-                Position = UDim2.fromOffset(boxSize + 8, 0),
-                Size = UDim2.new(1, -(boxSize + 8), 1, 0),
-                Text = info.RememberText,
-                TextSize = 12,
-                FontFace = Fonts.Regular,
-                TextColor3 = Theme.Muted,
+                Position = UDim2.fromOffset(boxSize + 8, 0), Size = UDim2.new(1, -(boxSize + 8), 1, 0),
+                Text = info.RememberText, TextSize = 12, FontFace = Fonts.Regular, TextColor3 = Theme.Muted,
                 Parent = rememberRow,
             })
             rememberRow.MouseEnter:Connect(function()
@@ -6317,27 +4848,18 @@ function Window:_showLoader(opts)
         local chosen = false
         local function button(text, primary, order, callback)
             local frame = create("TextButton", {
-                Size = UDim2.fromOffset(0, 34),
-                AutomaticSize = Enum.AutomaticSize.X,
+                Size = UDim2.fromOffset(0, 34), AutomaticSize = Enum.AutomaticSize.X,
                 BackgroundColor3 = primary and Theme.Accent or Theme.Surface2,
-                BackgroundTransparency = primary and 0.12 or 0,
-                BorderSizePixel = 0,
-                Text = "",
-                AutoButtonColor = false,
-                LayoutOrder = order,
-                Parent = row,
+                BackgroundTransparency = primary and 0.12 or 0, BorderSizePixel = 0, Text = "",
+                AutoButtonColor = false, LayoutOrder = order, Parent = row,
             })
             corner(frame, UDim.new(0, 7))
             local frameStroke = stroke(frame, primary and Theme.Accent or Theme.Stroke, 1)
             frameStroke.Transparency = primary and 0.4 or 0
             padding(frame, 14, 14)
             label({
-                Size = UDim2.new(0, 0, 1, 0),
-                AutomaticSize = Enum.AutomaticSize.X,
-                Text = text,
-                TextSize = 13,
-                TextColor3 = primary and Theme.AccentDark or Theme.Text,
-                TextXAlignment = Enum.TextXAlignment.Center,
+                Size = UDim2.new(0, 0, 1, 0), AutomaticSize = Enum.AutomaticSize.X, Text = text, TextSize = 13,
+                TextColor3 = primary and Theme.AccentDark or Theme.Text, TextXAlignment = Enum.TextXAlignment.Center,
                 Parent = frame,
             })
             frame.MouseEnter:Connect(function()
@@ -6357,33 +4879,23 @@ function Window:_showLoader(opts)
                 end
             end)
             frame.MouseButton1Click:Connect(function()
-                if chosen then
-                    return
-                end
+                if chosen then return end
                 chosen = true
                 callback()
             end)
         end
         if info.ExitText ~= false then
             button(info.ExitText or "Exit", info.Block, 1, function()
-                if info.Callback then
-                    task.spawn(info.Callback, false)
-                end
+                if info.Callback then task.spawn(info.Callback, false) end
                 tween(loader, { GroupTransparency = 1, Position = UDim2.new(0.5, 0, 0.5, 12) }, 0.25, Enum.EasingStyle.Quint)
                 tween(loaderShadow, { ImageTransparency = 1 }, 0.2)
-                task.delay(0.25, function()
-                    self:Destroy()
-                end)
+                task.delay(0.25, function() self:Destroy() end)
             end)
         end
         if not info.Block then
             button(info.ContinueText or "Continue", true, 2, function()
-                if remember and info.Remember then
-                    info.Remember()
-                end
-                if info.Callback then
-                    task.spawn(info.Callback, true)
-                end
+                if remember and info.Remember then info.Remember() end
+                if info.Callback then task.spawn(info.Callback, true) end
                 tween(warnCard, { GroupTransparency = 1 }, 0.15)
                 task.delay(0.15, function()
                     warnCard:Destroy()
@@ -6417,20 +4929,14 @@ function Window:_showLoader(opts)
             scroller.Size = UDim2.new(1, -PAD * 2, 0, bodyHeight)
             scroller.CanvasSize = UDim2.fromOffset(0, textHeight)
             local height = PAD + 60 + bodyHeight + 18 + 34 + PAD - 4
-            if rememberRow then
-                height += rememberRow.Size.Y.Offset + 10
-            end
+            if rememberRow then height += rememberRow.Size.Y.Offset + 10 end
             tween(loader, { Size = UDim2.fromOffset(WIDTH, height) }, duration, Enum.EasingStyle.Quint)
         end
         body:GetPropertyChangedSignal("TextBounds"):Connect(function()
-            if laidOut and loader.Parent and warnCard.Parent then
-                fit(0.2)
-            end
+            if laidOut and loader.Parent and warnCard.Parent then fit(0.2) end
         end)
         task.delay(0.15, function()
-            if not loader.Parent then
-                return
-            end
+            if not loader.Parent then return end
             laidOut = true
             fit(0.35)
             task.delay(0.12, function()
@@ -6443,25 +4949,19 @@ function Window:_showLoader(opts)
     end
 
     local function runPrompts(queue, index)
-        if not loader.Parent then
-            return
-        end
+        if not loader.Parent then return end
         local info = queue[index]
         if not info then
             finish()
             return
         end
-        showCard(info, function()
-            runPrompts(queue, index + 1)
-        end)
+        showCard(info, function() runPrompts(queue, index + 1) end)
     end
 
     task.delay(duration, function()
         tween(fill, { Size = UDim2.fromScale(1, 1) }, 0.25, Enum.EasingStyle.Quint)
         task.delay(0.25, function()
-            if not loader.Parent then
-                return
-            end
+            if not loader.Parent then return end
             if opts._prompts then
                 hideBar()
                 runPrompts(opts._prompts, 1)
@@ -6474,9 +4974,7 @@ end
 
 function Window:_fitToScreen(instant)
     local viewport = self.Gui.AbsoluteSize
-    if viewport.X == 0 or viewport.Y == 0 then
-        return
-    end
+    if viewport.X == 0 or viewport.Y == 0 then return end
     local size = self.Root.Size
     -- The player's UI scale, times the adaptive factor for this screen, shrunk
     -- further when the window wouldn't fit.
@@ -6499,13 +4997,9 @@ end
 -- about the same share of any screen. 1080p-class screens, windowed or with
 -- the topbar inset, stay at exactly 1. Touch screens only use the fit.
 function Library._adaptiveFactor(viewport)
-    if TOUCH then
-        return 1
-    end
+    if TOUCH then return 1 end
     local factor = math.min(viewport.X / 1920, viewport.Y / 1020)
-    if factor > 0.9 and factor < 1.15 then
-        return 1
-    end
+    if factor > 0.9 and factor < 1.15 then return 1 end
     return math.clamp(math.floor(factor * 20 + 0.5) / 20, 0.85, 1.75)
 end
 
@@ -6513,15 +5007,11 @@ function Window:SetAdaptiveSize(enabled)
     self._adaptive = enabled ~= false
     self:_fitToScreen()
     task.delay(0.22, function()
-        if not self._destroyed then
-            self:_clampToScreen()
-        end
+        if not self._destroyed then self:_clampToScreen() end
     end)
 end
 
-function Window:GetAdaptiveSize()
-    return self._adaptive ~= false
-end
+function Window:GetAdaptiveSize() return self._adaptive ~= false end
 
 -- UI scale: 0.6 to 1.5 on top of the automatic fit to small screens.
 function Window:SetUIScale(value)
@@ -6530,15 +5020,11 @@ function Window:SetUIScale(value)
     self._uiScale = value
     self:_fitToScreen()
     task.delay(0.22, function()
-        if not self._destroyed then
-            self:_clampToScreen()
-        end
+        if not self._destroyed then self:_clampToScreen() end
     end)
 end
 
-function Window:GetUIScale()
-    return self._uiScale or 1
-end
+function Window:GetUIScale() return self._uiScale or 1 end
 
 -- Density: the spacing between cards, groupboxes and rows. Shared by every
 -- window, like the theme. Anything built with Library._space follows it.
@@ -6547,9 +5033,7 @@ Library.Density = "Default"
 
 -- Small gaps (a groupbox's 2px rows) still move visibly between modes.
 function Library._spaced(base, factor)
-    if base <= 0 then
-        return 0
-    end
+    if base <= 0 then return 0 end
     return math.max(math.floor(base * factor + (factor - 1) * 4 + 0.5), 0)
 end
 
@@ -6581,9 +5065,7 @@ function Library:SetDensity(mode)
             end
         end
     end
-    if not Library.DensityModes[mode] then
-        mode = "Default"
-    end
+    if not Library.DensityModes[mode] then mode = "Default" end
     Library.Density = mode
     for _, window in ipairs(Library.Windows) do
         if window.Gui and window.Gui.Parent then
@@ -6603,13 +5085,9 @@ function Library:SetDensity(mode)
     return mode
 end
 
-function Window:SetDensity(mode)
-    return Library:SetDensity(mode)
-end
+function Window:SetDensity(mode) return Library:SetDensity(mode) end
 
-function Window:GetDensity()
-    return Library.Density
-end
+function Window:GetDensity() return Library.Density end
 
 -- Nearest centre that keeps the whole window inside the viewport.
 function Window:_clampedCentre(centre)
@@ -6622,9 +5100,7 @@ function Window:_clampedCentre(centre)
 end
 
 function Window:_clampToScreen()
-    if not self.KeepOnScreen or self._resizeActive then
-        return
-    end
+    if not self.KeepOnScreen or self._resizeActive then return end
     local root = self.Root
     local centre = root.AbsolutePosition + root.AbsoluteSize / 2 - self.Gui.AbsolutePosition
     local clamped = self:_clampedCentre(centre)
@@ -6636,39 +5112,22 @@ end
 function Window:_createOpenButton(opts)
     local gui = self.Gui
     local pill = create("TextButton", {
-        AnchorPoint = Vector2.new(0.5, 0),
-        Position = UDim2.new(0.5, 0, 0, 14),
-        Size = UDim2.fromOffset(0, 40),
-        AutomaticSize = Enum.AutomaticSize.X,
-        BackgroundColor3 = Theme.Background,
-        BorderSizePixel = 0,
-        Text = "",
-        AutoButtonColor = false,
-        ZIndex = 30,
-        Parent = gui,
+        AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 14), Size = UDim2.fromOffset(0, 40),
+        AutomaticSize = Enum.AutomaticSize.X, BackgroundColor3 = Theme.Background, BorderSizePixel = 0, Text = "",
+        AutoButtonColor = false, ZIndex = 30, Parent = gui,
     })
     corner(pill, UDim.new(1, 0))
     stroke(pill, Theme.Stroke)
     padding(pill, 12, 16)
     local icon = create("ImageLabel", {
-        AnchorPoint = Vector2.new(0, 0.5),
-        Position = UDim2.new(0, 0, 0.5, 0),
-        Size = UDim2.fromOffset(20, 20),
-        BackgroundTransparency = 1,
-        ImageColor3 = Theme.Accent,
-        ScaleType = Enum.ScaleType.Fit,
-        ZIndex = 31,
+        AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, 0, 0.5, 0), Size = UDim2.fromOffset(20, 20),
+        BackgroundTransparency = 1, ImageColor3 = Theme.Accent, ScaleType = Enum.ScaleType.Fit, ZIndex = 31,
         Parent = pill,
     })
     applyIcon(icon, opts.Icon or Assets.Logo, true)
     label({
-        Position = UDim2.fromOffset(28, 0),
-        Size = UDim2.new(0, 0, 1, 0),
-        AutomaticSize = Enum.AutomaticSize.X,
-        Text = opts.Title or "Airflow",
-        TextSize = 13,
-        TextTruncate = Enum.TextTruncate.None,
-        ZIndex = 31,
+        Position = UDim2.fromOffset(28, 0), Size = UDim2.new(0, 0, 1, 0), AutomaticSize = Enum.AutomaticSize.X,
+        Text = opts.Title or "Airflow", TextSize = 13, TextTruncate = Enum.TextTruncate.None, ZIndex = 31,
         Parent = pill,
     })
     self.OpenButton = pill
@@ -6683,14 +5142,10 @@ function Window:_createOpenButton(opts)
         end
     end)
     table.insert(self._connections, UserInputService.InputChanged:Connect(function(input)
-        if not dragging then
-            return
-        end
+        if not dragging then return end
         if isMove(input) then
             local point = pointerPosition() - grab - gui.AbsolutePosition
-            if (point - (pill.AbsolutePosition - gui.AbsolutePosition)).Magnitude > 3 then
-                moved = true
-            end
+            if (point - (pill.AbsolutePosition - gui.AbsolutePosition)).Magnitude > 3 then moved = true end
             pill.AnchorPoint = Vector2.new(0, 0)
             pill.Position = UDim2.fromOffset(
                 math.clamp(point.X, 0, math.max(gui.AbsoluteSize.X - pill.AbsoluteSize.X, 0)),
@@ -6701,24 +5156,18 @@ function Window:_createOpenButton(opts)
     table.insert(self._connections, UserInputService.InputEnded:Connect(function(input)
         if dragging and isPress(input) then
             dragging = false
-            if not moved then
-                self:Toggle()
-            end
+            if not moved then self:Toggle() end
         end
     end))
 end
 
 -- Square floating button that minimizes and restores the window. Shown on
 -- touch devices only, or everywhere with Platform = "Both".
-function Window:_toggleButtonAllowed()
-    return self._toggleEnabled and (TOUCH or self._togglePlatform == "Both")
-end
+function Window:_toggleButtonAllowed() return self._toggleEnabled and (TOUCH or self._togglePlatform == "Both") end
 
 function Window:_refreshToggleButton()
     local button = self.ToggleButton
-    if not button then
-        return
-    end
+    if not button then return end
     local shown = self._introDone and not self._destroyed and self:_toggleButtonAllowed()
     if shown and not button.Visible then
         button.Visible = true
@@ -6745,29 +5194,16 @@ function Window:_createToggleButton(opts)
     self._togglePlatform = opts.Platform == "Both" and "Both" or "Mobile"
     self._toggleSize = size
     local button = create("TextButton", {
-        AnchorPoint = Vector2.new(0.5, 0.5),
-        Position = opts.Position or UDim2.new(0, 18 + size / 2, 0.5, 0),
-        Size = UDim2.fromOffset(size, size),
-        BackgroundColor3 = Theme.Background,
-        BorderSizePixel = 0,
-        Text = "",
-        AutoButtonColor = false,
-        ClipsDescendants = true,
-        Visible = false,
-        ZIndex = 30,
-        Parent = gui,
+        AnchorPoint = Vector2.new(0.5, 0.5), Position = opts.Position or UDim2.new(0, 18 + size / 2, 0.5, 0),
+        Size = UDim2.fromOffset(size, size), BackgroundColor3 = Theme.Background, BorderSizePixel = 0, Text = "",
+        AutoButtonColor = false, ClipsDescendants = true, Visible = false, ZIndex = 30, Parent = gui,
     })
     corner(button, UDim.new(0, 12))
     local buttonStroke = stroke(button, Theme.Stroke)
     local icon = create("ImageLabel", {
-        AnchorPoint = Vector2.new(0.5, 0.5),
-        Position = UDim2.fromScale(0.5, 0.5),
-        Size = UDim2.fromOffset(iconSize, iconSize),
-        BackgroundTransparency = 1,
-        ImageColor3 = Theme.Accent,
-        ScaleType = Enum.ScaleType.Fit,
-        ZIndex = 31,
-        Parent = button,
+        AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5),
+        Size = UDim2.fromOffset(iconSize, iconSize), BackgroundTransparency = 1, ImageColor3 = Theme.Accent,
+        ScaleType = Enum.ScaleType.Fit, ZIndex = 31, Parent = button,
     })
     local buttonScale = create("UIScale", { Parent = button })
     self.ToggleButton = button
@@ -6786,13 +5222,9 @@ function Window:_createToggleButton(opts)
         end
     end)
     table.insert(self._connections, UserInputService.InputChanged:Connect(function(input)
-        if not dragging or not isMove(input) then
-            return
-        end
+        if not dragging or not isMove(input) then return end
         local point = pointerPosition() - grab - gui.AbsolutePosition
-        if (point - (button.AbsolutePosition - gui.AbsolutePosition)).Magnitude > 3 then
-            moved = true
-        end
+        if (point - (button.AbsolutePosition - gui.AbsolutePosition)).Magnitude > 3 then moved = true end
         if moved then
             button.AnchorPoint = Vector2.zero
             button.Position = UDim2.fromOffset(
@@ -6802,14 +5234,10 @@ function Window:_createToggleButton(opts)
         end
     end))
     table.insert(self._connections, UserInputService.InputEnded:Connect(function(input)
-        if not dragging or not isPress(input) then
-            return
-        end
+        if not dragging or not isPress(input) then return end
         dragging = false
         tween(buttonScale, { Scale = 1 }, 0.4, Enum.EasingStyle.Quint)
-        if moved then
-            return
-        end
+        if moved then return end
         ripple(button)
         if not self.Open then
             self:Toggle(true)
@@ -6833,14 +5261,10 @@ end
 
 function Window:SetToggleButtonIcon(icon)
     local image = self._toggleIcon
-    if not image then
-        return
-    end
+    if not image then return end
     image.Image = ""
     applyIcon(image, icon)
-    if image.Image == "" then
-        applyIcon(image, Assets.Logo)
-    end
+    if image.Image == "" then applyIcon(image, Assets.Logo) end
     if not image:GetAttribute("CustomIcon") then
         tween(image, { ImageColor3 = (self.Minimized or not self.Open) and Theme.Text or Theme.Accent }, 0)
     end
@@ -6851,47 +5275,32 @@ function Window:_enableResize(minSize)
     self._minSize = minSize
     local root = self.Root
     local grip = create("Frame", {
-        AnchorPoint = Vector2.new(0.5, 0.5),
-        Position = UDim2.new(1, 4, 1, 4),
-        Size = UDim2.fromOffset(32, 32),
-        BackgroundTransparency = 1,
-        Active = true,
-        ZIndex = 20,
-        Parent = root,
+        AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(1, 4, 1, 4), Size = UDim2.fromOffset(32, 32),
+        BackgroundTransparency = 1, Active = true, ZIndex = 20, Parent = root,
     })
     self._grip = grip
     -- An arc that traces the window's own rounded corner: a rounded square
     -- laid over the corner whose outline fades out away from it, so only the
     -- curve and a short run of each edge show. Faint at rest, accent in use.
     local gripArc = create("Frame", {
-        AnchorPoint = Vector2.new(1, 1),
-        Position = UDim2.fromOffset(12, 12),
-        Size = UDim2.fromOffset(26, 26),
-        BackgroundTransparency = 1,
-        ZIndex = 20,
-        Parent = grip,
+        AnchorPoint = Vector2.new(1, 1), Position = UDim2.fromOffset(12, 12), Size = UDim2.fromOffset(26, 26),
+        BackgroundTransparency = 1, ZIndex = 20, Parent = grip,
     })
     corner(gripArc, UDim.new(0, 10))
     local gripStroke = create("UIStroke", {
-        Color = Theme.Muted,
-        Thickness = 2,
-        Transparency = 0.55,
-        Parent = gripArc,
+        Color = Theme.Muted, Thickness = 2, Transparency = 0.55, Parent = gripArc,
     })
     create("UIGradient", {
         Rotation = 45,
         Transparency = NumberSequence.new({
-            NumberSequenceKeypoint.new(0, 1),
-            NumberSequenceKeypoint.new(0.55, 1),
-            NumberSequenceKeypoint.new(0.85, 0),
-            NumberSequenceKeypoint.new(1, 0),
+            NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.55, 1),
+            NumberSequenceKeypoint.new(0.85, 0), NumberSequenceKeypoint.new(1, 0),
         }),
         Parent = gripStroke,
     })
     local function lightGrip(on)
         tween(gripStroke, {
-            Color = on and Theme.Accent or Theme.Muted,
-            Transparency = on and 0 or 0.55,
+            Color = on and Theme.Accent or Theme.Muted, Transparency = on and 0 or 0.55,
         }, on and 0.15 or 0.3, Enum.EasingStyle.Quint)
     end
 
@@ -6908,14 +5317,10 @@ function Window:_enableResize(minSize)
     local target = Vector2.zero
     local applied = Vector2.zero
 
-    local function readSize()
-        return Vector2.new(root.Size.X.Offset, root.Size.Y.Offset)
-    end
+    local function readSize() return Vector2.new(root.Size.X.Offset, root.Size.Y.Offset) end
 
     local function pin()
-        if root.AnchorPoint == Vector2.zero then
-            return
-        end
+        if root.AnchorPoint == Vector2.zero then return end
         -- A clamp tween still writing centre coordinates would fight the new anchor.
         if self._clampTween then
             self._clampTween:Cancel()
@@ -6941,9 +5346,7 @@ function Window:_enableResize(minSize)
     end
 
     grip.InputBegan:Connect(function(input)
-        if not isPress(input) or not self.Open then
-            return
-        end
+        if not isPress(input) or not self.Open then return end
         if not self._resizeActive then
             pin()
             current = readSize()
@@ -6958,14 +5361,10 @@ function Window:_enableResize(minSize)
         lightGrip(true)
     end)
     grip.MouseEnter:Connect(function()
-        if not resizing then
-            lightGrip(true)
-        end
+        if not resizing then lightGrip(true) end
     end)
     grip.MouseLeave:Connect(function()
-        if not resizing then
-            lightGrip(false)
-        end
+        if not resizing then lightGrip(false) end
     end)
     table.insert(self._connections, UserInputService.InputEnded:Connect(function(input)
         if resizing and isPress(input) then
@@ -6975,9 +5374,7 @@ function Window:_enableResize(minSize)
     end))
 
     table.insert(self._frameSteps, function(deltaTime)
-        if not self._resizeActive then
-            return
-        end
+        if not self._resizeActive then return end
         if resizing then
             local delta = (pointerPosition() - startPointer) / self.Scale.Scale
             target = clampSize(startSize + delta)
@@ -7009,28 +5406,20 @@ function Window:_enableResize(minSize)
 end
 
 -- The window's own size in pixels, before the UI scale and screen fit.
-function Window:GetSize()
-    return Vector2.new(self.Root.Size.X.Offset, self.Root.Size.Y.Offset)
-end
+function Window:GetSize() return Vector2.new(self.Root.Size.X.Offset, self.Root.Size.Y.Offset) end
 
 -- Resizes to an exact size, kept within MinSize and MaxSize. Ignored while the
 -- player is dragging the grip.
 function Window:SetSize(size, instant)
-    if typeof(size) == "UDim2" then
-        size = Vector2.new(size.X.Offset, size.Y.Offset)
-    end
-    if typeof(size) ~= "Vector2" or self._resizeActive then
-        return
-    end
+    if typeof(size) == "UDim2" then size = Vector2.new(size.X.Offset, size.Y.Offset) end
+    if typeof(size) ~= "Vector2" or self._resizeActive then return end
     local minSize = self._minSize or Vector2.zero
     local maxSize = self.MaxSize or Vector2.new(math.huge, math.huge)
     size = Vector2.new(
         math.floor(math.clamp(size.X, minSize.X, maxSize.X) + 0.5),
         math.floor(math.clamp(size.Y, minSize.Y, maxSize.Y) + 0.5)
     )
-    if size == self:GetSize() then
-        return
-    end
+    if size == self:GetSize() then return end
     local duration = (instant or not self.Root.Visible) and 0 or 0.3
     tween(self.Root, { Size = UDim2.fromOffset(size.X, size.Y) }, duration, Enum.EasingStyle.Quint)
     task.delay(duration + 0.02, function()
@@ -7049,9 +5438,7 @@ end
 local CONFIG_VERSION = 1
 local LEGACY_SHARE_PREFIX = "airflow:"
 
-local function configPath(self, name)
-    return self.ConfigFolder .. "/" .. name .. ".json"
-end
+local function configPath(self, name) return self.ConfigFolder .. "/" .. name .. ".json" end
 
 local function fileApiAvailable()
     return type(writefile) == "function" and type(readfile) == "function" and type(isfile) == "function"
@@ -7059,22 +5446,17 @@ end
 
 -- Makes every missing folder along the path, so FolderName can be "Hub/Game".
 local function ensureFolder(folder)
-    if type(isfolder) ~= "function" or type(makefolder) ~= "function" then
-        return
-    end
+    if type(isfolder) ~= "function" or type(makefolder) ~= "function" then return end
     local path = ""
     for segment in tostring(folder):gmatch("[^/\\]+") do
         path = path == "" and segment or path .. "/" .. segment
-        if not isfolder(path) then
-            makefolder(path)
-        end
+        if not isfolder(path) then makefolder(path) end
     end
 end
 
 local function colorToHex(color)
     return string.format("%02x%02x%02x",
-        math.floor(color.R * 255 + 0.5),
-        math.floor(color.G * 255 + 0.5),
+        math.floor(color.R * 255 + 0.5), math.floor(color.G * 255 + 0.5),
         math.floor(color.B * 255 + 0.5))
 end
 
@@ -7089,9 +5471,7 @@ local function colorFromValue(value)
     end
     if type(value) == "string" then
         local r, g, b = value:match("^%s*#?(%x%x)(%x%x)(%x%x)%s*$")
-        if r then
-            return Color3.fromRGB(tonumber(r, 16), tonumber(g, 16), tonumber(b, 16))
-        end
+        if r then return Color3.fromRGB(tonumber(r, 16), tonumber(g, 16), tonumber(b, 16)) end
     end
     return nil
 end
@@ -7099,9 +5479,7 @@ end
 local function serializeFlag(element)
     local kind = element._type
     local value = element:Get()
-    if type(element._saveValue) == "function" then
-        value = element:_saveValue()
-    end
+    if type(element._saveValue) == "function" then value = element:_saveValue() end
     if kind == "Keybind" then
         return { Type = kind, Value = value and value.Name or nil }
     elseif kind == "ColorPicker" then
@@ -7117,21 +5495,15 @@ local function deserializeFlag(element, entry, silent)
         element:Set(type(value) == "string" and Enum.KeyCode[value] or nil, silent)
     elseif kind == "ColorPicker" then
         local color = colorFromValue(value)
-        if color then
-            element:Set(color, silent)
-        end
+        if color then element:Set(color, silent) end
     elseif kind == "Dropdown" then
         -- A dropdown saved with nothing picked has no Value at all.
         element:Set(value, silent)
     elseif kind == "Toggle" then
-        if type(value) == "boolean" then
-            element:Set(value, silent)
-        end
+        if type(value) == "boolean" then element:Set(value, silent) end
     elseif kind == "Slider" or kind == "Stepper" or kind == "Progress" then
         local number = tonumber(value)
-        if number then
-            element:Set(number, silent)
-        end
+        if number then element:Set(number, silent) end
     elseif value ~= nil then
         element:Set(value, silent)
     end
@@ -7158,9 +5530,7 @@ local function collectFlags(self)
     for flag, element in pairs(Library.Flags) do
         if not ignore[flag] and (not self or not element._window or element._window == self) and element._type and type(element.Get) == "function" then
             local ok, entry = pcall(serializeFlag, element)
-            if ok then
-                data[flag] = entry
-            end
+            if ok then data[flag] = entry end
         end
     end
     return data
@@ -7179,9 +5549,7 @@ function Window:SetIgnoreFlags(flags)
     end
 end
 
-function Window:SetLoadingOrder(order)
-    self._loadingOrder = type(order) == "table" and order or nil
-end
+function Window:SetLoadingOrder(order) self._loadingOrder = type(order) == "table" and order or nil end
 
 function Window:_applyFlags(data, silent)
     silent = silent == true
@@ -7204,9 +5572,7 @@ function Window:_applyFlags(data, silent)
             end
         end
     end
-    table.sort(queue, function(a, b)
-        return a.Rank < b.Rank
-    end)
+    table.sort(queue, function(a, b) return a.Rank < b.Rank end)
     -- Like Obsidian: each flag is deferred onto its own thread, so a callback
     -- that loops while its toggle is on can't stall the others or the script
     -- that asked for the load.
@@ -7226,17 +5592,11 @@ end
 -- and a value waiting from an earlier load is applied once the constructor returns.
 function Window:_flagCreated(flag, element)
     local ok, entry = pcall(serializeFlag, element)
-    if ok then
-        element._defaultEntry = entry
-    end
+    if ok then element._defaultEntry = entry end
     local pending = self._pendingFlags and self._pendingFlags[flag]
-    if not pending then
-        return
-    end
+    if not pending then return end
     task.defer(function()
-        if self._pendingFlags[flag] ~= pending or Library.Flags[flag] ~= element or element._destroyed then
-            return
-        end
+        if self._pendingFlags[flag] ~= pending or Library.Flags[flag] ~= element or element._destroyed then return end
         self._pendingFlags[flag] = nil
         if entryMatches(element, pending.Entry) then
             pcall(deserializeFlag, element, pending.Entry, pending.Silent)
@@ -7255,9 +5615,7 @@ function Window:OnConfigChanged(handler)
     table.insert(self._configListeners, handler)
     return function()
         local index = table.find(self._configListeners, handler)
-        if index then
-            table.remove(self._configListeners, index)
-        end
+        if index then table.remove(self._configListeners, index) end
     end
 end
 
@@ -7267,10 +5625,7 @@ end
 
 local function encodeConfig(self, name, flags)
     return HttpService:JSONEncode({
-        Folder = self.ConfigFolder,
-        Name = name,
-        Version = CONFIG_VERSION,
-        Config = HttpService:JSONEncode(flags),
+        Folder = self.ConfigFolder, Name = name, Version = CONFIG_VERSION, Config = HttpService:JSONEncode(flags),
     })
 end
 
@@ -7282,9 +5637,7 @@ end
 
 -- Only for reading the old "airflow:<base64>" share codes.
 local function base64Decode(text)
-    if #text % 4 ~= 0 then
-        return nil
-    end
+    if #text % 4 ~= 0 then return nil end
     local out = {}
     for index = 1, #text, 4 do
         local n, pad = 0, 0
@@ -7299,9 +5652,7 @@ local function base64Decode(text)
             end
             n = n * 64 + value
         end
-        if pad > 2 then
-            return nil
-        end
+        if pad > 2 then return nil end
         local chunk = string.char(bit32.extract(n, 16, 8), bit32.extract(n, 8, 8), bit32.extract(n, 0, 8))
         table.insert(out, chunk:sub(1, 3 - pad))
     end
@@ -7314,16 +5665,10 @@ local function decodeConfig(text)
     text = tostring(text or ""):match("^%s*(.-)%s*$")
     if text:sub(1, #LEGACY_SHARE_PREFIX) == LEGACY_SHARE_PREFIX then
         text = base64Decode((text:sub(#LEGACY_SHARE_PREFIX + 1):gsub("%s", "")))
-        if not text then
-            return nil, "invalid config code"
-        end
+        if not text then return nil, "invalid config code" end
     end
-    local ok, data = pcall(function()
-        return HttpService:JSONDecode(text)
-    end)
-    if not ok or type(data) ~= "table" then
-        return nil, "invalid config code"
-    end
+    local ok, data = pcall(function() return HttpService:JSONDecode(text) end)
+    if not ok or type(data) ~= "table" then return nil, "invalid config code" end
     local info = {}
     -- A bare flag table could have a flag named Config, but its entry carries a Type.
     if type(data.Config) == "string" or (type(data.Config) == "table" and data.Config.Type == nil) then
@@ -7332,60 +5677,36 @@ local function decodeConfig(text)
         info.Version = tonumber(data.Version)
         local flags = data.Config
         if type(flags) == "string" then
-            ok, flags = pcall(function()
-                return HttpService:JSONDecode(data.Config)
-            end)
-            if not ok then
-                return nil, "invalid config code"
-            end
+            ok, flags = pcall(function() return HttpService:JSONDecode(data.Config) end)
+            if not ok then return nil, "invalid config code" end
         end
-        if type(flags) ~= "table" then
-            return nil, "invalid config code"
-        end
+        if type(flags) ~= "table" then return nil, "invalid config code" end
         data = flags
     end
     for flag, entry in pairs(data) do
-        if type(flag) ~= "string" or type(entry) ~= "table" then
-            return nil, "invalid config code"
-        end
+        if type(flag) ~= "string" or type(entry) ~= "table" then return nil, "invalid config code" end
     end
     return data, info
 end
 
 local function writeConfig(self, name, data)
-    if not validConfigName(name) then
-        return false, "invalid config name"
-    end
-    if not fileApiAvailable() then
-        return false, "file API unavailable"
-    end
+    if not validConfigName(name) then return false, "invalid config name" end
+    if not fileApiAvailable() then return false, "file API unavailable" end
     local encoded, text = pcall(encodeConfig, self, name, data)
-    if not encoded then
-        return false, "could not encode config"
-    end
+    if not encoded then return false, "could not encode config" end
     ensureFolder(self.ConfigFolder)
     return pcall(writefile, configPath(self, name), text)
 end
 
 local function readConfig(self, name)
-    if not fileApiAvailable() then
-        return nil, "file API unavailable"
-    end
-    if not validConfigName(name) then
-        return nil, "invalid config name"
-    end
+    if not fileApiAvailable() then return nil, "file API unavailable" end
+    if not validConfigName(name) then return nil, "invalid config name" end
     local path = configPath(self, name)
-    if not isfile(path) then
-        return nil, "no config named " .. tostring(name)
-    end
+    if not isfile(path) then return nil, "no config named " .. tostring(name) end
     local ok, text = pcall(readfile, path)
-    if not ok or type(text) ~= "string" then
-        return nil, "could not read " .. name
-    end
+    if not ok or type(text) ~= "string" then return nil, "could not read " .. name end
     local data, info = decodeConfig(text)
-    if not data then
-        return nil, "config is not valid JSON"
-    end
+    if not data then return nil, "config is not valid JSON" end
     return data, info
 end
 
@@ -7395,13 +5716,9 @@ end
 
 function Window:SaveConfig(name)
     name = name or self.ConfigName
-    if not name then
-        return false, "no config name"
-    end
+    if not name then return false, "no config name" end
     local ok, err = writeConfig(self, name, collectFlags(self))
-    if ok then
-        self.ConfigName = name
-    end
+    if ok then self.ConfigName = name end
     return ok, err
 end
 
@@ -7445,13 +5762,9 @@ end
 
 function Window:LoadConfig(name, silent)
     name = name or self.ConfigName
-    if not name then
-        return false, "no config name"
-    end
+    if not name then return false, "no config name" end
     local data, err = readConfig(self, name)
-    if not data then
-        return false, err
-    end
+    if not data then return false, err end
     self:_applyFlags(data, silent)
     self.ConfigName = name
     self.LoadedConfig = name
@@ -7460,60 +5773,32 @@ function Window:LoadConfig(name, silent)
 end
 
 function Window:DeleteConfig(name)
-    if not fileApiAvailable() or type(delfile) ~= "function" then
-        return false, "file API unavailable"
-    end
-    if not validConfigName(name) then
-        return false, "invalid config name"
-    end
+    if not fileApiAvailable() or type(delfile) ~= "function" then return false, "file API unavailable" end
+    if not validConfigName(name) then return false, "invalid config name" end
     local path = configPath(self, name)
-    if not isfile(path) then
-        return false, "no config named " .. name
-    end
+    if not isfile(path) then return false, "no config named " .. name end
     local ok, err = pcall(delfile, path)
-    if not ok then
-        return false, err
-    end
-    if self.LoadedConfig == name then
-        self.LoadedConfig = nil
-    end
+    if not ok then return false, err end
+    if self.LoadedConfig == name then self.LoadedConfig = nil end
     self:_configChanged()
     return true
 end
 
 -- Moves the file and anything pointing at it: the loaded name and both autoloads.
 function Window:RenameConfig(name, newName)
-    if not validConfigName(newName) then
-        return false, "invalid config name"
-    end
-    if name == newName then
-        return true
-    end
-    if self:ConfigExists(newName) then
-        return false, newName .. " already exists"
-    end
+    if not validConfigName(newName) then return false, "invalid config name" end
+    if name == newName then return true end
+    if self:ConfigExists(newName) then return false, newName .. " already exists" end
     local data, err = readConfig(self, name)
-    if not data then
-        return false, err
-    end
+    if not data then return false, err end
     local ok
     ok, err = writeConfig(self, newName, data)
-    if not ok then
-        return false, err
-    end
-    if type(delfile) == "function" then
-        pcall(delfile, configPath(self, name))
-    end
-    if self.LoadedConfig == name then
-        self.LoadedConfig = newName
-    end
-    if self.ConfigName == name then
-        self.ConfigName = newName
-    end
+    if not ok then return false, err end
+    if type(delfile) == "function" then pcall(delfile, configPath(self, name)) end
+    if self.LoadedConfig == name then self.LoadedConfig = newName end
+    if self.ConfigName == name then self.ConfigName = newName end
     for _, scope in ipairs({ "Global", "Account" }) do
-        if self:GetAutoload(scope) == name then
-            self:SetAutoload(newName, scope)
-        end
+        if self:GetAutoload(scope) == name then self:SetAutoload(newName, scope) end
     end
     self:_configChanged()
     return true
@@ -7525,18 +5810,12 @@ function Window:ListConfigs()
         return names
     end
     local ok, paths = pcall(listfiles, self.ConfigFolder)
-    if not ok or type(paths) ~= "table" then
-        return names
-    end
+    if not ok or type(paths) ~= "table" then return names end
     for _, path in ipairs(paths) do
         local name = path:match("([^/\\]+)%.json$")
-        if name then
-            table.insert(names, name)
-        end
+        if name then table.insert(names, name) end
     end
-    table.sort(names, function(a, b)
-        return a:lower() < b:lower()
-    end)
+    table.sort(names, function(a, b) return a:lower() < b:lower() end)
     return names
 end
 
@@ -7555,12 +5834,8 @@ end
 -- Empties a folder and removes it, one file at a time when the executor has
 -- no delfolder or it refuses a folder that still has files in it.
 local function wipeFolder(path)
-    if type(isfolder) ~= "function" or not isfolder(path) then
-        return true
-    end
-    if type(delfolder) == "function" and pcall(delfolder, path) and not isfolder(path) then
-        return true
-    end
+    if type(isfolder) ~= "function" or not isfolder(path) then return true end
+    if type(delfolder) == "function" and pcall(delfolder, path) and not isfolder(path) then return true end
     if type(listfiles) == "function" then
         local ok, entries = pcall(listfiles, path)
         for _, entry in ipairs(ok and entries or {}) do
@@ -7571,9 +5846,7 @@ local function wipeFolder(path)
             end
         end
     end
-    if type(delfolder) == "function" then
-        pcall(delfolder, path)
-    end
+    if type(delfolder) == "function" then pcall(delfolder, path) end
     return not isfolder(path)
 end
 
@@ -7595,46 +5868,34 @@ function Window:ExportConfig(name)
     local data, err
     if name then
         data, err = readConfig(self, name)
-        if not data then
-            return nil, err
-        end
+        if not data then return nil, err end
     else
         data = collectFlags(self)
         name = self.LoadedConfig or self.ConfigName
     end
     local ok, code = pcall(encodeConfig, self, name, data)
-    if not ok then
-        return nil, "could not encode config"
-    end
+    if not ok then return nil, "could not encode config" end
     return code
 end
 
 -- Reads a code without applying it. Returns flags and { Folder, Name, Version }.
-function Window:DecodeConfig(code)
-    return decodeConfig(code)
-end
+function Window:DecodeConfig(code) return decodeConfig(code) end
 
 -- saveAs: a name to save under, true for the name inside the code, or nil to
 -- only apply it. Codes made for another folder are refused unless force is set.
 function Window:ImportConfig(code, saveAs, force)
     local data, info = decodeConfig(code)
-    if not data then
-        return false, info
-    end
+    if not data then return false, info end
     if not force and info.Folder and info.Folder ~= self.ConfigFolder then
         return false, "config is for " .. info.Folder
     end
     if saveAs == true then
         saveAs = info.Name
-        if not validConfigName(saveAs) then
-            return false, "config has no usable name"
-        end
+        if not validConfigName(saveAs) then return false, "config has no usable name" end
     end
     if saveAs then
         local ok, err = writeConfig(self, saveAs, data)
-        if not ok then
-            return false, err
-        end
+        if not ok then return false, err end
     end
     self:_applyFlags(data)
     if saveAs then
@@ -7646,46 +5907,32 @@ function Window:ImportConfig(code, saveAs, force)
 end
 
 local function readText(path)
-    if not fileApiAvailable() or not isfile(path) then
-        return nil
-    end
+    if not fileApiAvailable() or not isfile(path) then return nil end
     local ok, text = pcall(readfile, path)
-    if ok and type(text) == "string" and text ~= "" then
-        return text
-    end
+    if ok and type(text) == "string" and text ~= "" then return text end
     return nil
 end
 
 local function removeFile(path)
-    if fileApiAvailable() and type(delfile) == "function" and isfile(path) then
-        pcall(delfile, path)
-    end
+    if fileApiAvailable() and type(delfile) == "function" and isfile(path) then pcall(delfile, path) end
 end
 
 -- Manager settings (autoload mode) live beside the configs, apart
 -- from the flags, so loading a config never changes them.
 
-local function settingsPath(self)
-    return self.ConfigFolder .. "/configsettings.txt"
-end
+local function settingsPath(self) return self.ConfigFolder .. "/configsettings.txt" end
 
 function Window:_readConfigSettings()
     local text = readText(settingsPath(self))
     if text then
-        local ok, data = pcall(function()
-            return HttpService:JSONDecode(text)
-        end)
-        if ok and type(data) == "table" then
-            return data
-        end
+        local ok, data = pcall(function() return HttpService:JSONDecode(text) end)
+        if ok and type(data) == "table" then return data end
     end
     return {}
 end
 
 function Window:_writeConfigSettings(changes)
-    if not fileApiAvailable() then
-        return false, "file API unavailable"
-    end
+    if not fileApiAvailable() then return false, "file API unavailable" end
     local data = self:_readConfigSettings()
     for key, value in pairs(changes) do
         data[key] = value
@@ -7709,29 +5956,21 @@ function Window:GetAutoloadMode()
 end
 
 function Window:GetAutoload(scope)
-    if scope then
-        return readText(autoloadPath(self, scope))
-    end
+    if scope then return readText(autoloadPath(self, scope)) end
     return readText(autoloadPath(self, "Account")) or readText(autoloadPath(self, "Global"))
 end
 
 function Window:SetAutoload(name, scope)
-    if not fileApiAvailable() then
-        return false, "file API unavailable"
-    end
+    if not fileApiAvailable() then return false, "file API unavailable" end
     scope = scope or self:GetAutoloadMode()
     local ok, err = true, nil
     if name == nil or name == "" then
         removeFile(autoloadPath(self, scope))
-        if scope == "Global" then
-            removeFile(autoloadPath(self, "Account"))
-        end
+        if scope == "Global" then removeFile(autoloadPath(self, "Account")) end
     else
         ensureFolder(self.ConfigFolder)
         ok, err = pcall(writefile, autoloadPath(self, scope), tostring(name))
-        if ok and scope == "Global" then
-            removeFile(autoloadPath(self, "Account"))
-        end
+        if ok and scope == "Global" then removeFile(autoloadPath(self, "Account")) end
     end
     self:_configChanged()
     return ok, err
@@ -7740,46 +5979,33 @@ end
 -- Switching the mode moves the current autoload so only one stays active.
 function Window:SetAutoloadMode(mode)
     mode = mode == "Account" and "Account" or "Global"
-    if mode == self:GetAutoloadMode() then
-        return true
-    end
+    if mode == self:GetAutoloadMode() then return true end
     local current = self:GetAutoload()
     local ok, err = self:_writeConfigSettings({ AutoloadMode = mode })
-    if not ok then
-        return false, err
-    end
+    if not ok then return false, err end
     removeFile(autoloadPath(self, mode == "Account" and "Global" or "Account"))
-    if current then
-        return self:SetAutoload(current, mode)
-    end
+    if current then return self:SetAutoload(current, mode) end
     self:_configChanged()
     return true
 end
 
 -- Minimize UI on Start: kept with the config settings so it applies on the
 -- next execution no matter which config loads.
-function Window:GetMinimizeOnStart()
-    return self:_readConfigSettings().MinimizeOnStart == true
-end
+function Window:GetMinimizeOnStart() return self:_readConfigSettings().MinimizeOnStart == true end
 
 function Window:SetMinimizeOnStart(enabled)
     return self:_writeConfigSettings({ MinimizeOnStart = enabled == true })
 end
 
 function Window:LoadAutoload(silent)
-    if self._autoloaded then
-        return false, "autoload already ran"
-    end
+    if self._autoloaded then return false, "autoload already ran" end
     self._autoloaded = true
     local name = self:GetAutoload()
-    if not name then
-        return false, "no autoload config"
-    end
+    if not name then return false, "no autoload config" end
     local ok, err = self:LoadConfig(name, silent)
     pcall(self.Notify, self, {
         Title = ok and "Autoload" or "Autoload failed",
-        Content = ok and ("Loaded config %q"):format(name) or tostring(err),
-        Type = ok and "Success" or "Error",
+        Content = ok and ("Loaded config %q"):format(name) or tostring(err), Type = ok and "Success" or "Error",
         Duration = 3,
     })
     return ok, err
@@ -7794,22 +6020,17 @@ local function toColor(value)
         return value
     elseif type(value) == "string" then
         local r, g, b = value:match("^%s*#?(%x%x)(%x%x)(%x%x)%s*$")
-        if r then
-            return Color3.fromRGB(tonumber(r, 16), tonumber(g, 16), tonumber(b, 16))
-        end
+        if r then return Color3.fromRGB(tonumber(r, 16), tonumber(g, 16), tonumber(b, 16)) end
     elseif type(value) == "table" then
         local r, g, b = value[1] or value.R, value[2] or value.G, value[3] or value.B
-        if tonumber(r) and tonumber(g) and tonumber(b) then
-            return Color3.fromRGB(r, g, b)
-        end
+        if tonumber(r) and tonumber(g) and tonumber(b) then return Color3.fromRGB(r, g, b) end
     end
     return nil
 end
 
 local function hexOf(color)
     return string.format("#%02X%02X%02X",
-        math.floor(color.R * 255 + 0.5),
-        math.floor(color.G * 255 + 0.5),
+        math.floor(color.R * 255 + 0.5), math.floor(color.G * 255 + 0.5),
         math.floor(color.B * 255 + 0.5))
 end
 
@@ -7831,17 +6052,11 @@ function Library._dependsMet(rule)
         local ok, result = pcall(rule)
         return ok and result and true or false
     end
-    if type(rule) == "string" then
-        rule = { Flag = rule }
-    end
-    if type(rule) ~= "table" then
-        return true
-    end
+    if type(rule) == "string" then rule = { Flag = rule } end
+    if type(rule) ~= "table" then return true end
     if rule.Flag == nil then
         for _, sub in ipairs(rule) do
-            if not Library._dependsMet(sub) then
-                return false
-            end
+            if not Library._dependsMet(sub) then return false end
         end
         return true
     end
@@ -7869,23 +6084,17 @@ function Library._dependsMet(rule)
             end
         end
     end
-    if rule.Not then
-        met = not met
-    end
+    if rule.Not then met = not met end
     return met
 end
 
 function Library._applyDepends(element, force)
     local met = element._dependsOn == nil or Library._dependsMet(element._dependsOn)
-    if met == element._dependsMet and not force then
-        return
-    end
+    if met == element._dependsMet and not force then return end
     element._dependsMet = met
     local mode = string.lower(tostring(element._dependsMode or "Hide"))
     if mode == "disable" then
-        if element._dependHidden then
-            Library._setDependHidden(element, false)
-        end
+        if element._dependHidden then Library._setDependHidden(element, false) end
         element._dependDisabled = not met
         Library._setDisabled(element, element._frame, element.Disabled)
     else
@@ -7899,25 +6108,15 @@ end
 
 function Library._setDependHidden(element, hidden)
     hidden = hidden == true
-    if hidden == (element._dependHidden == true) then
-        return
-    end
+    if hidden == (element._dependHidden == true) then return end
     element._dependHidden = hidden
     if hidden then
-        if element._onHide then
-            element._onHide()
-        end
-        if element.Open and type(element.SetOpen) == "function" then
-            element:SetOpen(false)
-        end
+        if element._onHide then element._onHide() end
+        if element.Open and type(element.SetOpen) == "function" then element:SetOpen(false) end
     end
     local frame = element._frame
-    if frame then
-        frame.Visible = element._userVisible ~= false and not hidden
-    end
-    if element._window then
-        element._window._controlsDirty = true
-    end
+    if frame then frame.Visible = element._userVisible ~= false and not hidden end
+    if element._window then element._window._controlsDirty = true end
 end
 
 -- Rules are checked ten times a second, so they follow config loads and
@@ -7928,9 +6127,7 @@ function Library._watchDepends(window, element)
         local last = 0
         window:_listen("Render", function()
             local now = os.clock()
-            if now - last < 0.1 then
-                return
-            end
+            if now - last < 0.1 then return end
             last = now
             local list = window._dependents
             for index = #list, 1, -1 do
@@ -7943,9 +6140,7 @@ function Library._watchDepends(window, element)
             end
         end)
     end
-    if not table.find(window._dependents, element) then
-        table.insert(window._dependents, element)
-    end
+    if not table.find(window._dependents, element) then table.insert(window._dependents, element) end
     Library._applyDepends(element, true)
 end
 
@@ -7953,33 +6148,19 @@ end
 -- under a cover that swallows clicks; either one keeps it disabled.
 function Library._setDisabled(element, frame, disabled)
     element.Disabled = disabled == true
-    if not frame then
-        return
-    end
+    if not frame then return end
     local off = element.Disabled or element._dependDisabled == true
-    if off == (element._covered == true) then
-        return
-    end
+    if off == (element._covered == true) then return end
     element._covered = off
     if off then
-        if element._onHide then
-            element._onHide()
-        end
-        if element.Open and type(element.SetOpen) == "function" then
-            element:SetOpen(false)
-        end
+        if element._onHide then element._onHide() end
+        if element.Open and type(element.SetOpen) == "function" then element:SetOpen(false) end
     end
     local cover = element._cover
     if not cover then
         cover = create("TextButton", {
-            Name = "DisabledCover",
-            Size = UDim2.fromScale(1, 1),
-            BackgroundColor3 = Theme.Surface2,
-            BackgroundTransparency = 1,
-            AutoButtonColor = false,
-            Text = "",
-            ZIndex = 20,
-            Visible = false,
+            Name = "DisabledCover", Size = UDim2.fromScale(1, 1), BackgroundColor3 = Theme.Surface2,
+            BackgroundTransparency = 1, AutoButtonColor = false, Text = "", ZIndex = 20, Visible = false,
             Parent = frame,
         })
         cover:SetAttribute("NoDrag", true)
@@ -7994,9 +6175,7 @@ function Library._setDisabled(element, frame, disabled)
     else
         tween(cover, { BackgroundTransparency = 1 }, 0.15)
         task.delay(0.16, function()
-            if element._coverGeneration == generation then
-                cover.Visible = false
-            end
+            if element._coverGeneration == generation then cover.Visible = false end
         end)
     end
 end
@@ -8016,16 +6195,12 @@ function Library._gateButton(tab, opts)
     local function setArmed(value)
         armed = value
         generation += 1
-        if not handle then
-            return
-        end
+        if not handle then return end
         handle._title.Text = value and tostring(type(opts.Confirm) == "string" and opts.Confirm or "Click again to confirm") or name
         tween(handle._title, { TextColor3 = value and Theme.Warning or handle._titleColor }, 0.15)
     end
     gated.Callback = function()
-        if holdTime then
-            return
-        end
+        if holdTime then return end
         if armed then
             setArmed(false)
             safeCall(real)
@@ -8034,33 +6209,23 @@ function Library._gateButton(tab, opts)
         setArmed(true)
         local current = generation
         task.delay(tonumber(opts.ConfirmTimeout) or 3, function()
-            if armed and generation == current then
-                setArmed(false)
-            end
+            if armed and generation == current then setArmed(false) end
         end)
     end
     handle = tab:Button(gated)
     local setText = handle.SetText
     handle.SetText = function(self_, value)
         name = tostring(value)
-        if not armed then
-            setText(self_, value)
-        end
+        if not armed then setText(self_, value) end
     end
     function handle:Disarm()
-        if armed then
-            setArmed(false)
-        end
+        if armed then setArmed(false) end
     end
     if holdTime then
         local host = handle._fillHost
         local fill = create("Frame", {
-            Size = UDim2.fromScale(0, 1),
-            BackgroundColor3 = Theme.Accent,
-            BackgroundTransparency = 0.7,
-            BorderSizePixel = 0,
-            ZIndex = 0,
-            Parent = host,
+            Size = UDim2.fromScale(0, 1), BackgroundColor3 = Theme.Accent, BackgroundTransparency = 0.7,
+            BorderSizePixel = 0, ZIndex = 0, Parent = host,
         })
         local holding = 0
         local function release()
@@ -8072,9 +6237,7 @@ function Library._gateButton(tab, opts)
             if input.UserInputType ~= Enum.UserInputType.MouseButton1 and input.UserInputType ~= Enum.UserInputType.Touch then
                 return
             end
-            if handle.Disabled or handle._dependDisabled then
-                return
-            end
+            if handle.Disabled or handle._dependDisabled then return end
             holding += 1
             local current = holding
             fill.Size = UDim2.fromScale(0, 1)
@@ -8105,26 +6268,18 @@ end
 function Library._color(value)
     if type(value) == "string" then
         local key = Library._toneTags[string.lower(value)]
-        if key then
-            return Theme[key]
-        end
+        if key then return Theme[key] end
     end
     return toColor(value)
 end
 
 function Library._rich(text)
     text = tostring(text == nil and "" or text)
-    if not string.find(text, "<", 1, true) then
-        return text
-    end
+    if not string.find(text, "<", 1, true) then return text end
     return (string.gsub(text, "<(/?)(%a+%d*)>", function(slash, name)
         local key = Library._toneTags[string.lower(name)]
-        if not key then
-            return nil
-        end
-        if slash == "/" then
-            return "</font>"
-        end
+        if not key then return nil end
+        if slash == "/" then return "</font>" end
         return '<font color="' .. hexOf(Theme[key]) .. '">'
     end))
 end
@@ -8132,18 +6287,12 @@ end
 -- Library.Colorize("12 ms", "Success") or Library:Colorize(text, Color3).
 function Library.Colorize(...)
     local args = { ... }
-    if args[1] == Library then
-        table.remove(args, 1)
-    end
+    if args[1] == Library then table.remove(args, 1) end
     local text, color = tostring(args[1] == nil and "" or args[1]), args[2]
     local key = type(color) == "string" and Library._toneTags[string.lower(color)]
-    if key then
-        return "<" .. key .. ">" .. text .. "</" .. key .. ">"
-    end
+    if key then return "<" .. key .. ">" .. text .. "</" .. key .. ">" end
     local resolved = toColor(color)
-    if not resolved then
-        return text
-    end
+    if not resolved then return text end
     return '<font color="' .. hexOf(resolved) .. '">' .. text .. "</font>"
 end
 
@@ -8168,16 +6317,12 @@ function Library:SetCornerRadius(pixels, instant)
     return pixels
 end
 
-function Library:GetCornerRadius()
-    return math.floor(Library.Roundness * 10 + 0.5)
-end
+function Library:GetCornerRadius() return math.floor(Library.Roundness * 10 + 0.5) end
 
 function Library:SetTheme(theme, instant)
     if type(theme) == "string" then
         local found = Library.ThemePresets[theme]
-        if not found then
-            return false
-        end
+        if not found then return false end
         Library.ThemeName = theme
         theme = found
     elseif type(theme) ~= "table" then
@@ -8191,16 +6336,12 @@ function Library:SetTheme(theme, instant)
             changed = true
         end
     end
-    if not changed then
-        return true
-    end
+    if not changed then return true end
     rebuildThemeLookup()
     sweepBindings()
     driveTheme(instant and 0 or 0.3)
     for owner, fn in pairs(themeHooks) do
-        if owner.Parent then
-            pcall(fn)
-        end
+        if owner.Parent then pcall(fn) end
     end
     for _, fn in ipairs(Library._themeListeners) do
         pcall(fn)
@@ -8220,77 +6361,49 @@ end
 -- player picked in the theme manager still wins over it.
 function Library:SetDefaultTheme(theme)
     Library.DefaultTheme = theme
-    if theme == nil then
-        return true
-    end
+    if theme == nil then return true end
     local live = false
     for _, window in ipairs(Library.Windows) do
         if not window._destroyed then
-            if window:GetDefaultTheme() then
-                return true
-            end
+            if window:GetDefaultTheme() then return true end
             live = true
         end
     end
     return Library:SetTheme(theme, not live)
 end
 
-function Library:GetDefaultTheme()
-    return Library.DefaultTheme
-end
+function Library:GetDefaultTheme() return Library.DefaultTheme end
 
-local function themeFolder(self)
-    return self.ConfigFolder .. "/themes"
-end
+local function themeFolder(self) return self.ConfigFolder .. "/themes" end
 
 function Window:SaveTheme(name)
-    if not fileApiAvailable() then
-        return false, "file API unavailable"
-    end
-    if type(name) ~= "string" or name == "" then
-        return false, "theme needs a name"
-    end
+    if not fileApiAvailable() then return false, "file API unavailable" end
+    if type(name) ~= "string" or name == "" then return false, "theme needs a name" end
     ensureFolder(self.ConfigFolder)
     ensureFolder(themeFolder(self))
     local data = {}
     for _, key in ipairs(THEME_KEYS) do
         data[key] = hexOf(Theme[key])
     end
-    return pcall(function()
-        writefile(themeFolder(self) .. "/" .. name .. ".json", HttpService:JSONEncode(data))
-    end)
+    return pcall(function() writefile(themeFolder(self) .. "/" .. name .. ".json", HttpService:JSONEncode(data)) end)
 end
 
 function Window:LoadTheme(name, instant)
-    if Library.ThemePresets[name] then
-        return Library:SetTheme(name, instant)
-    end
+    if Library.ThemePresets[name] then return Library:SetTheme(name, instant) end
     local text = readText(themeFolder(self) .. "/" .. tostring(name) .. ".json")
-    if not text then
-        return false, "no theme named " .. tostring(name)
-    end
-    local ok, data = pcall(function()
-        return HttpService:JSONDecode(text)
-    end)
-    if not ok or type(data) ~= "table" then
-        return false, "theme is not valid JSON"
-    end
+    if not text then return false, "no theme named " .. tostring(name) end
+    local ok, data = pcall(function() return HttpService:JSONDecode(text) end)
+    if not ok or type(data) ~= "table" then return false, "theme is not valid JSON" end
     Library.ThemeName = name
     return Library:SetTheme(data, instant)
 end
 
 function Window:DeleteTheme(name)
-    if not fileApiAvailable() or type(delfile) ~= "function" then
-        return false, "file API unavailable"
-    end
+    if not fileApiAvailable() or type(delfile) ~= "function" then return false, "file API unavailable" end
     local path = themeFolder(self) .. "/" .. tostring(name) .. ".json"
-    if not isfile(path) then
-        return false, "no theme named " .. tostring(name)
-    end
+    if not isfile(path) then return false, "no theme named " .. tostring(name) end
     delfile(path)
-    if self:GetDefaultTheme() == name then
-        self:SetDefaultTheme(nil)
-    end
+    if self:GetDefaultTheme() == name then self:SetDefaultTheme(nil) end
     return true
 end
 
@@ -8301,29 +6414,21 @@ function Window:ListThemes()
     end
     for _, path in ipairs(listfiles(themeFolder(self))) do
         local name = path:match("([^/\\]+)%.json$")
-        if name then
-            table.insert(names, name)
-        end
+        if name then table.insert(names, name) end
     end
     table.sort(names)
     return names
 end
 
-function Window:GetDefaultTheme()
-    return readText(themeFolder(self) .. "/default.txt")
-end
+function Window:GetDefaultTheme() return readText(themeFolder(self) .. "/default.txt") end
 
 function Window:SetDefaultTheme(name)
-    if not fileApiAvailable() then
-        return false, "file API unavailable"
-    end
+    if not fileApiAvailable() then return false, "file API unavailable" end
     ensureFolder(self.ConfigFolder)
     ensureFolder(themeFolder(self))
     local path = themeFolder(self) .. "/default.txt"
     if name == nil or name == "" then
-        if isfile(path) and type(delfile) == "function" then
-            pcall(delfile, path)
-        end
+        if isfile(path) and type(delfile) == "function" then pcall(delfile, path) end
         return true
     end
     return pcall(writefile, path, tostring(name))
@@ -8333,38 +6438,27 @@ function Window:_applyDefaultTheme()
     local name = self:GetDefaultTheme()
     if name then
         local ok, loaded = pcall(self.LoadTheme, self, name, true)
-        if ok and loaded then
-            return
-        end
+        if ok and loaded then return end
     end
-    if Library.DefaultTheme ~= nil then
-        pcall(Library.SetTheme, Library, Library.DefaultTheme, true)
-    end
+    if Library.DefaultTheme ~= nil then pcall(Library.SetTheme, Library, Library.DefaultTheme, true) end
 end
 
 -- Background images
 
 -- Image assets anyone can use, from Fluent-modded's themes.
 Library.BackgroundPresets = {
-    ["Deep Violet"] = "rbxassetid://136310484943077",
-    ["Blood Red"] = "rbxassetid://121343473918667",
-    ["Cyanic"] = "rbxassetid://95656189244173",
-    ["Amber Glow"] = "rbxassetid://107795771598485",
-    ["Bloomings"] = "rbxassetid://133541508207801",
-    ["Lavender Pink"] = "rbxassetid://126107479485287",
+    ["Deep Violet"] = "rbxassetid://136310484943077", ["Blood Red"] = "rbxassetid://121343473918667",
+    ["Cyanic"] = "rbxassetid://95656189244173", ["Amber Glow"] = "rbxassetid://107795771598485",
+    ["Bloomings"] = "rbxassetid://133541508207801", ["Lavender Pink"] = "rbxassetid://126107479485287",
 }
 Library.BackgroundPresetOrder = { "Deep Violet", "Blood Red", "Cyanic", "Amber Glow", "Bloomings", "Lavender Pink" }
 
 -- Table fields, not locals: the library chunk is at Luau's 200 local limit.
 Library._imageExtensions = { png = true, jpg = true, jpeg = true, webp = true, gif = true, bmp = true }
 
-function Window:_backgroundFolder()
-    return self.ConfigFolder .. "/backgrounds"
-end
+function Window:_backgroundFolder() return self.ConfigFolder .. "/backgrounds" end
 
-function Window:_trimBackground(source)
-    return (tostring(source or ""):match("^%s*(.-)%s*$"))
-end
+function Window:_trimBackground(source) return (tostring(source or ""):match("^%s*(.-)%s*$")) end
 
 -- Turns a background source into something ImageLabel.Image takes. Web images
 -- are downloaded once into backgrounds/cache and loaded with getcustomasset,
@@ -8372,26 +6466,18 @@ end
 function Window:_resolveBackground(source)
     source = self:_trimBackground(source)
     local preset = Library.BackgroundPresets[source]
-    if preset then
-        return preset
-    end
-    if source:match("^%d+$") then
-        return "rbxassetid://" .. source
-    end
+    if preset then return preset end
+    if source:match("^%d+$") then return "rbxassetid://" .. source end
     if source:match("^rbxassetid://%d+") or source:match("^rbxasset://") or source:match("^rbxthumb://")
         or source:match("^https?://www%.roblox%.com/asset") then
         return source
     end
     local canLoad = fileApiAvailable() and typeof(getcustomasset) == "function"
     if source:match("^https?://") then
-        if not canLoad then
-            return nil, "web images need writefile and getcustomasset"
-        end
+        if not canLoad then return nil, "web images need writefile and getcustomasset" end
         local clean = source:match("^[^?#]+") or source
         local ext = (clean:match("%.(%w+)$") or "png"):lower()
-        if not Library._imageExtensions[ext] then
-            ext = "png"
-        end
+        if not Library._imageExtensions[ext] then ext = "png" end
         local key = (clean:gsub("^https?://", ""):gsub("[^%w]", "_")):sub(-60)
         local folder = self:_backgroundFolder() .. "/cache"
         local path = folder .. "/" .. key .. "_" .. #source .. "." .. ext
@@ -8404,22 +6490,16 @@ function Window:_resolveBackground(source)
                 end
                 return game:HttpGet(source, true)
             end)
-            if not ok or type(body) ~= "string" or #body < 128 then
-                return nil, "could not download the image"
-            end
+            if not ok or type(body) ~= "string" or #body < 128 then return nil, "could not download the image" end
             local head = body:sub(1, 64):lower()
             if head:find("<!doctype") or head:find("<html") then
                 return nil, "that link is a web page, not an image"
             end
             ensureFolder(folder)
-            if not pcall(writefile, path, body) then
-                return nil, "could not save the image"
-            end
+            if not pcall(writefile, path, body) then return nil, "could not save the image" end
         end
         local ok, asset = pcall(getcustomasset, path)
-        if ok and type(asset) == "string" and asset ~= "" then
-            return asset
-        end
+        if ok and type(asset) == "string" and asset ~= "" then return asset end
         pcall(delfile, path)
         return nil, "the downloaded file is not an image"
     end
@@ -8428,9 +6508,7 @@ function Window:_resolveBackground(source)
         for _, path in ipairs({ self:_backgroundFolder() .. "/" .. source, source }) do
             if isfile(path) then
                 local ok, asset = pcall(getcustomasset, path)
-                if ok and type(asset) == "string" and asset ~= "" then
-                    return asset
-                end
+                if ok and type(asset) == "string" and asset ~= "" then return asset end
                 return nil, "could not load " .. source
             end
         end
@@ -8462,9 +6540,7 @@ function Window:SetBackground(source)
     if self._backgroundGeneration ~= generation or self._destroyed then
         return false, "replaced by a newer background"
     end
-    if not asset then
-        return false, err
-    end
+    if not asset then return false, err end
     self.Background = source
     image.Image = asset
     image.Visible = true
@@ -8473,9 +6549,7 @@ function Window:SetBackground(source)
     return true
 end
 
-function Window:GetBackground()
-    return self.Background
-end
+function Window:GetBackground() return self.Background end
 
 -- 0 shows the image fully, 1 hides it behind the theme background colour.
 function Window:SetBackgroundTransparency(value)
@@ -8494,9 +6568,7 @@ function Window:ListBackgrounds()
         for _, path in ipairs(listfiles(folder)) do
             local name = path:match("([^/\]+)$")
             local ext = name and name:match("%.(%w+)$")
-            if ext and Library._imageExtensions[ext:lower()] then
-                table.insert(files, name)
-            end
+            if ext and Library._imageExtensions[ext:lower()] then table.insert(files, name) end
         end
         table.sort(files)
         for _, name in ipairs(files) do
@@ -8508,31 +6580,18 @@ end
 
 local function emptyState(parent, icon, text)
     local holder = create("Frame", {
-        AnchorPoint = Vector2.new(0.5, 0.5),
-        Position = UDim2.new(0.5, 0, 0.5, -10),
-        Size = UDim2.fromOffset(200, 70),
-        BackgroundTransparency = 1,
-        Parent = parent,
+        AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0.5, 0, 0.5, -10), Size = UDim2.fromOffset(200, 70),
+        BackgroundTransparency = 1, Parent = parent,
     })
     local image = create("ImageLabel", {
-        AnchorPoint = Vector2.new(0.5, 0),
-        Position = UDim2.new(0.5, 0, 0, 0),
-        Size = UDim2.fromOffset(26, 26),
-        BackgroundTransparency = 1,
-        ImageColor3 = Theme.Muted,
-        ImageTransparency = 0.15,
-        ScaleType = Enum.ScaleType.Fit,
-        Parent = holder,
+        AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 0), Size = UDim2.fromOffset(26, 26),
+        BackgroundTransparency = 1, ImageColor3 = Theme.Muted, ImageTransparency = 0.15,
+        ScaleType = Enum.ScaleType.Fit, Parent = holder,
     })
     applyIcon(image, icon)
     local caption = label({
-        Position = UDim2.fromOffset(0, 36),
-        Size = UDim2.new(1, 0, 0, 16),
-        Text = text,
-        TextSize = 13,
-        FontFace = Fonts.Regular,
-        TextColor3 = Theme.Muted,
-        TextXAlignment = Enum.TextXAlignment.Center,
+        Position = UDim2.fromOffset(0, 36), Size = UDim2.new(1, 0, 0, 16), Text = text, TextSize = 13,
+        FontFace = Fonts.Regular, TextColor3 = Theme.Muted, TextXAlignment = Enum.TextXAlignment.Center,
         Parent = holder,
     })
     return holder, caption, image
@@ -8562,64 +6621,40 @@ local function formatDuration(seconds)
 end
 
 local function shortId(id)
-    if type(id) ~= "string" or id == "" then
-        return "Studio"
-    end
-    if #id > 16 then
-        return id:sub(1, 8) .. "..." .. id:sub(-4)
-    end
+    if type(id) ~= "string" or id == "" then return "Studio" end
+    if #id > 16 then return id:sub(1, 8) .. "..." .. id:sub(-4) end
     return id
 end
 
 local function copyToClipboard(text)
     local setter = setclipboard or toclipboard
-    if type(setter) ~= "function" then
-        return false
-    end
+    if type(setter) ~= "function" then return false end
     return (pcall(setter, tostring(text)))
 end
 
 local function fetchServers(order)
     local url = string.format(
         "https://games.roblox.com/v1/games/%d/servers/Public?sortOrder=%s&limit=100&excludeFullGames=true",
-        game.PlaceId,
-        order
+        game.PlaceId, order
     )
-    local ok, body = pcall(function()
-        return game:HttpGet(url)
-    end)
-    if not ok or type(body) ~= "string" then
-        return nil
-    end
-    local decoded, data = pcall(function()
-        return HttpService:JSONDecode(body)
-    end)
-    if not decoded or type(data) ~= "table" or type(data.data) ~= "table" then
-        return nil
-    end
+    local ok, body = pcall(function() return game:HttpGet(url) end)
+    if not ok or type(body) ~= "string" then return nil end
+    local decoded, data = pcall(function() return HttpService:JSONDecode(body) end)
+    if not decoded or type(data) ~= "table" or type(data.data) ~= "table" then return nil end
     return data.data
 end
 
 -- Small on/off pill used on the home card for the privacy switches.
 local function miniSwitch(parent, initial, order, callback)
     local pill = create("TextButton", {
-        Size = UDim2.fromOffset(30, 16),
-        BackgroundColor3 = Theme.Surface3,
-        BorderSizePixel = 0,
-        Text = "",
-        AutoButtonColor = false,
-        LayoutOrder = order,
-        Parent = parent,
+        Size = UDim2.fromOffset(30, 16), BackgroundColor3 = Theme.Surface3, BorderSizePixel = 0, Text = "",
+        AutoButtonColor = false, LayoutOrder = order, Parent = parent,
     })
     corner(pill, UDim.new(1, 0))
     stroke(pill)
     local knob = create("Frame", {
-        AnchorPoint = Vector2.new(0, 0.5),
-        Position = UDim2.new(0, 2, 0.5, 0),
-        Size = UDim2.fromOffset(12, 12),
-        BackgroundColor3 = Theme.Muted,
-        BorderSizePixel = 0,
-        Parent = pill,
+        AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, 2, 0.5, 0), Size = UDim2.fromOffset(12, 12),
+        BackgroundColor3 = Theme.Muted, BorderSizePixel = 0, Parent = pill,
     })
     corner(knob, UDim.new(1, 0))
     local on = initial == true
@@ -8642,13 +6677,8 @@ end
 
 local function softButton(parent, text, props, callback)
     local button = create("TextButton", {
-        BackgroundColor3 = Theme.Surface3,
-        BackgroundTransparency = 0.45,
-        BorderSizePixel = 0,
-        Text = "",
-        AutoButtonColor = false,
-        ClipsDescendants = true,
-        Parent = parent,
+        BackgroundColor3 = Theme.Surface3, BackgroundTransparency = 0.45, BorderSizePixel = 0, Text = "",
+        AutoButtonColor = false, ClipsDescendants = true, Parent = parent,
     })
     for key, value in pairs(props) do
         button[key] = value
@@ -8656,10 +6686,7 @@ local function softButton(parent, text, props, callback)
     corner(button, UDim.new(0, 6))
     local buttonStroke = stroke(button)
     local text_ = label({
-        Size = UDim2.fromScale(1, 1),
-        Text = text,
-        TextSize = 12,
-        TextXAlignment = Enum.TextXAlignment.Center,
+        Size = UDim2.fromScale(1, 1), Text = text, TextSize = 12, TextXAlignment = Enum.TextXAlignment.Center,
         Parent = button,
     })
     if button.AutomaticSize == Enum.AutomaticSize.X then
@@ -8685,11 +6712,8 @@ end
 
 local function panelCard(parent, height, order)
     local frame = create("Frame", {
-        Size = UDim2.new(1, 0, 0, height),
-        BackgroundColor3 = Theme.Surface2,
-        BorderSizePixel = 0,
-        LayoutOrder = order,
-        Parent = parent,
+        Size = UDim2.new(1, 0, 0, height), BackgroundColor3 = Theme.Surface2, BorderSizePixel = 0,
+        LayoutOrder = order, Parent = parent,
     })
     frame:SetAttribute("NoDrag", true)
     corner(frame, UDim.new(0, 10))
@@ -8698,44 +6722,28 @@ local function panelCard(parent, height, order)
 end
 
 local STAT_TYPES = {
-    Players = { "users", "Players" },
-    Friends = { "user-check", "Friends" },
-    Execs = { "zap", "Execs" },
-    Session = { "timer", "Session" },
-    Uptime = { "timer", "Session" },
-    FPS = { "gauge", "FPS" },
-    Ping = { "wifi", "Ping" },
-    Executor = { "terminal", "Executor" },
-    Game = { "gamepad-2", "Game" },
-    Region = { "globe", "Region" },
-    Time = { "clock", "Time" },
-    ServerAge = { "server", "Server age" },
+    Players = { "users", "Players" }, Friends = { "user-check", "Friends" }, Execs = { "zap", "Execs" },
+    Session = { "timer", "Session" }, Uptime = { "timer", "Session" }, FPS = { "gauge", "FPS" },
+    Ping = { "wifi", "Ping" }, Executor = { "terminal", "Executor" }, Game = { "gamepad-2", "Game" },
+    Region = { "globe", "Region" }, Time = { "clock", "Time" }, ServerAge = { "server", "Server age" },
     Memory = { "cpu", "Memory" },
 }
 
 -- Health colour for a live metric: Success under good, Warning under bad,
 -- Error past it. lowerIsBetter flips the scale (ping, memory).
 function Library._healthColor(value, good, bad, lowerIsBetter)
-    if type(value) ~= "number" or value ~= value or math.abs(value) == math.huge then
-        return Theme.Muted
-    end
-    if lowerIsBetter then
-        return value <= good and Theme.Success or value <= bad and Theme.Warning or Theme.Error
-    end
+    if type(value) ~= "number" or value ~= value or math.abs(value) == math.huge then return Theme.Muted end
+    if lowerIsBetter then return value <= good and Theme.Success or value <= bad and Theme.Warning or Theme.Error end
     return value >= good and Theme.Success or value >= bad and Theme.Warning or Theme.Error
 end
 
 local function bumpExecutions(folder)
-    if not fileApiAvailable() then
-        return nil
-    end
+    if not fileApiAvailable() then return nil end
     local path = folder .. "/executions.txt"
     local count = 0
     pcall(function()
         ensureFolder(folder)
-        if isfile(path) then
-            count = tonumber(readfile(path)) or 0
-        end
+        if isfile(path) then count = tonumber(readfile(path)) or 0 end
     end)
     count += 1
     pcall(writefile, path, tostring(count))
@@ -8747,23 +6755,14 @@ end
 
 local function buildContainer(owner, parent, top, emptyIcon, emptyText)
     local list = create("ScrollingFrame", {
-        Position = UDim2.fromOffset(0, top),
-        Size = UDim2.new(1, 0, 1, -top),
-        BackgroundTransparency = 1,
-        BorderSizePixel = 0,
-        ScrollBarThickness = 2,
-        ScrollBarImageColor3 = Theme.Accent,
-        ScrollBarImageTransparency = 0.5,
-        ScrollingDirection = Enum.ScrollingDirection.Y,
-        AutomaticCanvasSize = Enum.AutomaticSize.Y,
-        CanvasSize = UDim2.new(),
-        Parent = parent,
+        Position = UDim2.fromOffset(0, top), Size = UDim2.new(1, 0, 1, -top), BackgroundTransparency = 1,
+        BorderSizePixel = 0, ScrollBarThickness = 2, ScrollBarImageColor3 = Theme.Accent,
+        ScrollBarImageTransparency = 0.5, ScrollingDirection = Enum.ScrollingDirection.Y,
+        AutomaticCanvasSize = Enum.AutomaticSize.Y, CanvasSize = UDim2.new(), Parent = parent,
     })
     Library._space(padding(list, 24, 24, 2, 24), { 24, 24, 2, 24 })
     Library._space(create("UIListLayout", {
-        SortOrder = Enum.SortOrder.LayoutOrder,
-        Padding = UDim.new(0, 8),
-        Parent = list,
+        SortOrder = Enum.SortOrder.LayoutOrder, Padding = UDim.new(0, 8), Parent = list,
     }), 8)
     owner.List = list
     owner._items = {}
@@ -8789,9 +6788,7 @@ end
 
 function Tab:_refreshEmpty()
     local empty = self._empty
-    if not empty then
-        return
-    end
+    if not empty then return end
     if self._subTabs then
         empty.Visible = false
     else
@@ -8800,35 +6797,22 @@ function Tab:_refreshEmpty()
 end
 
 function Tab:_columns()
-    if self._columnSet then
-        return self._columnSet
-    end
+    if self._columnSet then return self._columnSet end
     local holder = create("Frame", {
-        Name = "Columns",
-        Size = UDim2.new(1, 0, 0, 0),
-        AutomaticSize = Enum.AutomaticSize.Y,
-        BackgroundTransparency = 1,
-        LayoutOrder = 100000,
-        Parent = self.List,
+        Name = "Columns", Size = UDim2.new(1, 0, 0, 0), AutomaticSize = Enum.AutomaticSize.Y,
+        BackgroundTransparency = 1, LayoutOrder = 100000, Parent = self.List,
     })
     local layout = Library._space(create("UIListLayout", {
-        FillDirection = Enum.FillDirection.Horizontal,
-        SortOrder = Enum.SortOrder.LayoutOrder,
-        Padding = UDim.new(0, 10),
-        Parent = holder,
+        FillDirection = Enum.FillDirection.Horizontal, SortOrder = Enum.SortOrder.LayoutOrder,
+        Padding = UDim.new(0, 10), Parent = holder,
     }), 10)
     local function column(order)
         local frame = create("Frame", {
-            Size = UDim2.new(0.5, -5, 0, 0),
-            AutomaticSize = Enum.AutomaticSize.Y,
-            BackgroundTransparency = 1,
-            LayoutOrder = order,
-            Parent = holder,
+            Size = UDim2.new(0.5, -5, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, BackgroundTransparency = 1,
+            LayoutOrder = order, Parent = holder,
         })
         Library._space(create("UIListLayout", {
-            SortOrder = Enum.SortOrder.LayoutOrder,
-            Padding = UDim.new(0, 10),
-            Parent = frame,
+            SortOrder = Enum.SortOrder.LayoutOrder, Padding = UDim.new(0, 10), Parent = frame,
         }), 10)
         return frame
     end
@@ -8837,14 +6821,10 @@ function Tab:_columns()
     -- Narrow windows stack the right column under the left one.
     local function relayout()
         local width = holder.AbsoluteSize.X / window.Scale.Scale
-        if width <= 0 then
-            return
-        end
+        if width <= 0 then return end
         local stacked = width < STACK_BELOW
         local gap = layout.Padding.Offset
-        if stacked == set.Stacked and gap == set.Gap then
-            return
-        end
+        if stacked == set.Stacked and gap == set.Gap then return end
         set.Stacked = stacked
         set.Gap = gap
         layout.FillDirection = stacked and Enum.FillDirection.Vertical or Enum.FillDirection.Horizontal
@@ -8860,13 +6840,9 @@ function Tab:_columns()
 end
 
 function Tab:Groupbox(opts, icon)
-    if self._groupbox then
-        return self.Parent:Groupbox(opts, icon)
-    end
+    if self._groupbox then return self.Parent:Groupbox(opts, icon) end
     opts = normalize(opts, { Title = "Name" })
-    if icon ~= nil and opts.Icon == nil then
-        opts.Icon = icon
-    end
+    if icon ~= nil and opts.Icon == nil then opts.Icon = icon end
     local window = self.Window
     local set = self:_columns()
     local side = opts.Side
@@ -8880,68 +6856,40 @@ function Tab:Groupbox(opts, icon)
     set.Counts[side] += 1
 
     local box = create("CanvasGroup", {
-        Name = "Groupbox",
-        GroupTransparency = 0,
-        ClipsDescendants = true,
-        Size = UDim2.new(1, 0, 0, 0),
-        AutomaticSize = Enum.AutomaticSize.Y,
-        BackgroundColor3 = Theme.Surface2,
-        BorderSizePixel = 0,
-        LayoutOrder = set.Counts[side],
-        Parent = side == 1 and set.Left or set.Right,
+        Name = "Groupbox", GroupTransparency = 0, ClipsDescendants = true, Size = UDim2.new(1, 0, 0, 0),
+        AutomaticSize = Enum.AutomaticSize.Y, BackgroundColor3 = Theme.Surface2, BorderSizePixel = 0,
+        LayoutOrder = set.Counts[side], Parent = side == 1 and set.Left or set.Right,
     })
     box:SetAttribute("NoDrag", true)
     corner(box, UDim.new(0, 10))
     stroke(box)
-    create("UIListLayout", {
-        SortOrder = Enum.SortOrder.LayoutOrder,
-        Parent = box,
-    })
+    create("UIListLayout", { SortOrder = Enum.SortOrder.LayoutOrder, Parent = box, })
 
     -- The header is a filled strip: icon and bold title on the left, a
     -- chevron on the right. Pressing anywhere on it folds the box.
     local header = create("TextButton", {
-        Size = UDim2.new(1, 0, 0, 40),
-        BackgroundColor3 = Theme.Surface3,
-        BorderSizePixel = 0,
-        Text = "",
-        AutoButtonColor = false,
-        LayoutOrder = 1,
-        Parent = box,
+        Size = UDim2.new(1, 0, 0, 40), BackgroundColor3 = Theme.Surface3, BorderSizePixel = 0, Text = "",
+        AutoButtonColor = false, LayoutOrder = 1, Parent = box,
     })
     corner(header, UDim.new(0, 10))
     -- Squares the strip's lower corners so it meets the body flat.
     local headerFill = create("Frame", {
-        AnchorPoint = Vector2.new(0, 1),
-        Position = UDim2.fromScale(0, 1),
-        Size = UDim2.new(1, 0, 0, 10),
-        BackgroundColor3 = Theme.Surface3,
-        BorderSizePixel = 0,
-        Parent = header,
+        AnchorPoint = Vector2.new(0, 1), Position = UDim2.fromScale(0, 1), Size = UDim2.new(1, 0, 0, 10),
+        BackgroundColor3 = Theme.Surface3, BorderSizePixel = 0, Parent = header,
     })
     local titleX = 14
     if opts.Icon then
         local headerIcon = create("ImageLabel", {
-            AnchorPoint = Vector2.new(0, 0.5),
-            Position = UDim2.new(0, 14, 0.5, 0),
-            Size = UDim2.fromOffset(14, 14),
-            BackgroundTransparency = 1,
-            ImageColor3 = Theme.Accent,
-            ScaleType = Enum.ScaleType.Fit,
-            ZIndex = 2,
+            AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, 14, 0.5, 0), Size = UDim2.fromOffset(14, 14),
+            BackgroundTransparency = 1, ImageColor3 = Theme.Accent, ScaleType = Enum.ScaleType.Fit, ZIndex = 2,
             Parent = header,
         })
         applyIcon(headerIcon, opts.Icon)
         titleX = 37
     end
     local collapseButton = create("ImageLabel", {
-        AnchorPoint = Vector2.new(1, 0.5),
-        Position = UDim2.new(1, -14, 0.5, 0),
-        Size = UDim2.fromOffset(14, 14),
-        BackgroundTransparency = 1,
-        ImageColor3 = Theme.Muted,
-        ScaleType = Enum.ScaleType.Fit,
-        ZIndex = 2,
+        AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -14, 0.5, 0), Size = UDim2.fromOffset(14, 14),
+        BackgroundTransparency = 1, ImageColor3 = Theme.Muted, ScaleType = Enum.ScaleType.Fit, ZIndex = 2,
         Parent = header,
     })
     applyIcon(collapseButton, "chevron-down")
@@ -8951,80 +6899,42 @@ function Tab:Groupbox(opts, icon)
     local popButton, popIcon
     if canPop then
         popButton = create("TextButton", {
-            AnchorPoint = Vector2.new(1, 0.5),
-            Position = UDim2.new(1, -34, 0.5, 0),
-            Size = UDim2.fromOffset(24, 24),
-            BackgroundColor3 = Theme.Surface2,
-            BackgroundTransparency = 1,
-            BorderSizePixel = 0,
-            Text = "",
-            AutoButtonColor = false,
-            ZIndex = 3,
-            Parent = header,
+            AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -34, 0.5, 0), Size = UDim2.fromOffset(24, 24),
+            BackgroundColor3 = Theme.Surface2, BackgroundTransparency = 1, BorderSizePixel = 0, Text = "",
+            AutoButtonColor = false, ZIndex = 3, Parent = header,
         })
         corner(popButton, UDim.new(0, 6))
         popIcon = create("ImageLabel", {
-            AnchorPoint = Vector2.new(0.5, 0.5),
-            Position = UDim2.fromScale(0.5, 0.5),
-            Size = UDim2.fromOffset(13, 13),
-            BackgroundTransparency = 1,
-            ImageColor3 = Theme.Muted,
-            ImageTransparency = TOUCH and 0 or 0.45,
-            ScaleType = Enum.ScaleType.Fit,
-            ZIndex = 3,
-            Parent = popButton,
+            AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5),
+            Size = UDim2.fromOffset(13, 13), BackgroundTransparency = 1, ImageColor3 = Theme.Muted,
+            ImageTransparency = TOUCH and 0 or 0.45, ScaleType = Enum.ScaleType.Fit, ZIndex = 3, Parent = popButton,
         })
         applyIcon(popIcon, "picture-in-picture-2")
     end
     local title = label({
-        Position = UDim2.fromOffset(titleX, 0),
-        Size = UDim2.new(1, -(titleX + (canPop and 66 or 40)), 1, 0),
-        Text = opts.Name or "Groupbox",
-        TextSize = 13,
-        FontFace = Fonts.Bold,
-        ZIndex = 2,
-        Parent = header,
+        Position = UDim2.fromOffset(titleX, 0), Size = UDim2.new(1, -(titleX + (canPop and 66 or 40)), 1, 0),
+        Text = opts.Name or "Groupbox", TextSize = 13, FontFace = Fonts.Bold, ZIndex = 2, Parent = header,
     })
 
     local rule = create("Frame", {
-        Size = UDim2.new(1, 0, 0, 1),
-        BackgroundColor3 = Theme.Stroke,
-        BorderSizePixel = 0,
-        LayoutOrder = 2,
+        Size = UDim2.new(1, 0, 0, 1), BackgroundColor3 = Theme.Stroke, BorderSizePixel = 0, LayoutOrder = 2,
         Parent = box,
     })
     local body = create("Frame", {
-        Size = UDim2.new(1, 0, 0, 0),
-        AutomaticSize = Enum.AutomaticSize.Y,
-        BackgroundTransparency = 1,
-        ClipsDescendants = true,
-        LayoutOrder = 3,
-        Parent = box,
+        Size = UDim2.new(1, 0, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, BackgroundTransparency = 1,
+        ClipsDescendants = true, LayoutOrder = 3, Parent = box,
     })
     local inner = create("Frame", {
-        Size = UDim2.new(1, 0, 0, 0),
-        AutomaticSize = Enum.AutomaticSize.Y,
-        BackgroundTransparency = 1,
-        Parent = body,
+        Size = UDim2.new(1, 0, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, BackgroundTransparency = 1, Parent = body,
     })
     Library._space(padding(inner, 0, 0, 6, 8), { 0, 0, 6, 8 })
     Library._space(create("UIListLayout", {
-        SortOrder = Enum.SortOrder.LayoutOrder,
-        Padding = UDim.new(0, 2),
-        Parent = inner,
+        SortOrder = Enum.SortOrder.LayoutOrder, Padding = UDim.new(0, 2), Parent = inner,
     }), 2)
 
     local group = setmetatable({
-        Name = opts.Name or "Groupbox",
-        Window = window,
-        Parent = self,
-        List = inner,
-        Frame = box,
-        _frame = box,
-        _order = 0,
-        _groupbox = true,
-        _metrics = METRICS.Row,
-        _items = {},
+        Name = opts.Name or "Groupbox", Window = window, Parent = self, List = inner, Frame = box, _frame = box,
+        _order = 0, _groupbox = true, _metrics = METRICS.Row, _items = {},
     }, Tab)
     table.insert(self._groupboxes, group)
     -- A groupbox named "Menu" gets the built-in "Minimize UI on Start" toggle,
@@ -9032,14 +6942,10 @@ function Tab:Groupbox(opts, icon)
     -- It lands above the first button (usually Unload), or at the end.
     if type(group.Name) == "string" and string.lower(group.Name:match("^%s*(.-)%s*$") or "") == "menu" then
         task.defer(function()
-            if window._destroyed or window._minimizeOnStartToggle or not box.Parent then
-                return
-            end
+            if window._destroyed or window._minimizeOnStartToggle or not box.Parent then return end
             local toggle = group:CreateMinimizeOnStart()
             local frame = toggle and toggle._frame
-            if not frame then
-                return
-            end
+            if not frame then return end
             local before
             for _, element in ipairs(group._items) do
                 local other = element._frame
@@ -9073,9 +6979,7 @@ function Tab:Groupbox(opts, icon)
     task.defer(syncHeaderFill)
     local function setCollapsed(value, instant)
         value = value == true
-        if value == collapsed then
-            return
-        end
+        if value == collapsed then return end
         collapsed = value
         generation += 1
         local current = generation
@@ -9084,12 +6988,8 @@ function Tab:Groupbox(opts, icon)
         -- box) closes with it, rather than floating over a folded header.
         if value then
             for _, element in ipairs(group._items) do
-                if element._onHide then
-                    element._onHide()
-                end
-                if element.Open and type(element.SetOpen) == "function" then
-                    element:SetOpen(false)
-                end
+                if element._onHide then element._onHide() end
+                if element.Open and type(element.SetOpen) == "function" then element:SetOpen(false) end
             end
         end
         window._controlsDirty = true
@@ -9140,19 +7040,11 @@ function Tab:Groupbox(opts, icon)
     local function hover(on)
         local duration = on and 0.15 or 0.25
         tween(collapseButton, { ImageColor3 = on and Theme.Text or Theme.Muted }, duration)
-        if popIcon and not TOUCH then
-            tween(popIcon, { ImageTransparency = on and 0 or 0.45 }, duration)
-        end
+        if popIcon and not TOUCH then tween(popIcon, { ImageTransparency = on and 0 or 0.45 }, duration) end
     end
-    header.MouseEnter:Connect(function()
-        hover(true)
-    end)
-    header.MouseLeave:Connect(function()
-        hover(false)
-    end)
-    local isTap = tapGuard(header, function()
-        return box:FindFirstAncestorWhichIsA("ScrollingFrame")
-    end)
+    header.MouseEnter:Connect(function() hover(true) end)
+    header.MouseLeave:Connect(function() hover(false) end)
+    local isTap = tapGuard(header, function() return box:FindFirstAncestorWhichIsA("ScrollingFrame") end)
     -- Popping out: the box itself is lifted out of its column into a panel
     -- on the window's pop-out layer, and a slot holds its place in the column
     -- (pressing the slot docks it back). The header drags the panel; a drop
@@ -9167,12 +7059,8 @@ function Tab:Groupbox(opts, icon)
     local MIN_POP_WIDTH, MIN_POP_HEIGHT = 200, 80
     local animating = false
 
-    local function layerScale()
-        return math.max(window.Scale.Scale, 0.05)
-    end
-    local function toLayer(point)
-        return (point - window._popLayer.AbsolutePosition) / layerScale()
-    end
+    local function layerScale() return math.max(window.Scale.Scale, 0.05) end
+    local function toLayer(point) return (point - window._popLayer.AbsolutePosition) / layerScale() end
     -- Keeps a panel's top-centre spot on screen, header always reachable.
     local function clampSpot(spot, width, height)
         local view = window._popLayer.AbsoluteSize / layerScale()
@@ -9183,29 +7071,19 @@ function Tab:Groupbox(opts, icon)
     end
     local function closeInner()
         for _, element in ipairs(group._items) do
-            if element._onHide then
-                element._onHide()
-            end
-            if element.Open and type(element.SetOpen) == "function" then
-                element:SetOpen(false)
-            end
+            if element._onHide then element._onHide() end
+            if element.Open and type(element.SetOpen) == "function" then element:SetOpen(false) end
         end
     end
     local function setPopIcon(out)
-        if popIcon then
-            applyIcon(popIcon, out and "minimize-2" or "picture-in-picture-2")
-        end
+        if popIcon then applyIcon(popIcon, out and "minimize-2" or "picture-in-picture-2") end
     end
 
     local finishPop
     local function popOut(fromDrag)
-        if popped or not canPop or not box.Parent or group._destroyed then
-            return
-        end
+        if popped or not canPop or not box.Parent or group._destroyed then return end
         -- A dock still in flight lands first, so the box is back in its column.
-        if group._settleDock then
-            group._settleDock()
-        end
+        if group._settleDock then group._settleDock() end
         local layer = window:_popoutLayer()
         popped = true
         group._popped = true
@@ -9222,94 +7100,55 @@ function Tab:Groupbox(opts, icon)
         -- The slot left behind: starts at the box's height so nothing below
         -- jumps, then eases down to a slim bar.
         slot = create("TextButton", {
-            Size = UDim2.new(1, 0, 0, height),
-            BackgroundColor3 = Theme.Surface2,
-            BackgroundTransparency = 0.6,
-            BorderSizePixel = 0,
-            Text = "",
-            AutoButtonColor = false,
-            ClipsDescendants = true,
-            LayoutOrder = box.LayoutOrder,
-            Parent = column,
+            Size = UDim2.new(1, 0, 0, height), BackgroundColor3 = Theme.Surface2, BackgroundTransparency = 0.6,
+            BorderSizePixel = 0, Text = "", AutoButtonColor = false, ClipsDescendants = true,
+            LayoutOrder = box.LayoutOrder, Parent = column,
         })
         slot:SetAttribute("NoDrag", true)
         corner(slot, UDim.new(0, 10))
         stroke(slot, Theme.Stroke, 1).Transparency = 0.3
         local slotLabel = label({
-            Size = UDim2.new(1, -24, 0, 40),
-            Position = UDim2.fromOffset(12, 0),
+            Size = UDim2.new(1, -24, 0, 40), Position = UDim2.fromOffset(12, 0),
             Text = Library._rich(group.Name) .. '<font transparency="0.4">  ·  popped out, click to dock</font>',
-            TextSize = 12,
-            FontFace = Fonts.Regular,
-            TextColor3 = Theme.Muted,
-            TextXAlignment = Enum.TextXAlignment.Center,
-            RichText = true,
-            TextTransparency = 1,
-            Parent = slot,
+            TextSize = 12, FontFace = Fonts.Regular, TextColor3 = Theme.Muted,
+            TextXAlignment = Enum.TextXAlignment.Center, RichText = true, TextTransparency = 1, Parent = slot,
         })
         local thisSlot = slot
-        slot.MouseEnter:Connect(function()
-            tween(thisSlot, { BackgroundTransparency = 0.35 }, 0.15)
-        end)
-        slot.MouseLeave:Connect(function()
-            tween(thisSlot, { BackgroundTransparency = 0.6 }, 0.25)
-        end)
+        slot.MouseEnter:Connect(function() tween(thisSlot, { BackgroundTransparency = 0.35 }, 0.15) end)
+        slot.MouseLeave:Connect(function() tween(thisSlot, { BackgroundTransparency = 0.6 }, 0.25) end)
         slot.MouseButton1Click:Connect(function()
-            if slot == thisSlot then
-                group:Dock()
-            end
+            if slot == thisSlot then group:Dock() end
         end)
         tween(slot, { Size = UDim2.new(1, 0, 0, 40) }, 0.42, Enum.EasingStyle.Quint)
         tween(slotLabel, { TextTransparency = 0 }, 0.3)
         slot.Visible = box.Visible
 
         panel = create("Frame", {
-            Name = "PopOut",
-            AnchorPoint = Vector2.new(0.5, 0),
-            Position = UDim2.fromOffset(from.X + width / 2, from.Y),
-            Size = UDim2.fromOffset(width, height),
-            BackgroundTransparency = 1,
-            Parent = layer,
+            Name = "PopOut", AnchorPoint = Vector2.new(0.5, 0),
+            Position = UDim2.fromOffset(from.X + width / 2, from.Y), Size = UDim2.fromOffset(width, height),
+            BackgroundTransparency = 1, Parent = layer,
         })
         panel:SetAttribute("NoDrag", true)
         panelScale = create("UIScale", { Parent = panel })
         panelShadow = create("ImageLabel", {
-            Position = UDim2.fromOffset(-24, -18),
-            Size = UDim2.new(1, 48, 1, 44),
-            BackgroundTransparency = 1,
-            Image = Assets.Shadow,
-            ImageColor3 = Color3.new(0, 0, 0),
-            ImageTransparency = 1,
-            ScaleType = Enum.ScaleType.Slice,
-            SliceCenter = Rect.new(49, 49, 450, 450),
-            ZIndex = 0,
-            Parent = panel,
+            Position = UDim2.fromOffset(-24, -18), Size = UDim2.new(1, 48, 1, 44), BackgroundTransparency = 1,
+            Image = Assets.Shadow, ImageColor3 = Color3.new(0, 0, 0), ImageTransparency = 1,
+            ScaleType = Enum.ScaleType.Slice, SliceCenter = Rect.new(49, 49, 450, 450), ZIndex = 0, Parent = panel,
         })
         -- The box sits in a scroller, so a panel resized shorter than the
         -- box still reaches every row.
         local holder = create("ScrollingFrame", {
-            Size = UDim2.fromScale(1, 1),
-            BackgroundTransparency = 1,
-            BorderSizePixel = 0,
-            CanvasSize = UDim2.new(),
-            AutomaticCanvasSize = Enum.AutomaticSize.Y,
-            ScrollingDirection = Enum.ScrollingDirection.Y,
-            ScrollBarThickness = 3,
-            ScrollBarImageColor3 = Theme.Muted,
-            VerticalScrollBarInset = Enum.ScrollBarInset.None,
-            ElasticBehavior = Enum.ElasticBehavior.Never,
-            ZIndex = 1,
-            Parent = panel,
+            Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, BorderSizePixel = 0, CanvasSize = UDim2.new(),
+            AutomaticCanvasSize = Enum.AutomaticSize.Y, ScrollingDirection = Enum.ScrollingDirection.Y,
+            ScrollBarThickness = 3, ScrollBarImageColor3 = Theme.Muted,
+            VerticalScrollBarInset = Enum.ScrollBarInset.None, ElasticBehavior = Enum.ElasticBehavior.Never,
+            ZIndex = 1, Parent = panel,
         })
         holder:SetAttribute("NoDrag", true)
         -- Edges and corners all resize: each handle carries the sides it
         -- moves (-1 left/top, 1 right/bottom, 0 untouched).
         local edge = TOUCH and 12 or 7
-        local handles = {
-            { -1, -1 }, { 0, -1 }, { 1, -1 },
-            { -1, 0 }, { 1, 0 },
-            { -1, 1 }, { 0, 1 }, { 1, 1 },
-        }
+        local handles = { { -1, -1 }, { 0, -1 }, { 1, -1 }, { -1, 0 }, { 1, 0 }, { -1, 1 }, { 0, 1 }, { 1, 1 }, }
         local gripIcon
         for _, dir in ipairs(handles) do
             local dx, dy = dir[1], dir[2]
@@ -9317,24 +7156,15 @@ function Tab:Groupbox(opts, icon)
                 AnchorPoint = Vector2.new((dx + 1) / 2, (dy + 1) / 2),
                 Position = UDim2.new((dx + 1) / 2, dx * edge / 2, (dy + 1) / 2, dy * edge / 2),
                 Size = UDim2.new(dx == 0 and 1 or 0, dx == 0 and -edge * 2 or edge * 2, dy == 0 and 1 or 0, dy == 0 and -edge * 2 or edge * 2),
-                BackgroundTransparency = 1,
-                Text = "",
-                AutoButtonColor = false,
-                ZIndex = (dx ~= 0 and dy ~= 0) and 21 or 20,
-                Parent = panel,
+                BackgroundTransparency = 1, Text = "", AutoButtonColor = false,
+                ZIndex = (dx ~= 0 and dy ~= 0) and 21 or 20, Parent = panel,
             })
             handle:SetAttribute("NoDrag", true)
             if dx == 1 and dy == 1 then
                 gripIcon = create("ImageLabel", {
-                    AnchorPoint = Vector2.new(1, 1),
-                    Position = UDim2.new(1, -edge - 2, 1, -edge - 2),
-                    Size = UDim2.fromOffset(11, 11),
-                    BackgroundTransparency = 1,
-                    ImageColor3 = Theme.Muted,
-                    ImageTransparency = 0.35,
-                    Rotation = 90,
-                    ScaleType = Enum.ScaleType.Fit,
-                    ZIndex = 21,
+                    AnchorPoint = Vector2.new(1, 1), Position = UDim2.new(1, -edge - 2, 1, -edge - 2),
+                    Size = UDim2.fromOffset(11, 11), BackgroundTransparency = 1, ImageColor3 = Theme.Muted,
+                    ImageTransparency = 0.35, Rotation = 90, ScaleType = Enum.ScaleType.Fit, ZIndex = 21,
                     Parent = handle,
                 })
                 applyIcon(gripIcon, "move-diagonal-2")
@@ -9346,9 +7176,7 @@ function Tab:Groupbox(opts, icon)
                 tween(gripIcon, { ImageColor3 = Theme.Muted, ImageTransparency = 0.35 }, 0.25)
             end)
             handle.InputBegan:Connect(function(input)
-                if not popped or not isPress(input) or not panel then
-                    return
-                end
+                if not popped or not isPress(input) or not panel then return end
                 local w, h = panel.Size.X.Offset, panel.Size.Y.Offset
                 local left = panel.Position.X.Offset - w / 2
                 local top = panel.Position.Y.Offset
@@ -9389,34 +7217,26 @@ function Tab:Groupbox(opts, icon)
 
     function finishPop(current)
         task.delay(0.5, function()
-            if popGeneration == current then
-                animating = false
-            end
+            if popGeneration == current then animating = false end
         end)
 
         -- Each frame: the panel follows the box's height (folding, rows
         -- coming and going), mirrors its visibility, and stays on screen.
         local thisPanel = panel
         stopPanel = window:_listen("Render", function()
-            if panel ~= thisPanel or not thisPanel.Parent then
-                return
-            end
+            if panel ~= thisPanel or not thisPanel.Parent then return end
             -- A set height is the panel's height: a taller box scrolls in it,
             -- a shorter one stretches to fill it (unless folded).
             local fixed = not collapsed and resizeHeight or nil
             local minSize = UDim2.new(1, 0, 0, fixed or 0)
-            if box.Size ~= minSize then
-                box.Size = minSize
-            end
+            if box.Size ~= minSize then box.Size = minSize end
             local boxHeight = box.AbsoluteSize.Y / layerScale()
             local panelHeight = fixed or boxHeight
             if not resizeStart and math.abs(thisPanel.Size.Y.Offset - panelHeight) > 0.5 then
                 thisPanel.Size = UDim2.fromOffset(thisPanel.Size.X.Offset, panelHeight)
             end
             thisPanel.Visible = box.Visible
-            if slot then
-                slot.Visible = box.Visible
-            end
+            if slot then slot.Visible = box.Visible end
             if not animating and not dragStart and not resizeStart then
                 local position = Vector2.new(thisPanel.Position.X.Offset, thisPanel.Position.Y.Offset)
                 local clamped = clampSpot(position, thisPanel.Size.X.Offset, panelHeight)
@@ -9428,9 +7248,7 @@ function Tab:Groupbox(opts, icon)
     end
 
     local function dock(instant)
-        if not popped then
-            return
-        end
+        if not popped then return end
         popped = false
         group._popped = false
         popGeneration += 1
@@ -9445,20 +7263,12 @@ function Tab:Groupbox(opts, icon)
         group._popSpot = Vector2.new(oldPanel.Position.X.Offset, oldPanel.Position.Y.Offset)
         local settled = false
         local function settle()
-            if settled then
-                return
-            end
+            if settled then return end
             settled = true
-            if group._settleDock == settle then
-                group._settleDock = nil
-            end
-            if oldStop then
-                oldStop()
-            end
+            if group._settleDock == settle then group._settleDock = nil end
+            if oldStop then oldStop() end
             local index = table.find(window._popPanels, oldPanel)
-            if index then
-                table.remove(window._popPanels, index)
-            end
+            if index then table.remove(window._popPanels, index) end
             -- Back into the column, unless it was popped again meanwhile.
             if box:IsDescendantOf(oldPanel) then
                 if oldSlot and oldSlot.Parent and not group._destroyed then
@@ -9466,12 +7276,8 @@ function Tab:Groupbox(opts, icon)
                     box.LayoutOrder = oldSlot.LayoutOrder
                 end
             end
-            if oldSlot then
-                oldSlot:Destroy()
-            end
-            if not box:IsDescendantOf(oldPanel) then
-                oldPanel:Destroy()
-            end
+            if oldSlot then oldSlot:Destroy() end
+            if not box:IsDescendantOf(oldPanel) then oldPanel:Destroy() end
             animating = false
             window._controlsDirty = true
         end
@@ -9490,14 +7296,11 @@ function Tab:Groupbox(opts, icon)
         local width = oldSlot.AbsoluteSize.X / scale
         tween(oldSlot, { Size = UDim2.new(1, 0, 0, height) }, 0.36, Enum.EasingStyle.Quint)
         local oldLabel = oldSlot:FindFirstChildWhichIsA("TextLabel")
-        if oldLabel then
-            tween(oldLabel, { TextTransparency = 1 }, 0.12)
-        end
+        if oldLabel then tween(oldLabel, { TextTransparency = 1 }, 0.12) end
         -- The slot's top stays put as it grows, so its spot is the landing.
         local target = toLayer(oldSlot.AbsolutePosition)
         tween(oldPanel, {
-            Position = UDim2.fromOffset(target.X + width / 2, target.Y),
-            Size = UDim2.fromOffset(width, height),
+            Position = UDim2.fromOffset(target.X + width / 2, target.Y), Size = UDim2.fromOffset(width, height),
         }, 0.36, Enum.EasingStyle.Quint)
         tween(oldScale, { Scale = 1 }, 0.2)
         tween(oldShadow, { ImageTransparency = 1 }, 0.3)
@@ -9510,18 +7313,14 @@ function Tab:Groupbox(opts, icon)
             pendingPop = Vector2.new(input.Position.X, input.Position.Y)
             return
         end
-        if not popped or not isPress(input) or not panel then
-            return
-        end
+        if not popped or not isPress(input) or not panel then return end
         dragStart = Vector2.new(input.Position.X, input.Position.Y)
         dragOrigin = Vector2.new(panel.Position.X.Offset, panel.Position.Y.Offset)
         dragMoved = false
         suppressClick = false
     end)
     window:_listen("Changed", function(input)
-        if not isMove(input) then
-            return
-        end
+        if not isMove(input) then return end
         if resizeStart and panel then
             local delta = (Vector2.new(input.Position.X, input.Position.Y) - resizeStart) / layerScale()
             local view = window._popLayer.AbsoluteSize / layerScale()
@@ -9542,9 +7341,7 @@ function Tab:Groupbox(opts, icon)
                 top = bottom - math.clamp(bottom - top - delta.Y, minHeight, maxHeight)
             end
             local newHeight = bottom - top
-            if dy ~= 0 then
-                resizeHeight = newHeight
-            end
+            if dy ~= 0 then resizeHeight = newHeight end
             panel.Size = UDim2.fromOffset(right - left, newHeight)
             panel.Position = UDim2.fromOffset((left + right) / 2, top)
             window._controlsDirty = true
@@ -9552,29 +7349,21 @@ function Tab:Groupbox(opts, icon)
         end
         if pendingPop and not popped then
             local delta = Vector2.new(input.Position.X, input.Position.Y) - pendingPop
-            if delta.Magnitude < 2 then
-                return
-            end
+            if delta.Magnitude < 2 then return end
             local start = pendingPop
             pendingPop = nil
             window:_popoutLayer()
             local origin = toLayer(box.AbsolutePosition) + Vector2.new(box.AbsoluteSize.X / layerScale() / 2, 0)
             popOut(true)
-            if not popped or not panel then
-                return
-            end
+            if not popped or not panel then return end
             dragStart, dragOrigin = start, origin
             dragMoved, suppressClick = true, true
             animating = false
         end
-        if not dragStart or not panel then
-            return
-        end
+        if not dragStart or not panel then return end
         local delta = Vector2.new(input.Position.X, input.Position.Y) - dragStart
         if not dragMoved then
-            if delta.Magnitude < (TOUCH and 8 or 5) then
-                return
-            end
+            if delta.Magnitude < (TOUCH and 8 or 5) then return end
             dragMoved, suppressClick = true, true
             animating = false
             closeInner()
@@ -9586,9 +7375,7 @@ function Tab:Groupbox(opts, icon)
         panel.Position = UDim2.fromOffset(spot.X, spot.Y)
     end, group)
     window:_listen("Ended", function(input)
-        if not isPress(input) then
-            return
-        end
+        if not isPress(input) then return end
         pendingPop = nil
         if resizeStart then
             resizeStart = nil
@@ -9598,9 +7385,7 @@ function Tab:Groupbox(opts, icon)
                 group._popSpot = Vector2.new(panel.Position.X.Offset, panel.Position.Y.Offset)
             end
         end
-        if not dragStart then
-            return
-        end
+        if not dragStart then return end
         dragStart = nil
         if dragMoved and panel then
             dragMoved = false
@@ -9632,74 +7417,44 @@ function Tab:Groupbox(opts, icon)
             suppressClick = false
             return
         end
-        if isTap() then
-            setCollapsed(not collapsed)
-        end
+        if isTap() then setCollapsed(not collapsed) end
     end)
 
-    function group:PopOut()
-        popOut()
-    end
-    function group:Dock()
-        dock()
-    end
-    function group:IsPoppedOut()
-        return popped
-    end
-    function group:SetCollapsed(value)
-        setCollapsed(value)
-    end
-    function group:Collapse()
-        setCollapsed(true)
-    end
-    function group:Expand()
-        setCollapsed(false)
-    end
-    function group:IsCollapsed()
-        return collapsed
-    end
+    function group:PopOut() popOut() end
+    function group:Dock() dock() end
+    function group:IsPoppedOut() return popped end
+    function group:SetCollapsed(value) setCollapsed(value) end
+    function group:Collapse() setCollapsed(true) end
+    function group:Expand() setCollapsed(false) end
+    function group:IsCollapsed() return collapsed end
     function group:SetTitle(text)
         group.Name = tostring(text)
         title.Text = group.Name
     end
     group._userVisible = opts.Visible ~= false
-    function group:IsVisible()
-        return group._userVisible
-    end
+    function group:IsVisible() return group._userVisible end
     function group:SetVisible(visible)
         visible = visible and true or false
-        if visible == group._userVisible then
-            return
-        end
+        if visible == group._userVisible then return end
         group._userVisible = visible
         if not visible then
             for _, element in ipairs(group._items) do
-                if element._onHide then
-                    element._onHide()
-                end
-                if element.Open and type(element.SetOpen) == "function" then
-                    element:SetOpen(false)
-                end
+                if element._onHide then element._onHide() end
+                if element.Open and type(element.SetOpen) == "function" then element:SetOpen(false) end
             end
         end
         box.Visible = visible
         window._controlsDirty = true
     end
-    if not group._userVisible then
-        box.Visible = false
-    end
+    if not group._userVisible then box.Visible = false end
     function group:Destroy()
         for index = #group._items, 1, -1 do
             local element = group._items[index]
-            if type(element.Destroy) == "function" then
-                element:Destroy()
-            end
+            if type(element.Destroy) == "function" then element:Destroy() end
         end
         local owner = group.Parent
         local index = table.find(owner._groupboxes, group)
-        if index then
-            table.remove(owner._groupboxes, index)
-        end
+        if index then table.remove(owner._groupboxes, index) end
         set.Counts[side] = math.max(set.Counts[side] - 1, 0)
         dock(true)
         group._destroyed = true
@@ -9707,12 +7462,8 @@ function Tab:Groupbox(opts, icon)
         box:Destroy()
     end
 
-    if opts.Collapsed then
-        setCollapsed(true, true)
-    end
-    if opts.PoppedOut then
-        task.defer(popOut)
-    end
+    if opts.Collapsed then setCollapsed(true, true) end
+    if opts.PoppedOut then task.defer(popOut) end
     return group
 end
 
@@ -9728,16 +7479,10 @@ end
 function Tab:CreateMinimizeOnStart(opts)
     opts = opts or {}
     local window = self.Window
-    if window._minimizeOnStartToggle then
-        return window._minimizeOnStartToggle
-    end
+    if window._minimizeOnStartToggle then return window._minimizeOnStartToggle end
     window._minimizeOnStartToggle = self:CreateToggle({
-        Name = opts.Name or "Minimize UI on Start",
-        Setting = true,
-        CurrentValue = window:GetMinimizeOnStart(),
-        Callback = function(value)
-            window:SetMinimizeOnStart(value)
-        end,
+        Name = opts.Name or "Minimize UI on Start", Setting = true, CurrentValue = window:GetMinimizeOnStart(),
+        Callback = function(value) window:SetMinimizeOnStart(value) end,
     })
     return window._minimizeOnStartToggle
 end
@@ -9750,9 +7495,7 @@ Tab.AddRightGroupbox = sideGroupbox("Right")
 -- Tabboxes: a groupbox whose header is a row of tabs. Each tab is its own
 -- page of rows and only the selected one shows (Obsidian's AddLeftTabbox).
 function Tab:Tabbox(opts)
-    if self._groupbox then
-        return self.Parent:Tabbox(opts)
-    end
+    if self._groupbox then return self.Parent:Tabbox(opts) end
     opts = normalize(opts, { Title = "Name" })
     local owner = self
     local window = self.Window
@@ -9768,82 +7511,46 @@ function Tab:Tabbox(opts)
     set.Counts[side] += 1
 
     local box = create("Frame", {
-        Size = UDim2.new(1, 0, 0, 0),
-        AutomaticSize = Enum.AutomaticSize.Y,
-        BackgroundColor3 = Theme.Surface2,
-        BorderSizePixel = 0,
-        LayoutOrder = set.Counts[side],
-        Parent = side == 1 and set.Left or set.Right,
+        Size = UDim2.new(1, 0, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, BackgroundColor3 = Theme.Surface2,
+        BorderSizePixel = 0, LayoutOrder = set.Counts[side], Parent = side == 1 and set.Left or set.Right,
     })
     box:SetAttribute("NoDrag", true)
     corner(box, UDim.new(0, 10))
     stroke(box)
-    create("UIListLayout", {
-        SortOrder = Enum.SortOrder.LayoutOrder,
-        Parent = box,
-    })
+    create("UIListLayout", { SortOrder = Enum.SortOrder.LayoutOrder, Parent = box, })
     local header = create("Frame", {
-        Size = UDim2.new(1, 0, 0, 40),
-        BackgroundColor3 = Theme.Surface3,
-        BorderSizePixel = 0,
-        LayoutOrder = 1,
+        Size = UDim2.new(1, 0, 0, 40), BackgroundColor3 = Theme.Surface3, BorderSizePixel = 0, LayoutOrder = 1,
         Parent = box,
     })
     corner(header, UDim.new(0, 10))
     create("Frame", {
-        AnchorPoint = Vector2.new(0, 1),
-        Position = UDim2.fromScale(0, 1),
-        Size = UDim2.new(1, 0, 0, 10),
-        BackgroundColor3 = Theme.Surface3,
-        BorderSizePixel = 0,
-        Parent = header,
+        AnchorPoint = Vector2.new(0, 1), Position = UDim2.fromScale(0, 1), Size = UDim2.new(1, 0, 0, 10),
+        BackgroundColor3 = Theme.Surface3, BorderSizePixel = 0, Parent = header,
     })
     local strip = create("Frame", {
-        Size = UDim2.fromScale(1, 1),
-        BackgroundTransparency = 1,
-        ZIndex = 2,
-        Parent = header,
+        Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, ZIndex = 2, Parent = header,
     })
     create("UIListLayout", {
-        FillDirection = Enum.FillDirection.Horizontal,
-        SortOrder = Enum.SortOrder.LayoutOrder,
-        Parent = strip,
+        FillDirection = Enum.FillDirection.Horizontal, SortOrder = Enum.SortOrder.LayoutOrder, Parent = strip,
     })
     create("Frame", {
-        Size = UDim2.new(1, 0, 0, 1),
-        BackgroundColor3 = Theme.Stroke,
-        BorderSizePixel = 0,
-        LayoutOrder = 2,
+        Size = UDim2.new(1, 0, 0, 1), BackgroundColor3 = Theme.Stroke, BorderSizePixel = 0, LayoutOrder = 2,
         Parent = box,
     })
     local body = create("Frame", {
-        Size = UDim2.new(1, 0, 0, 0),
-        AutomaticSize = Enum.AutomaticSize.Y,
-        BackgroundTransparency = 1,
-        ClipsDescendants = true,
-        LayoutOrder = 3,
-        Parent = box,
+        Size = UDim2.new(1, 0, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, BackgroundTransparency = 1,
+        ClipsDescendants = true, LayoutOrder = 3, Parent = box,
     })
 
     local tabbox = {
-        Current = nil,
-        Name = opts.Name or "Tabbox",
-        Window = window,
-        Parent = owner,
-        Frame = box,
-        Tabs = {},
-        _frame = box,
-        _userVisible = opts.Visible ~= false,
+        Current = nil, Name = opts.Name or "Tabbox", Window = window, Parent = owner, Frame = box, Tabs = {},
+        _frame = box, _userVisible = opts.Visible ~= false,
     }
 
     local function closeOpen(page)
         for _, element in ipairs(page._items) do
-            if element._onHide then
-                element._onHide()
-            end
-            if element.Open and type(element.SetOpen) == "function" then
-                element:SetOpen(false)
-            end
+            if element._onHide then element._onHide() end
+            if element.Open and type(element.SetOpen) == "function" then element:SetOpen(false) end
         end
     end
 
@@ -9861,24 +7568,18 @@ function Tab:Tabbox(opts)
         tween(page._button, { BackgroundTransparency = on and 0 or 1 }, duration)
         tween(page._label, { TextColor3 = on and Theme.Text or Theme.Muted }, duration)
         tween(page._bar, { BackgroundTransparency = on and 0 or 1 }, duration)
-        if page._icon then
-            tween(page._icon, { ImageColor3 = on and Theme.Accent or Theme.Muted }, duration)
-        end
+        if page._icon then tween(page._icon, { ImageColor3 = on and Theme.Accent or Theme.Muted }, duration) end
     end
 
     function tabbox:SelectTab(page)
         if type(page) == "string" or type(page) == "number" then
             local found
             for index, other in ipairs(tabbox.Tabs) do
-                if other.Title == page or index == page then
-                    found = other
-                end
+                if other.Title == page or index == page then found = other end
             end
             page = found
         end
-        if not page or page._destroyed or tabbox.Current == page then
-            return
-        end
+        if not page or page._destroyed or tabbox.Current == page then return end
         local previous = tabbox.Current
         if previous then
             closeOpen(previous)
@@ -9896,118 +7597,61 @@ function Tab:Tabbox(opts)
 
     function tabbox:AddTab(name, icon)
         local tabOpts = normalize(name, { Title = "Name" })
-        if icon ~= nil and tabOpts.Icon == nil then
-            tabOpts.Icon = icon
-        end
+        if icon ~= nil and tabOpts.Icon == nil then tabOpts.Icon = icon end
         local tabName = tabOpts.Name or ("Tab " .. (#tabbox.Tabs + 1))
         local button = create("TextButton", {
-            Size = UDim2.new(1, 0, 1, 0),
-            BackgroundColor3 = Theme.Surface2,
-            BackgroundTransparency = 1,
-            BorderSizePixel = 0,
-            Text = "",
-            AutoButtonColor = false,
-            LayoutOrder = #tabbox.Tabs + 1,
-            ZIndex = 2,
+            Size = UDim2.new(1, 0, 1, 0), BackgroundColor3 = Theme.Surface2, BackgroundTransparency = 1,
+            BorderSizePixel = 0, Text = "", AutoButtonColor = false, LayoutOrder = #tabbox.Tabs + 1, ZIndex = 2,
             Parent = strip,
         })
         local content = create("Frame", {
-            AnchorPoint = Vector2.new(0.5, 0.5),
-            Position = UDim2.fromScale(0.5, 0.5),
-            Size = UDim2.new(1, -12, 1, 0),
-            BackgroundTransparency = 1,
-            ZIndex = 2,
-            Parent = button,
+            AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.new(1, -12, 1, 0),
+            BackgroundTransparency = 1, ZIndex = 2, Parent = button,
         })
         create("UIListLayout", {
-            FillDirection = Enum.FillDirection.Horizontal,
-            HorizontalAlignment = Enum.HorizontalAlignment.Center,
-            VerticalAlignment = Enum.VerticalAlignment.Center,
-            SortOrder = Enum.SortOrder.LayoutOrder,
-            Padding = UDim.new(0, 6),
-            Parent = content,
+            FillDirection = Enum.FillDirection.Horizontal, HorizontalAlignment = Enum.HorizontalAlignment.Center,
+            VerticalAlignment = Enum.VerticalAlignment.Center, SortOrder = Enum.SortOrder.LayoutOrder,
+            Padding = UDim.new(0, 6), Parent = content,
         })
         local tabIcon
         if tabOpts.Icon then
             tabIcon = create("ImageLabel", {
-                Size = UDim2.fromOffset(13, 13),
-                BackgroundTransparency = 1,
-                ImageColor3 = Theme.Muted,
-                ScaleType = Enum.ScaleType.Fit,
-                LayoutOrder = 1,
-                ZIndex = 2,
-                Parent = content,
+                Size = UDim2.fromOffset(13, 13), BackgroundTransparency = 1, ImageColor3 = Theme.Muted,
+                ScaleType = Enum.ScaleType.Fit, LayoutOrder = 1, ZIndex = 2, Parent = content,
             })
             applyIcon(tabIcon, tabOpts.Icon)
         end
         local tabLabel = label({
-            Size = UDim2.new(0, 0, 1, 0),
-            AutomaticSize = Enum.AutomaticSize.X,
-            Text = tabName,
-            TextSize = 13,
-            FontFace = Fonts.Bold,
-            TextColor3 = Theme.Muted,
-            TextTruncate = Enum.TextTruncate.None,
-            LayoutOrder = 2,
-            ZIndex = 2,
-            Parent = content,
+            Size = UDim2.new(0, 0, 1, 0), AutomaticSize = Enum.AutomaticSize.X, Text = tabName, TextSize = 13,
+            FontFace = Fonts.Bold, TextColor3 = Theme.Muted, TextTruncate = Enum.TextTruncate.None, LayoutOrder = 2,
+            ZIndex = 2, Parent = content,
         })
         local bar = create("Frame", {
-            AnchorPoint = Vector2.new(0.5, 1),
-            Position = UDim2.fromScale(0.5, 1),
-            Size = UDim2.new(1, -16, 0, 2),
-            BackgroundColor3 = Theme.Accent,
-            BackgroundTransparency = 1,
-            BorderSizePixel = 0,
-            ZIndex = 3,
+            AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.fromScale(0.5, 1), Size = UDim2.new(1, -16, 0, 2),
+            BackgroundColor3 = Theme.Accent, BackgroundTransparency = 1, BorderSizePixel = 0, ZIndex = 3,
             Parent = button,
         })
         corner(bar, UDim.new(1, 0))
 
         local inner = create("Frame", {
-            Size = UDim2.new(1, 0, 0, 0),
-            AutomaticSize = Enum.AutomaticSize.Y,
-            BackgroundTransparency = 1,
-            Visible = false,
-            Parent = body,
+            Size = UDim2.new(1, 0, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, BackgroundTransparency = 1,
+            Visible = false, Parent = body,
         })
         Library._space(padding(inner, 0, 0, 6, 8), { 0, 0, 6, 8 })
         Library._space(create("UIListLayout", {
-            SortOrder = Enum.SortOrder.LayoutOrder,
-            Padding = UDim.new(0, 2),
-            Parent = inner,
+            SortOrder = Enum.SortOrder.LayoutOrder, Padding = UDim.new(0, 2), Parent = inner,
         }), 2)
 
         local page = setmetatable({
-            Name = tabbox.Name .. " › " .. tabName,
-            Title = tabName,
-            Window = window,
-            Parent = owner,
-            Tabbox = tabbox,
-            List = inner,
-            Frame = box,
-            _frame = box,
-            _order = 0,
-            _groupbox = true,
-            _metrics = METRICS.Row,
-            _items = {},
-            _userVisible = false,
-            _button = button,
-            _label = tabLabel,
-            _icon = tabIcon,
-            _bar = bar,
+            Name = tabbox.Name .. " › " .. tabName, Title = tabName, Window = window, Parent = owner, Tabbox = tabbox,
+            List = inner, Frame = box, _frame = box, _order = 0, _groupbox = true, _metrics = METRICS.Row,
+            _items = {}, _userVisible = false, _button = button, _label = tabLabel, _icon = tabIcon, _bar = bar,
         }, Tab)
         -- Search treats an unselected tab as folded: expanding it selects it.
-        function page:IsCollapsed()
-            return tabbox.Current ~= page
-        end
-        function page:Expand()
-            tabbox:SelectTab(page)
-        end
+        function page:IsCollapsed() return tabbox.Current ~= page end
+        function page:Expand() tabbox:SelectTab(page) end
         function page:Collapse() end
-        function page:Select()
-            tabbox:SelectTab(page)
-        end
+        function page:Select() tabbox:SelectTab(page) end
         function page:SetTitle(text)
             page.Title = tostring(text)
             page.Name = tabbox.Name .. " › " .. page.Title
@@ -10016,44 +7660,30 @@ function Tab:Tabbox(opts)
         function page:Destroy()
             for index = #page._items, 1, -1 do
                 local element = page._items[index]
-                if type(element.Destroy) == "function" then
-                    element:Destroy()
-                end
+                if type(element.Destroy) == "function" then element:Destroy() end
             end
             page._destroyed = true
             local at = table.find(tabbox.Tabs, page)
-            if at then
-                table.remove(tabbox.Tabs, at)
-            end
+            if at then table.remove(tabbox.Tabs, at) end
             at = table.find(owner._groupboxes, page)
-            if at then
-                table.remove(owner._groupboxes, at)
-            end
+            if at then table.remove(owner._groupboxes, at) end
             button:Destroy()
             inner:Destroy()
             relayoutButtons()
             if tabbox.Current == page then
                 tabbox.Current = nil
-                if tabbox.Tabs[1] then
-                    tabbox:SelectTab(tabbox.Tabs[1])
-                end
+                if tabbox.Tabs[1] then tabbox:SelectTab(tabbox.Tabs[1]) end
             end
             window._controlsDirty = true
         end
 
         button.MouseEnter:Connect(function()
-            if tabbox.Current ~= page then
-                tween(tabLabel, { TextColor3 = Theme.Text }, 0.15)
-            end
+            if tabbox.Current ~= page then tween(tabLabel, { TextColor3 = Theme.Text }, 0.15) end
         end)
         button.MouseLeave:Connect(function()
-            if tabbox.Current ~= page then
-                tween(tabLabel, { TextColor3 = Theme.Muted }, 0.15)
-            end
+            if tabbox.Current ~= page then tween(tabLabel, { TextColor3 = Theme.Muted }, 0.15) end
         end)
-        button.Activated:Connect(function()
-            tabbox:SelectTab(page)
-        end)
+        button.Activated:Connect(function() tabbox:SelectTab(page) end)
 
         table.insert(tabbox.Tabs, page)
         table.insert(owner._groupboxes, page)
@@ -10074,27 +7704,19 @@ function Tab:Tabbox(opts)
             page.Name = tabbox.Name .. " › " .. page.Title
         end
     end
-    function tabbox:IsVisible()
-        return tabbox._userVisible
-    end
+    function tabbox:IsVisible() return tabbox._userVisible end
     function tabbox:SetVisible(visible)
         visible = visible and true or false
-        if visible == tabbox._userVisible then
-            return
-        end
+        if visible == tabbox._userVisible then return end
         tabbox._userVisible = visible
         if tabbox.Current then
-            if not visible then
-                closeOpen(tabbox.Current)
-            end
+            if not visible then closeOpen(tabbox.Current) end
             tabbox.Current._userVisible = visible
         end
         box.Visible = visible
         window._controlsDirty = true
     end
-    if not tabbox._userVisible then
-        box.Visible = false
-    end
+    if not tabbox._userVisible then box.Visible = false end
     function tabbox:Destroy()
         for index = #tabbox.Tabs, 1, -1 do
             tabbox.Tabs[index]:Destroy()
@@ -10133,18 +7755,14 @@ function Tab:ButtonRow(opts)
     local frame = card(self, "Frame", boxHeight + (compact and 4 or 14), {})
     local inset = compact and 14 or 7
     local holder = create("Frame", {
-        Position = UDim2.fromOffset(inset, compact and 2 or 7),
-        Size = UDim2.new(1, -inset * 2, 0, boxHeight),
-        BackgroundTransparency = 1,
-        Parent = frame,
+        Position = UDim2.fromOffset(inset, compact and 2 or 7), Size = UDim2.new(1, -inset * 2, 0, boxHeight),
+        BackgroundTransparency = 1, Parent = frame,
     })
     local count = math.max(#specs, 1)
     local handle = { Buttons = {} }
     local names = {}
     for index, spec in ipairs(specs) do
-        if type(spec) == "string" then
-            spec = { Name = spec }
-        end
+        if type(spec) == "string" then spec = { Name = spec } end
         local text = spec.Name or spec.Title or "Button"
         table.insert(names, text)
         local button, text_ = softButton(holder, text, {
@@ -10164,9 +7782,7 @@ function Tab:ButtonRow(opts)
     end
     function handle:SetText(index, text)
         local entry = handle.Buttons[index]
-        if entry then
-            entry.Label.Text = tostring(text)
-        end
+        if entry then entry.Label.Text = tostring(text) end
     end
     return finishElement(self, { Name = table.concat(names, " "), Visible = not (type(opts) == "table" and opts.Visible == false) }, handle, frame, "ButtonRow")
 end
@@ -10179,45 +7795,27 @@ local function actionInput(tab, placeholder, buttonText, callback)
     local inset = metricsOf(tab).Compact and 14 or 7
     local box
     local button = buttonText and softButton(frame, buttonText, {
-        AnchorPoint = Vector2.new(1, 0),
-        Position = UDim2.new(1, -inset, 0, 2),
-        Size = UDim2.fromOffset(0, boxHeight),
+        AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -inset, 0, 2), Size = UDim2.fromOffset(0, boxHeight),
         AutomaticSize = Enum.AutomaticSize.X,
     }, function()
         safeCall(callback, box.Text)
     end)
     local holder = create("Frame", {
-        Position = UDim2.fromOffset(inset, 2),
-        Size = UDim2.new(1, -(inset * 2 + (button and 70 or 0)), 0, boxHeight),
-        BackgroundColor3 = Theme.Surface,
-        BorderSizePixel = 0,
-        Parent = frame,
+        Position = UDim2.fromOffset(inset, 2), Size = UDim2.new(1, -(inset * 2 + (button and 70 or 0)), 0, boxHeight),
+        BackgroundColor3 = Theme.Surface, BorderSizePixel = 0, Parent = frame,
     })
     corner(holder, UDim.new(0, 6))
     local holderStroke = stroke(holder)
     box = create("TextBox", {
-        Position = UDim2.fromOffset(8, 0),
-        Size = UDim2.new(1, -16, 1, 0),
-        BackgroundTransparency = 1,
-        Text = "",
-        PlaceholderText = placeholder,
-        PlaceholderColor3 = Theme.Muted,
-        TextColor3 = Theme.Text,
-        TextSize = 13,
-        FontFace = Fonts.Regular,
-        TextXAlignment = Enum.TextXAlignment.Center,
-        TextTruncate = Enum.TextTruncate.AtEnd,
-        ClearTextOnFocus = false,
-        Parent = holder,
+        Position = UDim2.fromOffset(8, 0), Size = UDim2.new(1, -16, 1, 0), BackgroundTransparency = 1, Text = "",
+        PlaceholderText = placeholder, PlaceholderColor3 = Theme.Muted, TextColor3 = Theme.Text, TextSize = 13,
+        FontFace = Fonts.Regular, TextXAlignment = Enum.TextXAlignment.Center, TextTruncate = Enum.TextTruncate.AtEnd,
+        ClearTextOnFocus = false, Parent = holder,
     })
-    box.Focused:Connect(function()
-        tween(holderStroke, { Color = Theme.StrokeHover }, 0.15)
-    end)
+    box.Focused:Connect(function() tween(holderStroke, { Color = Theme.StrokeHover }, 0.15) end)
     box.FocusLost:Connect(function(enterPressed)
         tween(holderStroke, { Color = Theme.Stroke }, 0.2)
-        if enterPressed and box.Text ~= "" then
-            safeCall(callback, box.Text)
-        end
+        if enterPressed and box.Text ~= "" then safeCall(callback, box.Text) end
     end)
     if button then
         local function fit()
@@ -10228,18 +7826,12 @@ local function actionInput(tab, placeholder, buttonText, callback)
         task.defer(fit)
     end
     return finishElement(tab, { Name = placeholder }, {
-        Get = function()
-            return box.Text
-        end,
-        Set = function(_, value)
-            box.Text = tostring(value or "")
-        end,
+        Get = function() return box.Text end,
+        Set = function(_, value) box.Text = tostring(value or "") end,
     }, frame, "ActionInput")
 end
 
-local function trim(text)
-    return (tostring(text or ""):match("^%s*(.-)%s*$"))
-end
+local function trim(text) return (tostring(text or ""):match("^%s*(.-)%s*$")) end
 
 -- An always-open single-pick list, for the config manager's saved configs.
 -- tagsOf(name) returns short markers drawn at the row's right edge.
@@ -10249,34 +7841,20 @@ local function pickList(tab, names, default, rows, tagsOf, onPick, onOpen)
     local frame = card(tab, "Frame", listHeight + 4, {})
     local inset = metricsOf(tab).Compact and 14 or 7
     local holder = create("Frame", {
-        Position = UDim2.fromOffset(inset, 2),
-        Size = UDim2.new(1, -inset * 2, 0, listHeight),
-        BackgroundColor3 = Theme.Background,
-        BorderSizePixel = 0,
-        ClipsDescendants = true,
-        Parent = frame,
+        Position = UDim2.fromOffset(inset, 2), Size = UDim2.new(1, -inset * 2, 0, listHeight),
+        BackgroundColor3 = Theme.Background, BorderSizePixel = 0, ClipsDescendants = true, Parent = frame,
     })
     corner(holder, UDim.new(0, 6))
     stroke(holder)
     local scroll = create("ScrollingFrame", {
-        Position = UDim2.fromOffset(4, 4),
-        Size = UDim2.new(1, -8, 1, -8),
-        BackgroundTransparency = 1,
-        BorderSizePixel = 0,
-        ScrollBarThickness = 3,
-        ScrollBarImageColor3 = Theme.Stroke,
-        CanvasSize = UDim2.new(),
-        AutomaticCanvasSize = Enum.AutomaticSize.Y,
-        Parent = holder,
+        Position = UDim2.fromOffset(4, 4), Size = UDim2.new(1, -8, 1, -8), BackgroundTransparency = 1,
+        BorderSizePixel = 0, ScrollBarThickness = 3, ScrollBarImageColor3 = Theme.Stroke, CanvasSize = UDim2.new(),
+        AutomaticCanvasSize = Enum.AutomaticSize.Y, Parent = holder,
     })
     create("UIListLayout", { SortOrder = Enum.SortOrder.LayoutOrder, Parent = scroll })
     local empty = label({
-        Size = UDim2.new(1, 0, 0, ROW),
-        Text = "no configs yet",
-        TextColor3 = Theme.Muted,
-        TextSize = 13,
-        TextXAlignment = Enum.TextXAlignment.Center,
-        Parent = holder,
+        Size = UDim2.new(1, 0, 0, ROW), Text = "no configs yet", TextColor3 = Theme.Muted, TextSize = 13,
+        TextXAlignment = Enum.TextXAlignment.Center, Parent = holder,
     })
     local selected, buttons = nil, {}
 
@@ -10293,9 +7871,7 @@ local function pickList(tab, names, default, rows, tagsOf, onPick, onOpen)
     end
 
     local function pick(name)
-        if selected == name then
-            return
-        end
+        if selected == name then return end
         selected = name
         paint()
         safeCall(onPick, name)
@@ -10309,40 +7885,22 @@ local function pickList(tab, names, default, rows, tagsOf, onPick, onOpen)
         buttons = {}
         for index, name in ipairs(list or {}) do
             local button = create("TextButton", {
-                Size = UDim2.new(1, -4, 0, ROW),
-                BackgroundColor3 = Theme.Accent,
-                BackgroundTransparency = 1,
-                Text = "",
-                AutoButtonColor = false,
-                LayoutOrder = index,
-                Parent = scroll,
+                Size = UDim2.new(1, -4, 0, ROW), BackgroundColor3 = Theme.Accent, BackgroundTransparency = 1,
+                Text = "", AutoButtonColor = false, LayoutOrder = index, Parent = scroll,
             })
             corner(button, UDim.new(0, 4))
             local bar = create("Frame", {
-                Position = UDim2.new(0, 0, 0.5, -6),
-                Size = UDim2.fromOffset(2, 12),
-                BackgroundColor3 = Theme.Accent,
-                BorderSizePixel = 0,
-                Visible = false,
-                Parent = button,
+                Position = UDim2.new(0, 0, 0.5, -6), Size = UDim2.fromOffset(2, 12), BackgroundColor3 = Theme.Accent,
+                BorderSizePixel = 0, Visible = false, Parent = button,
             })
             local text = label({
-                Position = UDim2.fromOffset(10, 0),
-                Size = UDim2.new(1, -18, 1, 0),
-                Text = name,
-                TextSize = 13,
-                TextTruncate = Enum.TextTruncate.AtEnd,
-                Parent = button,
+                Position = UDim2.fromOffset(10, 0), Size = UDim2.new(1, -18, 1, 0), Text = name, TextSize = 13,
+                TextTruncate = Enum.TextTruncate.AtEnd, Parent = button,
             })
             local tags = label({
-                AnchorPoint = Vector2.new(1, 0),
-                Position = UDim2.new(1, -8, 0, 0),
-                Size = UDim2.new(0, 0, 1, 0),
-                AutomaticSize = Enum.AutomaticSize.X,
-                TextColor3 = Theme.Muted,
-                TextSize = 12,
-                TextXAlignment = Enum.TextXAlignment.Right,
-                Parent = button,
+                AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -8, 0, 0), Size = UDim2.new(0, 0, 1, 0),
+                AutomaticSize = Enum.AutomaticSize.X, TextColor3 = Theme.Muted, TextSize = 12,
+                TextXAlignment = Enum.TextXAlignment.Right, Parent = button,
             })
             local lastClick = 0
             button.MouseButton1Click:Connect(function()
@@ -10356,32 +7914,20 @@ local function pickList(tab, names, default, rows, tagsOf, onPick, onOpen)
                 pick(name)
             end)
             button.MouseEnter:Connect(function()
-                if selected ~= name then
-                    tween(button, { BackgroundTransparency = 0.93 }, 0.1)
-                end
+                if selected ~= name then tween(button, { BackgroundTransparency = 0.93 }, 0.1) end
             end)
             button.MouseLeave:Connect(function()
-                if selected ~= name then
-                    tween(button, { BackgroundTransparency = 1 }, 0.15)
-                end
+                if selected ~= name then tween(button, { BackgroundTransparency = 1 }, 0.15) end
             end)
             buttons[name] = { Button = button, Label = text, Tags = tags, Bar = bar }
         end
-        if selected and not buttons[selected] then
-            pick(nil)
-        end
+        if selected and not buttons[selected] then pick(nil) end
         empty.Visible = next(buttons) == nil
         paint(true)
     end
-    function handle:Get()
-        return selected
-    end
-    function handle:Set(name)
-        pick(name and buttons[name] and name or nil)
-    end
-    function handle:Repaint()
-        paint(true)
-    end
+    function handle:Get() return selected end
+    function handle:Set(name) pick(name and buttons[name] and name or nil) end
+    function handle:Repaint() paint(true) end
     handle:Refresh(names)
     handle:Set(default)
     return finishElement(tab, { Name = "Configs" }, handle, frame, "PickList")
@@ -10389,9 +7935,7 @@ end
 
 -- Managers go in their own groupbox when added straight to a tab.
 local function managerHost(tab, opts, name, icon)
-    if tab._groupbox then
-        return tab
-    end
+    if tab._groupbox then return tab end
     local host = tab:Groupbox({ Name = opts.Name or name, Icon = opts.Icon or icon, Side = opts.Side })
     -- Library chrome, not a script feature: the feature list skips it.
     host._manager = true
@@ -10411,9 +7955,7 @@ function Tab:ConfigManager(opts)
 
     local autoToggle
     local function refreshStatus()
-        if not status then
-            return
-        end
+        if not status then return end
         local count = #window:ListConfigs()
         status:Set(("%d saved  ·  loaded: %s  ·  auto: %s"):format(count, window.LoadedConfig or "none", window:GetAutoload() or "none"))
         list:Repaint()
@@ -10425,9 +7967,7 @@ function Tab:ConfigManager(opts)
 
     local function pickedName()
         local name = list:Get()
-        if not name then
-            notify(false, "No config selected", "Pick one from the list first")
-        end
+        if not name then notify(false, "No config selected", "Pick one from the list first") end
         return name
     end
 
@@ -10436,17 +7976,11 @@ function Tab:ConfigManager(opts)
     local nameInput
     list = pickList(host, names, table.find(names, initial) and initial or nil, opts.Rows, function(name)
         local tags = {}
-        if name == window.LoadedConfig then
-            table.insert(tags, "loaded")
-        end
-        if name == window:GetAutoload() then
-            table.insert(tags, "auto")
-        end
+        if name == window.LoadedConfig then table.insert(tags, "loaded") end
+        if name == window:GetAutoload() then table.insert(tags, "auto") end
         return table.concat(tags, " · ")
     end, function(name)
-        if nameInput then
-            nameInput:Set(name or "")
-        end
+        if nameInput then nameInput:Set(name or "") end
         refreshStatus()
     end, function(name)
         manager:Load(name)
@@ -10465,9 +7999,7 @@ function Tab:ConfigManager(opts)
         { Name = "Refresh", Callback = function() manager:Refresh() end },
     })
     autoToggle = host:Toggle({
-        Name = "Auto Load Config",
-        Setting = true,
-        Desc = "Loads the selected config on launch",
+        Name = "Auto Load Config", Setting = true, Desc = "Loads the selected config on launch",
         Callback = function(value)
             local picked = list:Get()
             if not picked then
@@ -10488,20 +8020,13 @@ function Tab:ConfigManager(opts)
         { Name = "Reset", Style = "Danger", Callback = function() manager:Reset() end },
     })
     modeList = host:Dropdown({
-        Name = "Autoload mode",
-        Stacked = true,
-        Options = { "All accounts", "This account" },
-        Default = window:GetAutoloadMode() == "Account" and "This account" or "All accounts",
-        AllowNone = false,
-        Callback = function(choice)
-            manager:SetAutoloadMode(choice == "This account" and "Account" or "Global")
-        end,
+        Name = "Autoload mode", Stacked = true, Options = { "All accounts", "This account" },
+        Default = window:GetAutoloadMode() == "Account" and "This account" or "All accounts", AllowNone = false,
+        Callback = function(choice) manager:SetAutoloadMode(choice == "This account" and "Account" or "Global") end,
     })
     host:Divider({ Text = "share" })
     host:Button({ Name = "Copy code", Callback = function() manager:Export() end })
-    local codeInput = actionInput(host, "paste a config code...", nil, function(text)
-        manager:Import(text)
-    end)
+    local codeInput = actionInput(host, "paste a config code...", nil, function(text) manager:Import(text) end)
     host:Button({ Name = "Import code", Callback = function() manager:Import(codeInput:Get()) end })
 
     function manager:Refresh()
@@ -10540,9 +8065,7 @@ function Tab:ConfigManager(opts)
 
     function manager:Save(name)
         local typed = trim(nameInput:Get())
-        if not name and typed ~= "" and typed ~= list:Get() then
-            return manager:Create(typed)
-        end
+        if not name and typed ~= "" and typed ~= list:Get() then return manager:Create(typed) end
         name = name or list:Get()
         if not name then
             local typed = trim(nameInput:Get())
@@ -10563,9 +8086,7 @@ function Tab:ConfigManager(opts)
 
     function manager:Load(name)
         name = name or pickedName()
-        if not name then
-            return
-        end
+        if not name then return end
         local ok, err = window:LoadConfig(name)
         refreshStatus()
         notify(ok, ok and "Config loaded" or "Load failed", ok and name or tostring(err))
@@ -10573,23 +8094,15 @@ function Tab:ConfigManager(opts)
 
     function manager:Delete(name)
         name = name or pickedName()
-        if not name then
-            return
-        end
+        if not name then return end
         window:Confirm({
-            Title = "Delete config",
-            Content = "Remove " .. name .. "? This cannot be undone.",
-            Icon = "trash-2",
+            Title = "Delete config", Content = "Remove " .. name .. "? This cannot be undone.", Icon = "trash-2",
             ConfirmText = "Delete",
             Callback = function()
                 local ok, err = window:DeleteConfig(name)
                 if ok then
-                    if window:GetAutoload("Account") == name then
-                        window:SetAutoload(nil, "Account")
-                    end
-                    if window:GetAutoload("Global") == name then
-                        window:SetAutoload(nil, "Global")
-                    end
+                    if window:GetAutoload("Account") == name then window:SetAutoload(nil, "Account") end
+                    if window:GetAutoload("Global") == name then window:SetAutoload(nil, "Global") end
                     list:Set(nil, true)
                 end
                 manager:Refresh()
@@ -10600,9 +8113,7 @@ function Tab:ConfigManager(opts)
 
     function manager:Rename(name, newName)
         name = name or pickedName()
-        if not name then
-            return
-        end
+        if not name then return end
         newName = trim(newName)
         if newName == "" then
             notify(false, "Name the config", "Type the new name in the name box")
@@ -10624,8 +8135,7 @@ function Tab:ConfigManager(opts)
         window:Confirm({
             Title = "Reset settings",
             Content = "Put every setting back to its default and delete this script's folder? Saved configs, themes and autoload are removed for good.",
-            Icon = "rotate-ccw",
-            ConfirmText = "Reset",
+            Icon = "rotate-ccw", ConfirmText = "Reset",
             Callback = function()
                 window:ResetConfig()
                 local wiped = window:ClearWorkspace()
@@ -10641,9 +8151,7 @@ function Tab:ConfigManager(opts)
 
     function manager:SetAutoload(name)
         name = name or pickedName()
-        if not name then
-            return
-        end
+        if not name then return end
         local ok, err = window:SetAutoload(name)
         refreshStatus()
         notify(ok, ok and "Autoload set" or "Autoload failed", ok and name or tostring(err))
@@ -10662,9 +8170,7 @@ function Tab:ConfigManager(opts)
 
     function manager:ToggleAutoload(name)
         name = name or pickedName()
-        if not name then
-            return
-        end
+        if not name then return end
         if window:GetAutoload() == name then
             manager:ClearAutoload()
         else
@@ -10675,9 +8181,7 @@ function Tab:ConfigManager(opts)
     function manager:SetAutoloadMode(mode)
         local ok, err = window:SetAutoloadMode(mode)
         local label_ = mode == "Account" and "This account" or "All accounts"
-        if modeList:Get() ~= label_ then
-            modeList:Set(label_, true)
-        end
+        if modeList:Get() ~= label_ then modeList:Set(label_, true) end
         notify(ok ~= false, ok ~= false and "Autoload mode" or "Mode change failed", ok ~= false and label_ or tostring(err))
     end
 
@@ -10733,9 +8237,7 @@ function Tab:ConfigManager(opts)
             window:Confirm({
                 Title = "Different script",
                 Content = ("This config was made for %s. Import it anyway? Only matching settings are applied."):format(info.Folder),
-                Icon = "triangle-alert",
-                ConfirmText = "Import",
-                Callback = run,
+                Icon = "triangle-alert", ConfirmText = "Import", Callback = run,
             })
             return
         end
@@ -10745,9 +8247,7 @@ function Tab:ConfigManager(opts)
     local disconnect = window:OnConfigChanged(function()
         -- Configs can arrive from elsewhere, so the list is reread.
         manager:Refresh()
-        if window.LoadedConfig and list:Get() == nil then
-            list:Set(window.LoadedConfig, true)
-        end
+        if window.LoadedConfig and list:Get() == nil then list:Set(window.LoadedConfig, true) end
     end)
     status._listeners = status._listeners or {}
     table.insert(status._listeners, disconnect)
@@ -10772,9 +8272,7 @@ local function presetNames()
     end
     local extra = {}
     for name in pairs(Library.ThemePresets) do
-        if not seen[name] then
-            table.insert(extra, name)
-        end
+        if not seen[name] then table.insert(extra, name) end
     end
     table.sort(extra)
     for _, name in ipairs(extra) do
@@ -10806,17 +8304,13 @@ function Tab:ThemeManager(opts)
 
     local function pickedTheme()
         local name = themes:Get()
-        if not name then
-            notify(false, "No theme selected", "Pick one from the list first")
-        end
+        if not name then notify(false, "No theme selected", "Pick one from the list first") end
         return name
     end
 
     presets = host:Dropdown({
-        Name = "Preset",
-        Options = presetNames(),
-        Default = Library.ThemePresets[Library.ThemeName or ""] and Library.ThemeName or nil,
-        NoneText = "custom",
+        Name = "Preset", Options = presetNames(),
+        Default = Library.ThemePresets[Library.ThemeName or ""] and Library.ThemeName or nil, NoneText = "custom",
         AllowNone = false,
         Callback = function(name)
             if name then
@@ -10835,135 +8329,87 @@ function Tab:ThemeManager(opts)
     local labels = { None = "None", Snow = "Snow", Rain = "Rain", Ember = "Hell Fire", Sakura = "Sakura", Fireflies = "Fireflies", Matrix = "Matrix" }
     if window._backdrop and opts.Weather ~= false then
         weather = menu:Dropdown({
-            Name = "Weather",
-            Options = { "Snow", "Rain", "Hell Fire", "Sakura", "Fireflies", "Matrix", "None" },
-            Default = labels[window.Weather] or "None",
-            AllowNone = false,
+            Name = "Weather", Options = { "Snow", "Rain", "Hell Fire", "Sakura", "Fireflies", "Matrix", "None" },
+            Default = labels[window.Weather] or "None", AllowNone = false,
             Callback = function(name)
-                if name then
-                    window:SetWeather(name)
-                end
+                if name then window:SetWeather(name) end
             end,
         })
     end
     if window._backdrop and opts.Weather ~= false then
         weatherMode = menu:Dropdown({
-            Name = "Weather Mode",
-            Options = { "Screen", "UI" },
-            Default = window.WeatherMode,
-            AllowNone = false,
+            Name = "Weather Mode", Options = { "Screen", "UI" }, Default = window.WeatherMode, AllowNone = false,
             Callback = function(mode)
-                if mode then
-                    window:SetWeatherMode(mode)
-                end
+                if mode then window:SetWeatherMode(mode) end
             end,
         })
     end
     if window._backdrop and opts.Dim ~= false then
         dim = menu:Toggle({
-            Name = "Dim",
-            Default = window._backdropDim,
-            Callback = function(value)
-                window:SetDim(value)
-            end,
+            Name = "Dim", Default = window._backdropDim,
+            Callback = function(value) window:SetDim(value) end,
         })
     end
     if opts.Transparent ~= false then
         transparent = menu:Toggle({
-            Name = "Transparent",
-            Default = window.Transparent == true,
-            Callback = function(value)
-                window:SetTransparent(value)
-            end,
+            Name = "Transparent", Default = window.Transparent == true,
+            Callback = function(value) window:SetTransparent(value) end,
         })
     end
     if opts.DragSkeleton ~= false and opts.DragStyle ~= false then
         dragSkeleton = menu:Dropdown({
-            Name = "Drag Style",
-            Options = Library.DragStyles,
-            Default = window.DragStyle,
-            AllowNone = false,
+            Name = "Drag Style", Options = Library.DragStyles, Default = window.DragStyle, AllowNone = false,
             Callback = function(style)
-                if style then
-                    window:SetDragStyle(style)
-                end
+                if style then window:SetDragStyle(style) end
             end,
         })
     end
     if opts.IslandStyle ~= false then
         islandStyle = menu:Dropdown({
-            Name = "Dynamic Island",
-            Options = Library.IslandStyles,
-            Default = window.IslandStyle,
-            AllowNone = false,
+            Name = "Dynamic Island", Options = Library.IslandStyles, Default = window.IslandStyle, AllowNone = false,
             Callback = function(style)
-                if style then
-                    window:SetIslandStyle(style)
-                end
+                if style then window:SetIslandStyle(style) end
             end,
         })
     end
     if opts.AdaptiveSize ~= false then
         adaptive = menu:Toggle({
-            Name = "Adaptive Size",
-            Default = window:GetAdaptiveSize(),
-            Callback = function(value)
-                window:SetAdaptiveSize(value)
-            end,
+            Name = "Adaptive Size", Default = window:GetAdaptiveSize(),
+            Callback = function(value) window:SetAdaptiveSize(value) end,
         })
     end
     if opts.Scale ~= false then
         uiScale = menu:Slider({
-            Name = "UI Scale",
-            Min = 60,
-            Max = 150,
-            Increment = 5,
-            Default = math.floor(window:GetUIScale() * 100 + 0.5),
-            Suffix = "%",
+            Name = "UI Scale", Min = 60, Max = 150, Increment = 5,
+            Default = math.floor(window:GetUIScale() * 100 + 0.5), Suffix = "%",
             -- Rescaling mid-drag would move the slider out from under the
             -- pointer, so a drag applies on release.
             Callback = function(value)
-                if not (uiScale and uiScale.Dragging) then
-                    window:SetUIScale(value / 100)
-                end
+                if not (uiScale and uiScale.Dragging) then window:SetUIScale(value / 100) end
             end,
-            OnRelease = function(value)
-                window:SetUIScale(value / 100)
-            end,
+            OnRelease = function(value) window:SetUIScale(value / 100) end,
         })
     end
     if opts.Density ~= false then
         density = menu:Dropdown({
-            Name = "Density",
-            Options = { "Compact", "Default", "Comfortable" },
-            Default = Library.Density,
+            Name = "Density", Options = { "Compact", "Default", "Comfortable" }, Default = Library.Density,
             AllowNone = false,
             Callback = function(mode)
-                if mode then
-                    Library:SetDensity(mode)
-                end
+                if mode then Library:SetDensity(mode) end
             end,
         })
     end
     if opts.CornerRadius ~= false then
         cornerRadius = menu:Slider({
-            Name = "Corner Radius",
-            Min = 0,
-            Max = 20,
-            Increment = 1,
-            Default = Library:GetCornerRadius(),
+            Name = "Corner Radius", Min = 0, Max = 20, Increment = 1, Default = Library:GetCornerRadius(),
             Suffix = "px",
-            Callback = function(value)
-                Library:SetCornerRadius(value)
-            end,
+            Callback = function(value) Library:SetCornerRadius(value) end,
         })
     end
     if opts.Background ~= false then
         -- The dropdown shows listed images by name, "custom" for ids and links.
         backgroundLabel = function(source)
-            if source == nil or source == "" then
-                return "None"
-            end
+            if source == nil or source == "" then return "None" end
             return table.find(window:ListBackgrounds(), source) and source or nil
         end
         local function applyBackground(source, fromList)
@@ -10979,15 +8425,10 @@ function Tab:ThemeManager(opts)
         local options = window:ListBackgrounds()
         table.insert(options, 1, "None")
         background = menu:Dropdown({
-            Name = "Background",
-            Options = options,
-            Default = backgroundLabel(window.Background),
-            NoneText = "custom",
+            Name = "Background", Options = options, Default = backgroundLabel(window.Background), NoneText = "custom",
             AllowNone = false,
             Callback = function(name)
-                if name then
-                    applyBackground(name, true)
-                end
+                if name then applyBackground(name, true) end
             end,
         })
         backgroundInput = actionInput(menu, "image id or url", "Set", function(text)
@@ -10999,31 +8440,22 @@ function Tab:ThemeManager(opts)
             applyBackground(text)
         end)
         backgroundOpacity = menu:Slider({
-            Name = "Background Opacity",
-            Min = 0,
-            Max = 100,
-            Default = math.floor((1 - window.BackgroundTransparency) * 100 + 0.5),
-            Suffix = "%",
-            Callback = function(value)
-                window:SetBackgroundTransparency(1 - value / 100)
-            end,
+            Name = "Background Opacity", Min = 0, Max = 100,
+            Default = math.floor((1 - window.BackgroundTransparency) * 100 + 0.5), Suffix = "%",
+            Callback = function(value) window:SetBackgroundTransparency(1 - value / 100) end,
         })
     end
     local nameInput = actionInput(host, opts.Placeholder or "theme name", "Create", function(text)
         manager:Create(text)
     end)
     themes = host:Dropdown({
-        Name = "Theme",
-        Options = window:ListThemes(),
+        Name = "Theme", Options = window:ListThemes(),
         Default = (function()
             local current = window:GetDefaultTheme()
             return current and not Library.ThemePresets[current] and current or nil
         end)(),
-        EmptyText = "no themes",
-        NoneText = "select",
-        Callback = function()
-            refreshStatus()
-        end,
+        EmptyText = "no themes", NoneText = "select",
+        Callback = function() refreshStatus() end,
     })
     host:ButtonRow({
         { Name = "Save", Callback = function() manager:Save() end },
@@ -11067,34 +8499,24 @@ function Tab:ThemeManager(opts)
 
     function manager:Save(name)
         name = name or pickedTheme()
-        if not name then
-            return
-        end
+        if not name then return end
         local ok, err = window:SaveTheme(name)
         notify(ok, ok and "Theme saved" or "Save failed", ok and name or tostring(err))
     end
 
     function manager:Load(name)
         name = name or pickedTheme()
-        if not name then
-            return
-        end
+        if not name then return end
         local ok, err = window:LoadTheme(name)
-        if ok then
-            presets:Set(nil, true)
-        end
+        if ok then presets:Set(nil, true) end
         notify(ok ~= false, ok and "Theme loaded" or "Load failed", ok and name or tostring(err))
     end
 
     function manager:Delete(name)
         name = name or pickedTheme()
-        if not name then
-            return
-        end
+        if not name then return end
         window:Confirm({
-            Title = "Delete theme",
-            Content = "Remove " .. name .. "? This cannot be undone.",
-            Icon = "trash-2",
+            Title = "Delete theme", Content = "Remove " .. name .. "? This cannot be undone.", Icon = "trash-2",
             ConfirmText = "Delete",
             Callback = function()
                 local ok, err = window:DeleteTheme(name)
@@ -11119,10 +8541,7 @@ function Tab:ThemeManager(opts)
     if opts.Customize ~= false then
         host:Divider()
         local fields = opts.Colors or {
-            { "Accent", "Accent" },
-            { "Background", "Background" },
-            { "Surface2", "Surface" },
-            { "Text", "Text" },
+            { "Accent", "Accent" }, { "Background", "Background" }, { "Surface2", "Surface" }, { "Text", "Text" },
             { "Muted", "Muted text" },
         }
         for _, field in ipairs(fields) do
@@ -11130,15 +8549,12 @@ function Tab:ThemeManager(opts)
             local pending, scheduled = nil, false
             local picker
             picker = host:ColorPicker({
-                Name = title,
-                Default = Theme[key],
+                Name = title, Default = Theme[key],
                 Callback = function(color)
                     -- Dragging the picker fires every frame; repaint at most
                     -- a dozen times a second.
                     pending = color
-                    if scheduled then
-                        return
-                    end
+                    if scheduled then return end
                     scheduled = true
                     task.delay(0.08, function()
                         scheduled = false
@@ -11148,9 +8564,7 @@ function Tab:ThemeManager(opts)
                 end,
             })
             local syncColor = function()
-                if picker.Value ~= Theme[key] then
-                    picker:Set(Theme[key], true)
-                end
+                if picker.Value ~= Theme[key] then picker:Set(Theme[key], true) end
             end
             table.insert(Library._themeListeners, syncColor)
             table.insert(picker._listeners, function()
@@ -11180,9 +8594,7 @@ function Tab:ThemeManager(opts)
                 end
             end
             return {
-                Name = appliedName,
-                Colors = colors,
-                Weather = weather and window.Weather or nil,
+                Name = appliedName, Colors = colors, Weather = weather and window.Weather or nil,
                 WeatherMode = weatherMode and window.WeatherMode or nil,
                 -- if-expressions, not and/or: a switched-off value is false, not nil.
                 Dim = if dim then window._backdropDim == true else nil,
@@ -11200,21 +8612,15 @@ function Tab:ThemeManager(opts)
         end
 
         function look:Set(value)
-            if type(value) ~= "table" then
-                return
-            end
-            if type(value.Colors) == "table" then
-                Library:SetTheme(value.Colors)
-            end
+            if type(value) ~= "table" then return end
+            if type(value.Colors) == "table" then Library:SetTheme(value.Colors) end
             local name = type(value.Name) == "string" and value.Name or nil
             if name and Library.ThemePresets[name] then
                 Library.ThemeName = name
                 presets:Set(name, true)
                 themes:Set(nil, true)
             else
-                if name then
-                    Library.ThemeName = name
-                end
+                if name then Library.ThemeName = name end
                 presets:Set(nil, true)
                 themes:Set(name and table.find(window:ListThemes(), name) and name or nil, true)
             end
@@ -11295,27 +8701,19 @@ Tab.CreateThemeManager = Tab.ThemeManager
 local STATUS_HEIGHT = { Plain = 18, Row = 20, Badge = 24, Dot = 20, Bar = 34, Stat = 44 }
 
 -- Tone: a theme key, a Color3 or "#rrggbb".
-local function toneColor(tone)
-    return Library._color(tone) or Theme.Accent
-end
+local function toneColor(tone) return Library._color(tone) or Theme.Accent end
 
 local function formatNumber(value)
-    if value == math.floor(value) then
-        return tostring(math.floor(value))
-    end
+    if value == math.floor(value) then return tostring(math.floor(value)) end
     return string.format("%.1f", value)
 end
 
 local function parseFraction(value, max)
-    if type(value) == "number" and type(max) == "number" then
-        return value, max
-    end
+    if type(value) == "number" and type(max) == "number" then return value, max end
     if type(value) == "string" then
         local cleaned = (value:gsub(",", ""))
         local current, total = cleaned:match("^%s*(%-?[%d%.]+)%s*/%s*(%-?[%d%.]+)")
-        if current then
-            return tonumber(current), tonumber(total)
-        end
+        if current then return tonumber(current), tonumber(total) end
     end
     return nil, nil
 end
@@ -11334,41 +8732,28 @@ function Tab:Status(opts)
     frameStroke:SetAttribute("Hidden", true)
     local inset = compact and 14 or 2
     local holder = create("Frame", {
-        Position = UDim2.fromOffset(inset, pad),
-        Size = UDim2.new(1, -inset * 2, 0, height),
-        BackgroundTransparency = 1,
-        Parent = frame,
+        Position = UDim2.fromOffset(inset, pad), Size = UDim2.new(1, -inset * 2, 0, height),
+        BackgroundTransparency = 1, Parent = frame,
     })
 
     local handle = { Value = opts.Value, Max = opts.Max, Tone = opts.Tone or "Accent", Name = opts.Name or "", Color = opts.Color or opts.ValueColor }
     local keyLabel, valueLabel, chip, chipStroke, dot, pulse, fill
     local tinted = false
 
-    local function keyText()
-        return style == "Plain" and (handle.Name .. ":") or handle.Name
-    end
+    local function keyText() return style == "Plain" and (handle.Name .. ":") or handle.Name end
 
     if style == "Plain" then
         -- The value sits after the key and wraps beneath itself, growing the row.
         frame.AutomaticSize = Enum.AutomaticSize.Y
         holder.AutomaticSize = Enum.AutomaticSize.Y
         keyLabel = label({
-            Size = UDim2.new(0, 0, 0, height),
-            AutomaticSize = Enum.AutomaticSize.X,
-            TextSize = 14,
-            FontFace = Fonts.Regular,
-            TextColor3 = Theme.Text,
-            TextTransparency = 0.4,
-            TextTruncate = Enum.TextTruncate.None,
-            TextYAlignment = Enum.TextYAlignment.Top,
-            Parent = holder,
+            Size = UDim2.new(0, 0, 0, height), AutomaticSize = Enum.AutomaticSize.X, TextSize = 14,
+            FontFace = Fonts.Regular, TextColor3 = Theme.Text, TextTransparency = 0.4,
+            TextTruncate = Enum.TextTruncate.None, TextYAlignment = Enum.TextYAlignment.Top, Parent = holder,
         })
         valueLabel = label({
-            TextSize = 14,
-            TextColor3 = Theme.Text,
-            TextTruncate = Enum.TextTruncate.None,
-            TextYAlignment = Enum.TextYAlignment.Top,
-            Parent = holder,
+            TextSize = 14, TextColor3 = Theme.Text, TextTruncate = Enum.TextTruncate.None,
+            TextYAlignment = Enum.TextYAlignment.Top, Parent = holder,
         })
         local wrap = opts.Wrap ~= false
         local function place()
@@ -11392,48 +8777,32 @@ function Tab:Status(opts)
         end
     elseif style == "Stat" then
         keyLabel = label({
-            Position = UDim2.fromOffset(0, 1),
-            Size = UDim2.new(1, 0, 0, 16),
-            TextSize = 13,
-            TextColor3 = Theme.Text,
-            TextTransparency = 0.4,
-            Parent = holder,
+            Position = UDim2.fromOffset(0, 1), Size = UDim2.new(1, 0, 0, 16), TextSize = 13, TextColor3 = Theme.Text,
+            TextTransparency = 0.4, Parent = holder,
         })
         valueLabel = label({
-            Position = UDim2.fromOffset(0, 18),
-            Size = UDim2.new(1, 0, 0, 24),
-            TextSize = 20,
-            FontFace = Fonts.Bold,
-            TextColor3 = Theme.Text,
-            Parent = holder,
+            Position = UDim2.fromOffset(0, 18), Size = UDim2.new(1, 0, 0, 24), TextSize = 20, FontFace = Fonts.Bold,
+            TextColor3 = Theme.Text, Parent = holder,
         })
     else
         local keyX = 0
         if style == "Dot" then
             keyX = 18
             pulse = create("Frame", {
-                AnchorPoint = Vector2.new(0.5, 0.5),
-                Position = UDim2.new(0, 5, 0.5, 0),
-                Size = UDim2.fromOffset(8, 8),
-                BackgroundColor3 = toneColor(handle.Tone),
-                BackgroundTransparency = 0.4,
-                BorderSizePixel = 0,
-                Parent = holder,
+                AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0, 5, 0.5, 0),
+                Size = UDim2.fromOffset(8, 8), BackgroundColor3 = toneColor(handle.Tone),
+                BackgroundTransparency = 0.4, BorderSizePixel = 0, Parent = holder,
             })
             corner(pulse, UDim.new(1, 0))
             dot = create("Frame", {
-                AnchorPoint = Vector2.new(0.5, 0.5),
-                Position = UDim2.new(0, 5, 0.5, 0),
-                Size = UDim2.fromOffset(8, 8),
-                BackgroundColor3 = toneColor(handle.Tone),
-                BorderSizePixel = 0,
+                AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0, 5, 0.5, 0),
+                Size = UDim2.fromOffset(8, 8), BackgroundColor3 = toneColor(handle.Tone), BorderSizePixel = 0,
                 Parent = holder,
             })
             corner(dot, UDim.new(1, 0))
             if opts.Pulse ~= false then
                 TweenService:Create(pulse, TweenInfo.new(1.4, Enum.EasingStyle.Quad, Enum.EasingDirection.Out, -1), {
-                    Size = UDim2.fromOffset(20, 20),
-                    BackgroundTransparency = 1,
+                    Size = UDim2.fromOffset(20, 20), BackgroundTransparency = 1,
                 }):Play()
             else
                 pulse.Visible = false
@@ -11441,62 +8810,38 @@ function Tab:Status(opts)
         end
         local rowHeight = style == "Bar" and 18 or height
         keyLabel = label({
-            Position = UDim2.fromOffset(keyX, 0),
-            Size = UDim2.new(0.55, -keyX, 0, rowHeight),
-            TextSize = 14,
-            FontFace = Fonts.Regular,
-            TextColor3 = Theme.Text,
-            TextTransparency = 0.4,
-            Parent = holder,
+            Position = UDim2.fromOffset(keyX, 0), Size = UDim2.new(0.55, -keyX, 0, rowHeight), TextSize = 14,
+            FontFace = Fonts.Regular, TextColor3 = Theme.Text, TextTransparency = 0.4, Parent = holder,
         })
         if style == "Badge" then
             tinted = true
             chip = create("Frame", {
-                AnchorPoint = Vector2.new(1, 0.5),
-                Position = UDim2.new(1, 0, 0.5, 0),
-                Size = UDim2.fromOffset(0, 20),
-                AutomaticSize = Enum.AutomaticSize.X,
-                BackgroundColor3 = toneColor(handle.Tone),
-                BackgroundTransparency = 0.86,
-                BorderSizePixel = 0,
-                Parent = holder,
+                AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, 0, 0.5, 0), Size = UDim2.fromOffset(0, 20),
+                AutomaticSize = Enum.AutomaticSize.X, BackgroundColor3 = toneColor(handle.Tone),
+                BackgroundTransparency = 0.86, BorderSizePixel = 0, Parent = holder,
             })
             corner(chip, UDim.new(1, 0))
             chipStroke = stroke(chip, toneColor(handle.Tone), 0.6)
             padding(chip, 10, 10)
             valueLabel = label({
-                Size = UDim2.new(0, 0, 1, 0),
-                AutomaticSize = Enum.AutomaticSize.X,
-                TextSize = 14,
-                TextColor3 = toneColor(handle.Tone),
-                TextTruncate = Enum.TextTruncate.None,
-                Parent = chip,
+                Size = UDim2.new(0, 0, 1, 0), AutomaticSize = Enum.AutomaticSize.X, TextSize = 14,
+                TextColor3 = toneColor(handle.Tone), TextTruncate = Enum.TextTruncate.None, Parent = chip,
             })
         else
             valueLabel = label({
-                AnchorPoint = Vector2.new(1, 0),
-                Position = UDim2.new(1, 0, 0, 0),
-                Size = UDim2.new(0.45, 0, 0, rowHeight),
-                TextSize = 14,
-                TextColor3 = Theme.Text,
-                TextXAlignment = Enum.TextXAlignment.Right,
-                Parent = holder,
+                AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, 0, 0, 0),
+                Size = UDim2.new(0.45, 0, 0, rowHeight), TextSize = 14, TextColor3 = Theme.Text,
+                TextXAlignment = Enum.TextXAlignment.Right, Parent = holder,
             })
         end
         if style == "Bar" then
             local track = create("Frame", {
-                Position = UDim2.fromOffset(0, 24),
-                Size = UDim2.new(1, 0, 0, 5),
-                BackgroundColor3 = Theme.Surface3,
-                BorderSizePixel = 0,
-                ClipsDescendants = true,
-                Parent = holder,
+                Position = UDim2.fromOffset(0, 24), Size = UDim2.new(1, 0, 0, 5), BackgroundColor3 = Theme.Surface3,
+                BorderSizePixel = 0, ClipsDescendants = true, Parent = holder,
             })
             corner(track, UDim.new(1, 0))
             fill = create("Frame", {
-                Size = UDim2.new(0, 0, 1, 0),
-                BackgroundColor3 = toneColor(handle.Tone),
-                BorderSizePixel = 0,
+                Size = UDim2.new(0, 0, 1, 0), BackgroundColor3 = toneColor(handle.Tone), BorderSizePixel = 0,
                 Parent = track,
             })
             corner(fill, UDim.new(1, 0))
@@ -11540,9 +8885,7 @@ function Tab:Status(opts)
             tween(dot, { BackgroundColor3 = tone }, duration)
             tween(pulse, { BackgroundColor3 = tone }, 0)
         end
-        if fill then
-            tween(fill, { BackgroundColor3 = tone }, duration)
-        end
+        if fill then tween(fill, { BackgroundColor3 = tone }, duration) end
         -- A brief accent flash marks a changed value.
         if changed and animate and not tinted and opts.Flash ~= false then
             tween(valueLabel, { TextColor3 = Theme.Accent }, 0.08)
@@ -11558,21 +8901,15 @@ function Tab:Status(opts)
     valueLabel.RichText = true
     -- Theme tags in the text are baked to colours, so repaint on theme change.
     onTheme(holder, function()
-        if lastText ~= nil then
-            render(false)
-        end
+        if lastText ~= nil then render(false) end
     end)
 
     function handle:Set(value, max)
         handle.Value = value
-        if max ~= nil then
-            handle.Max = max
-        end
+        if max ~= nil then handle.Max = max end
         render(true)
     end
-    function handle:Get()
-        return handle.Value
-    end
+    function handle:Get() return handle.Value end
     function handle:SetTone(tone)
         handle.Tone = tone
         render(true)
@@ -11586,17 +8923,11 @@ function Tab:Status(opts)
         handle.Name = tostring(name)
         render(false)
     end
-    function handle:Text()
-        return valueLabel.Text
-    end
+    function handle:Text() return valueLabel.Text end
     -- The value's resting colour, for the copy pinned on the minimized island.
     function handle._shownColor()
-        if handle.Color ~= nil then
-            return Library._color(handle.Color) or Theme.Text
-        end
-        if style == "Badge" or style == "Dot" or style == "Bar" then
-            return toneColor(handle.Tone)
-        end
+        if handle.Color ~= nil then return Library._color(handle.Color) or Theme.Text end
+        if style == "Badge" or style == "Dot" or style == "Bar" then return toneColor(handle.Tone) end
         return Theme.Text
     end
 
@@ -11604,16 +8935,12 @@ function Tab:Status(opts)
     if type(opts.Update) == "function" then
         local rate = math.max(tonumber(opts.UpdateRate) or 1, 0.05)
         local running = true
-        table.insert(handle._listeners, function()
-            running = false
-        end)
+        table.insert(handle._listeners, function() running = false end)
         task.spawn(function()
             while running and frame.Parent do
                 local ok, value, extra = isolatedCall(opts.Update)
                 if ok then
-                    if value ~= nil then
-                        handle.Value = value
-                    end
+                    if value ~= nil then handle.Value = value end
                     if type(extra) == "number" then
                         handle.Max = extra
                     elseif type(extra) == "string" or typeof(extra) == "Color3" then
@@ -11626,17 +8953,13 @@ function Tab:Status(opts)
                 task.wait(rate)
             end
         end)
-        function handle:SetUpdateRate(seconds)
-            rate = math.max(tonumber(seconds) or rate, 0.05)
-        end
+        function handle:SetUpdateRate(seconds) rate = math.max(tonumber(seconds) or rate, 0.05) end
     end
     if opts.Pin then
         table.insert(window._pinned, handle)
         table.insert(handle._listeners, function()
             local index = table.find(window._pinned, handle)
-            if index then
-                table.remove(window._pinned, index)
-            end
+            if index then table.remove(window._pinned, index) end
         end)
     end
 
@@ -11649,9 +8972,7 @@ function Tab:Statuses(entries, shared)
     for index, entry in ipairs(entries or {}) do
         local entryOpts = type(entry) == "table" and table.clone(entry) or { Name = tostring(entry) }
         for key, value in pairs(shared or {}) do
-            if entryOpts[key] == nil then
-                entryOpts[key] = value
-            end
+            if entryOpts[key] == nil then entryOpts[key] = value end
         end
         local handle = self:Status(entryOpts)
         handles[entryOpts.Name or entryOpts.Title or index] = handle
@@ -11673,58 +8994,28 @@ function Tab:StatusList(opts)
     else
         padding(frame, 14, 14, 11, 12)
     end
-    create("UIListLayout", {
-        SortOrder = Enum.SortOrder.LayoutOrder,
-        Padding = UDim.new(0, 4),
-        Parent = frame,
-    })
+    create("UIListLayout", { SortOrder = Enum.SortOrder.LayoutOrder, Padding = UDim.new(0, 4), Parent = frame, })
     local heading = label({
-        Size = UDim2.new(1, 0, 0, 16),
-        Text = string.upper(tostring(opts.Name or "")),
-        TextSize = 12,
-        TextColor3 = Theme.Muted,
-        Visible = tostring(opts.Name or "") ~= "",
-        LayoutOrder = 1,
-        Parent = frame,
+        Size = UDim2.new(1, 0, 0, 16), Text = string.upper(tostring(opts.Name or "")), TextSize = 12,
+        TextColor3 = Theme.Muted, Visible = tostring(opts.Name or "") ~= "", LayoutOrder = 1, Parent = frame,
     })
     local scroller = create("ScrollingFrame", {
-        Size = UDim2.new(1, 0, 0, 0),
-        BackgroundTransparency = 1,
-        BorderSizePixel = 0,
-        ScrollBarThickness = 2,
-        ScrollBarImageColor3 = Theme.Accent,
-        ScrollBarImageTransparency = 0.4,
-        ScrollingDirection = Enum.ScrollingDirection.Y,
-        AutomaticCanvasSize = Enum.AutomaticSize.Y,
-        CanvasSize = UDim2.new(),
-        ScrollingEnabled = false,
-        LayoutOrder = 2,
-        Parent = frame,
+        Size = UDim2.new(1, 0, 0, 0), BackgroundTransparency = 1, BorderSizePixel = 0, ScrollBarThickness = 2,
+        ScrollBarImageColor3 = Theme.Accent, ScrollBarImageTransparency = 0.4,
+        ScrollingDirection = Enum.ScrollingDirection.Y, AutomaticCanvasSize = Enum.AutomaticSize.Y,
+        CanvasSize = UDim2.new(), ScrollingEnabled = false, LayoutOrder = 2, Parent = frame,
     })
     scroller:SetAttribute("NoDrag", true)
     local content = create("Frame", {
-        Size = UDim2.new(1, 0, 0, 0),
-        AutomaticSize = Enum.AutomaticSize.Y,
-        BackgroundTransparency = 1,
+        Size = UDim2.new(1, 0, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, BackgroundTransparency = 1,
         Parent = scroller,
     })
     local contentPadding = padding(content, 0, 0, 0, 0)
-    create("UIListLayout", {
-        SortOrder = Enum.SortOrder.LayoutOrder,
-        Padding = UDim.new(0, 2),
-        Parent = content,
-    })
+    create("UIListLayout", { SortOrder = Enum.SortOrder.LayoutOrder, Padding = UDim.new(0, 2), Parent = content, })
     local empty = label({
-        Size = UDim2.new(1, 0, 0, 24),
-        AutomaticSize = Enum.AutomaticSize.Y,
-        Text = tostring(opts.EmptyText or "Nothing yet"),
-        TextSize = 13,
-        LineHeight = 1.1,
-        FontFace = Fonts.Regular,
-        TextColor3 = Theme.Muted,
-        TextWrapped = true,
-        TextTruncate = Enum.TextTruncate.None,
-        LayoutOrder = 0,
+        Size = UDim2.new(1, 0, 0, 24), AutomaticSize = Enum.AutomaticSize.Y,
+        Text = tostring(opts.EmptyText or "Nothing yet"), TextSize = 13, LineHeight = 1.1, FontFace = Fonts.Regular,
+        TextColor3 = Theme.Muted, TextWrapped = true, TextTruncate = Enum.TextTruncate.None, LayoutOrder = 0,
         Parent = content,
     })
 
@@ -11734,9 +9025,7 @@ function Tab:StatusList(opts)
     -- Fits the list to its first MaxRows rows, measured, so wrapped rows count
     -- at their real height. Past MaxRows the list scrolls.
     local function fit()
-        if handle._destroyed then
-            return
-        end
+        if handle._destroyed then return end
         local scale = window.Scale.Scale
         local count = #rows
         local height = 0
@@ -11753,13 +9042,9 @@ function Tab:StatusList(opts)
         local scrolling = count > maxRows
         scroller.ScrollingEnabled = scrolling
         contentPadding.PaddingRight = UDim.new(0, scrolling and 8 or 0)
-        if scroller.Size.Y.Offset ~= height then
-            scroller.Size = UDim2.new(1, 0, 0, height)
-        end
+        if scroller.Size.Y.Offset ~= height then scroller.Size = UDim2.new(1, 0, 0, height) end
         local maxScroll = math.max(scroller.AbsoluteCanvasSize.Y - scroller.AbsoluteWindowSize.Y, 0) / scale
-        if scroller.CanvasPosition.Y > maxScroll then
-            scroller.CanvasPosition = Vector2.new(0, maxScroll)
-        end
+        if scroller.CanvasPosition.Y > maxScroll then scroller.CanvasPosition = Vector2.new(0, maxScroll) end
     end
 
     local function fitText(row)
@@ -11772,48 +9057,26 @@ function Tab:StatusList(opts)
 
     local function newRow(order)
         local holder = create("Frame", {
-            Size = UDim2.new(1, 0, 0, 0),
-            AutomaticSize = Enum.AutomaticSize.Y,
-            BackgroundTransparency = 1,
-            LayoutOrder = order,
-            Parent = content,
+            Size = UDim2.new(1, 0, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, BackgroundTransparency = 1,
+            LayoutOrder = order, Parent = content,
         })
         local row = {
             Frame = holder,
             Text = label({
-                Size = UDim2.new(1, 0, 0, 24),
-                AutomaticSize = Enum.AutomaticSize.Y,
-                Text = "",
-                TextSize = 13,
-                LineHeight = 1.1,
-                FontFace = Fonts.Regular,
-                TextColor3 = Theme.Muted,
-                TextWrapped = true,
-                TextTruncate = Enum.TextTruncate.None,
-                RichText = true,
-                Parent = holder,
+                Size = UDim2.new(1, 0, 0, 24), AutomaticSize = Enum.AutomaticSize.Y, Text = "", TextSize = 13,
+                LineHeight = 1.1, FontFace = Fonts.Regular, TextColor3 = Theme.Muted, TextWrapped = true,
+                TextTruncate = Enum.TextTruncate.None, RichText = true, Parent = holder,
             }),
             Value = label({
-                AnchorPoint = Vector2.new(1, 0),
-                Position = UDim2.new(1, 0, 0, 0),
-                Size = UDim2.new(0, 0, 0, 24),
-                AutomaticSize = Enum.AutomaticSize.X,
-                Text = "",
-                TextSize = 12,
-                FontFace = Fonts.Medium,
-                TextColor3 = Theme.Text,
-                RichText = true,
-                TextXAlignment = Enum.TextXAlignment.Right,
-                TextTruncate = Enum.TextTruncate.None,
-                Visible = false,
-                Parent = holder,
+                AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, 0, 0, 0), Size = UDim2.new(0, 0, 0, 24),
+                AutomaticSize = Enum.AutomaticSize.X, Text = "", TextSize = 12, FontFace = Fonts.Medium,
+                TextColor3 = Theme.Text, RichText = true, TextXAlignment = Enum.TextXAlignment.Right,
+                TextTruncate = Enum.TextTruncate.None, Visible = false, Parent = holder,
             }),
         }
         row.Connections = {
             holder:GetPropertyChangedSignal("AbsoluteSize"):Connect(fit),
-            row.Value:GetPropertyChangedSignal("AbsoluteSize"):Connect(function()
-                fitText(row)
-            end),
+            row.Value:GetPropertyChangedSignal("AbsoluteSize"):Connect(function() fitText(row) end),
         }
         return row
     end
@@ -11838,9 +9101,7 @@ function Tab:StatusList(opts)
     -- Tone tints the value, or the text when there is no value.
     local function paint(row, entry)
         local key = rowKey(entry)
-        if row.Key == key then
-            return
-        end
+        if row.Key == key then return end
         row.Key = key
         row.Text.Text = Library._rich(entry.Text)
         local tone = entry.Tone and Library._color(entry.Tone) or nil
@@ -11864,9 +9125,7 @@ function Tab:StatusList(opts)
     end
 
     function handle:Set(list)
-        if type(list) ~= "table" or handle._destroyed then
-            return
-        end
+        if type(list) ~= "table" or handle._destroyed then return end
         local nextRows, keys = {}, {}
         raw = {}
         for index, entry in ipairs(list) do
@@ -11876,9 +9135,7 @@ function Tab:StatusList(opts)
             keys[index] = rowKey(row)
         end
         local nextSignature = table.concat(keys, "\2") .. "#" .. #nextRows
-        if nextSignature == signature then
-            return
-        end
+        if nextSignature == signature then return end
         signature = nextSignature
         rows = nextRows
         for index, entry in ipairs(rows) do
@@ -11903,9 +9160,7 @@ function Tab:StatusList(opts)
         end
         return copy
     end
-    function handle:Clear()
-        handle:Set({})
-    end
+    function handle:Clear() handle:Set({}) end
     function handle:SetName(text)
         text = tostring(text or "")
         heading.Text = string.upper(text)
@@ -11914,9 +9169,7 @@ function Tab:StatusList(opts)
         handle._searchKey = string.lower(text)
     end
     local rate = math.max(tonumber(opts.UpdateRate) or 1, 0.05)
-    function handle:SetUpdateRate(seconds)
-        rate = math.max(tonumber(seconds) or rate, 0.05)
-    end
+    function handle:SetUpdateRate(seconds) rate = math.max(tonumber(seconds) or rate, 0.05) end
 
     -- Theme tags are baked into the text, so a theme change repaints the rows.
     onTheme(content, function()
@@ -11942,20 +9195,14 @@ function Tab:StatusList(opts)
     -- Refreshes only while someone can see it: window open and not minimized,
     -- its tab and sub tab showing, and neither it nor its groupbox hidden.
     local function onScreen()
-        if window._destroyed or not window.Open or window.Minimized or not handle._userVisible then
-            return false
-        end
+        if window._destroyed or not window.Open or window.Minimized or not handle._userVisible then return false end
         local page = self
         if page._groupbox then
-            if page._userVisible == false then
-                return false
-            end
+            if page._userVisible == false then return false end
             page = page.Parent
         end
         if page._isSubTab then
-            if page.Parent.CurrentSubTab ~= page then
-                return false
-            end
+            if page.Parent.CurrentSubTab ~= page then return false end
             page = page.Parent
         end
         return window.CurrentTab == page
@@ -11963,9 +9210,7 @@ function Tab:StatusList(opts)
 
     if type(opts.Update) == "function" then
         local alive = true
-        table.insert(handle._listeners, function()
-            alive = false
-        end)
+        table.insert(handle._listeners, function() alive = false end)
         task.defer(function()
             local first = true
             while alive and frame.Parent do
@@ -11973,9 +9218,7 @@ function Tab:StatusList(opts)
                     first = false
                     local ok, result = isolatedCall(opts.Update)
                     if ok then
-                        if result ~= nil then
-                            handle:Set(result)
-                        end
+                        if result ~= nil then handle:Set(result) end
                     else
                         warn("[OuroFlow] status list update error: " .. tostring(result))
                     end
@@ -12013,69 +9256,39 @@ function Tab:_mediaCard(opts, defaultHeight)
     local title, descLabel
     if hasHead then
         title = label({
-            Position = UDim2.fromOffset(14, titleTop),
-            Size = UDim2.new(1, -28, 0, metrics.TitleHeight),
-            Text = opts.Name,
-            TextSize = metrics.TextSize,
-            Parent = frame,
+            Position = UDim2.fromOffset(14, titleTop), Size = UDim2.new(1, -28, 0, metrics.TitleHeight),
+            Text = opts.Name, TextSize = metrics.TextSize, Parent = frame,
         })
         if opts.Desc then
             descLabel = label({
                 Position = UDim2.fromOffset(14, titleTop + metrics.TitleHeight + 1),
-                Size = UDim2.new(1, -28, 0, metrics.DescLine),
-                Text = opts.Desc,
-                TextSize = metrics.DescSize,
-                FontFace = Fonts.Regular,
-                TextColor3 = Theme.Muted,
-                Parent = frame,
+                Size = UDim2.new(1, -28, 0, metrics.DescLine), Text = opts.Desc, TextSize = metrics.DescSize,
+                FontFace = Fonts.Regular, TextColor3 = Theme.Muted, Parent = frame,
             })
         end
     end
     local media = create("Frame", {
-        Position = UDim2.fromOffset(inset, mediaTop),
-        Size = UDim2.new(1, -inset * 2, 0, mediaHeight),
-        BackgroundColor3 = Theme.Surface3,
-        BackgroundTransparency = 0.5,
-        BorderSizePixel = 0,
-        ClipsDescendants = true,
+        Position = UDim2.fromOffset(inset, mediaTop), Size = UDim2.new(1, -inset * 2, 0, mediaHeight),
+        BackgroundColor3 = Theme.Surface3, BackgroundTransparency = 0.5, BorderSizePixel = 0, ClipsDescendants = true,
         Parent = frame,
     })
     corner(media, UDim.new(0, 6))
     stroke(media, Theme.Stroke)
     local placeholder = create("ImageLabel", {
-        AnchorPoint = Vector2.new(0.5, 0.5),
-        Position = UDim2.fromScale(0.5, 0.5),
-        Size = UDim2.fromOffset(22, 22),
-        BackgroundTransparency = 1,
-        ImageColor3 = Theme.Muted,
-        ImageTransparency = 0.3,
-        ScaleType = Enum.ScaleType.Fit,
-        Parent = media,
+        AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(22, 22),
+        BackgroundTransparency = 1, ImageColor3 = Theme.Muted, ImageTransparency = 0.3,
+        ScaleType = Enum.ScaleType.Fit, Parent = media,
     })
     -- A caption over the bottom of the picture, on a dark fade.
     local captionHolder = create("Frame", {
-        AnchorPoint = Vector2.new(0, 1),
-        Position = UDim2.fromScale(0, 1),
-        Size = UDim2.new(1, 0, 0, 30),
-        BackgroundColor3 = Color3.new(0, 0, 0),
-        BackgroundTransparency = 0.35,
-        BorderSizePixel = 0,
-        Visible = false,
-        ZIndex = 3,
-        Parent = media,
+        AnchorPoint = Vector2.new(0, 1), Position = UDim2.fromScale(0, 1), Size = UDim2.new(1, 0, 0, 30),
+        BackgroundColor3 = Color3.new(0, 0, 0), BackgroundTransparency = 0.35, BorderSizePixel = 0, Visible = false,
+        ZIndex = 3, Parent = media,
     })
-    create("UIGradient", {
-        Rotation = 90,
-        Transparency = NumberSequence.new(1, 0),
-        Parent = captionHolder,
-    })
+    create("UIGradient", { Rotation = 90, Transparency = NumberSequence.new(1, 0), Parent = captionHolder, })
     local caption = label({
-        Position = UDim2.fromOffset(10, 8),
-        Size = UDim2.new(1, -20, 1, -10),
-        TextSize = 12,
-        TextColor3 = Color3.new(1, 1, 1),
-        ZIndex = 4,
-        Parent = captionHolder,
+        Position = UDim2.fromOffset(10, 8), Size = UDim2.new(1, -20, 1, -10), TextSize = 12,
+        TextColor3 = Color3.new(1, 1, 1), ZIndex = 4, Parent = captionHolder,
     })
     local function setCaption(text)
         text = text ~= nil and tostring(text) or ""
@@ -12084,13 +9297,8 @@ function Tab:_mediaCard(opts, defaultHeight)
     end
     setCaption(opts.Caption)
     return opts, {
-        Frame = frame,
-        Stroke = frameStroke,
-        Media = media,
-        Placeholder = placeholder,
-        Title = title,
-        Desc = descLabel,
-        SetCaption = setCaption,
+        Frame = frame, Stroke = frameStroke, Media = media, Placeholder = placeholder, Title = title,
+        Desc = descLabel, SetCaption = setCaption,
     }
 end
 
@@ -12102,23 +9310,15 @@ function Tab:Image(opts)
     applyIcon(parts.Placeholder, "image")
     -- Enum lookups throw on unknown names.
     local function scaleType(name, fallback)
-        local ok, value = pcall(function()
-            return Enum.ScaleType[tostring(name)]
-        end)
+        local ok, value = pcall(function() return Enum.ScaleType[tostring(name)] end)
         return ok and value or fallback
     end
     local image = create("ImageLabel", {
-        Size = UDim2.fromScale(1, 1),
-        BackgroundTransparency = 1,
-        ImageTransparency = 1,
-        ScaleType = scaleType(opts.ScaleType or "Crop", Enum.ScaleType.Crop),
-        ZIndex = 2,
-        Parent = media,
+        Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, ImageTransparency = 1,
+        ScaleType = scaleType(opts.ScaleType or "Crop", Enum.ScaleType.Crop), ZIndex = 2, Parent = media,
     })
     corner(image, UDim.new(0, 6))
-    if opts.Color then
-        image.ImageColor3 = opts.Color
-    end
+    if opts.Color then image.ImageColor3 = opts.Color end
 
     local handle = { Value = nil }
     local generation = 0
@@ -12146,9 +9346,7 @@ function Tab:Image(opts)
                 err = tostring(result)
             end
         end
-        if generation ~= current then
-            return false, "replaced by a newer image"
-        end
+        if generation ~= current then return false, "replaced by a newer image" end
         if not asset then
             warn("[OuroFlow] image: " .. tostring(err))
             return false, err
@@ -12170,31 +9368,19 @@ function Tab:Image(opts)
     end
     handle.Set = handle.SetImage
 
-    function handle:Get()
-        return handle.Value
-    end
+    function handle:Get() return handle.Value end
 
-    function handle:SetCaption(text)
-        parts.SetCaption(text)
-    end
+    function handle:SetCaption(text) parts.SetCaption(text) end
 
-    function handle:SetScaleType(name)
-        image.ScaleType = scaleType(name, image.ScaleType)
-    end
+    function handle:SetScaleType(name) image.ScaleType = scaleType(name, image.ScaleType) end
 
-    function handle:SetColor(color)
-        image.ImageColor3 = typeof(color) == "Color3" and color or Color3.new(1, 1, 1)
-    end
+    function handle:SetColor(color) image.ImageColor3 = typeof(color) == "Color3" and color or Color3.new(1, 1, 1) end
 
     function handle:SetTitle(text)
-        if parts.Title then
-            parts.Title.Text = tostring(text)
-        end
+        if parts.Title then parts.Title.Text = tostring(text) end
     end
 
-    if opts.Image ~= nil then
-        task.spawn(handle.SetImage, handle, opts.Image)
-    end
+    if opts.Image ~= nil then task.spawn(handle.SetImage, handle, opts.Image) end
     return finishElement(self, opts, handle, parts.Frame, "Image")
 end
 
@@ -12238,21 +9424,14 @@ function Tab:Table(opts)
     local title
     if hasHead then
         title = label({
-            Position = UDim2.fromOffset(14, titleTop),
-            Size = UDim2.new(1, -28, 0, metrics.TitleHeight),
-            Text = opts.Name,
-            TextSize = metrics.TextSize,
-            Parent = frame,
+            Position = UDim2.fromOffset(14, titleTop), Size = UDim2.new(1, -28, 0, metrics.TitleHeight),
+            Text = opts.Name, TextSize = metrics.TextSize, Parent = frame,
         })
         if opts.Desc then
             label({
                 Position = UDim2.fromOffset(14, titleTop + metrics.TitleHeight + 1),
-                Size = UDim2.new(1, -28, 0, metrics.DescLine),
-                Text = opts.Desc,
-                TextSize = metrics.DescSize,
-                FontFace = Fonts.Regular,
-                TextColor3 = Theme.Muted,
-                Parent = frame,
+                Size = UDim2.new(1, -28, 0, metrics.DescLine), Text = opts.Desc, TextSize = metrics.DescSize,
+                FontFace = Fonts.Regular, TextColor3 = Theme.Muted, Parent = frame,
             })
         end
     end
@@ -12262,11 +9441,8 @@ function Tab:Table(opts)
     local searchBox, searchCount
     if searchable then
         local holder = create("Frame", {
-            Position = UDim2.fromOffset(inset, searchTop),
-            Size = UDim2.new(1, -inset * 2, 0, searchHeight),
-            BackgroundColor3 = Theme.Surface,
-            BorderSizePixel = 0,
-            Parent = frame,
+            Position = UDim2.fromOffset(inset, searchTop), Size = UDim2.new(1, -inset * 2, 0, searchHeight),
+            BackgroundColor3 = Theme.Surface, BorderSizePixel = 0, Parent = frame,
         })
         holder:SetAttribute("NoDrag", true)
         corner(holder, UDim.new(0, 6))
@@ -12274,32 +9450,16 @@ function Tab:Table(opts)
         local iconHolder, searchIcon = glowIcon(holder, "search", Theme.Muted, UDim2.new(0, 9, 0.5, 0))
         iconHolder.Size = UDim2.fromOffset(13, 13)
         searchCount = label({
-            AnchorPoint = Vector2.new(1, 0),
-            Position = UDim2.new(1, -9, 0, 0),
-            Size = UDim2.new(0, 0, 1, 0),
-            AutomaticSize = Enum.AutomaticSize.X,
-            Text = "",
-            TextSize = 12,
-            FontFace = Fonts.Regular,
-            TextColor3 = Theme.Muted,
-            TextTruncate = Enum.TextTruncate.None,
-            Visible = false,
-            Parent = holder,
+            AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -9, 0, 0), Size = UDim2.new(0, 0, 1, 0),
+            AutomaticSize = Enum.AutomaticSize.X, Text = "", TextSize = 12, FontFace = Fonts.Regular,
+            TextColor3 = Theme.Muted, TextTruncate = Enum.TextTruncate.None, Visible = false, Parent = holder,
         })
         searchBox = create("TextBox", {
-            Position = UDim2.fromOffset(29, 0),
-            Size = UDim2.new(1, -90, 1, 0),
-            BackgroundTransparency = 1,
-            Text = "",
-            PlaceholderText = opts.SearchPlaceholder or "Search",
-            PlaceholderColor3 = Theme.Muted,
-            TextColor3 = Theme.Text,
-            TextSize = 12,
-            FontFace = Fonts.Regular,
-            TextXAlignment = Enum.TextXAlignment.Left,
-            TextTruncate = Enum.TextTruncate.AtEnd,
-            ClearTextOnFocus = false,
-            Parent = holder,
+            Position = UDim2.fromOffset(29, 0), Size = UDim2.new(1, -90, 1, 0), BackgroundTransparency = 1, Text = "",
+            PlaceholderText = opts.SearchPlaceholder or "Search", PlaceholderColor3 = Theme.Muted,
+            TextColor3 = Theme.Text, TextSize = 12, FontFace = Fonts.Regular,
+            TextXAlignment = Enum.TextXAlignment.Left, TextTruncate = Enum.TextTruncate.AtEnd,
+            ClearTextOnFocus = false, Parent = holder,
         })
         searchBox.Focused:Connect(function()
             tween(searchStroke, { Color = Theme.StrokeHover }, 0.15)
@@ -12312,80 +9472,45 @@ function Tab:Table(opts)
     end
 
     local grid = create("Frame", {
-        Position = UDim2.fromOffset(inset, gridTop),
-        Size = UDim2.new(1, -inset * 2, 0, headerHeight + rowHeight),
-        BackgroundColor3 = Theme.Surface,
-        BackgroundTransparency = 0.2,
-        BorderSizePixel = 0,
-        ClipsDescendants = true,
+        Position = UDim2.fromOffset(inset, gridTop), Size = UDim2.new(1, -inset * 2, 0, headerHeight + rowHeight),
+        BackgroundColor3 = Theme.Surface, BackgroundTransparency = 0.2, BorderSizePixel = 0, ClipsDescendants = true,
         Parent = frame,
     })
     corner(grid, UDim.new(0, 6))
     stroke(grid, Theme.Stroke)
     local header = create("Frame", {
-        Size = UDim2.new(1, 0, 0, headerHeight),
-        BackgroundColor3 = Theme.Surface3,
-        BackgroundTransparency = 0.45,
-        BorderSizePixel = 0,
-        Parent = grid,
+        Size = UDim2.new(1, 0, 0, headerHeight), BackgroundColor3 = Theme.Surface3, BackgroundTransparency = 0.45,
+        BorderSizePixel = 0, Parent = grid,
     })
     create("Frame", {
-        AnchorPoint = Vector2.new(0, 1),
-        Position = UDim2.fromScale(0, 1),
-        Size = UDim2.new(1, 0, 0, 1),
-        BackgroundColor3 = Theme.Stroke,
-        BorderSizePixel = 0,
-        Parent = header,
+        AnchorPoint = Vector2.new(0, 1), Position = UDim2.fromScale(0, 1), Size = UDim2.new(1, 0, 0, 1),
+        BackgroundColor3 = Theme.Stroke, BorderSizePixel = 0, Parent = header,
     })
     local body = create("ScrollingFrame", {
-        Position = UDim2.fromOffset(0, headerHeight),
-        Size = UDim2.new(1, 0, 1, -headerHeight),
-        BackgroundTransparency = 1,
-        BorderSizePixel = 0,
-        ScrollBarThickness = 2,
-        ScrollBarImageColor3 = Theme.Accent,
-        ScrollBarImageTransparency = 0.4,
-        ScrollingDirection = Enum.ScrollingDirection.Y,
-        AutomaticCanvasSize = Enum.AutomaticSize.Y,
-        CanvasSize = UDim2.new(),
-        Parent = grid,
+        Position = UDim2.fromOffset(0, headerHeight), Size = UDim2.new(1, 0, 1, -headerHeight),
+        BackgroundTransparency = 1, BorderSizePixel = 0, ScrollBarThickness = 2, ScrollBarImageColor3 = Theme.Accent,
+        ScrollBarImageTransparency = 0.4, ScrollingDirection = Enum.ScrollingDirection.Y,
+        AutomaticCanvasSize = Enum.AutomaticSize.Y, CanvasSize = UDim2.new(), Parent = grid,
     })
-    create("UIListLayout", {
-        SortOrder = Enum.SortOrder.LayoutOrder,
-        Parent = body,
-    })
+    create("UIListLayout", { SortOrder = Enum.SortOrder.LayoutOrder, Parent = body, })
     local empty = label({
-        Position = UDim2.fromOffset(0, headerHeight),
-        Size = UDim2.new(1, 0, 0, rowHeight),
-        Text = opts.EmptyText or "Nothing here yet",
-        TextSize = 12,
-        FontFace = Fonts.Regular,
-        TextColor3 = Theme.Muted,
-        TextXAlignment = Enum.TextXAlignment.Center,
-        Parent = grid,
+        Position = UDim2.fromOffset(0, headerHeight), Size = UDim2.new(1, 0, 0, rowHeight),
+        Text = opts.EmptyText or "Nothing here yet", TextSize = 12, FontFace = Fonts.Regular,
+        TextColor3 = Theme.Muted, TextXAlignment = Enum.TextXAlignment.Center, Parent = grid,
     })
     local addButton
     if canAdd then
         addButton = create("TextButton", {
-            AnchorPoint = Vector2.new(0, 1),
-            Position = UDim2.new(0, inset, 1, -bottom),
-            Size = UDim2.new(1, -inset * 2, 0, addHeight - 6),
-            BackgroundColor3 = Theme.Surface,
-            BorderSizePixel = 0,
-            AutoButtonColor = false,
-            Text = "",
-            Parent = frame,
+            AnchorPoint = Vector2.new(0, 1), Position = UDim2.new(0, inset, 1, -bottom),
+            Size = UDim2.new(1, -inset * 2, 0, addHeight - 6), BackgroundColor3 = Theme.Surface, BorderSizePixel = 0,
+            AutoButtonColor = false, Text = "", Parent = frame,
         })
         addButton:SetAttribute("NoDrag", true)
         corner(addButton, UDim.new(0, 6))
         local addStroke = stroke(addButton)
         local addLabel = label({
-            Size = UDim2.fromScale(1, 1),
-            Text = "+  " .. tostring(opts.AddText or "Add row"),
-            TextSize = 12,
-            TextColor3 = Theme.Muted,
-            TextXAlignment = Enum.TextXAlignment.Center,
-            Parent = addButton,
+            Size = UDim2.fromScale(1, 1), Text = "+  " .. tostring(opts.AddText or "Add row"), TextSize = 12,
+            TextColor3 = Theme.Muted, TextXAlignment = Enum.TextXAlignment.Center, Parent = addButton,
         })
         addButton.MouseEnter:Connect(function()
             tween(addLabel, { TextColor3 = Theme.Text }, 0.12)
@@ -12403,11 +9528,7 @@ function Tab:Table(opts)
     local pool = {}
     local sortKey, sortDescending = nil, false
     local shownHeight = nil
-    local MEDALS = {
-        Color3.fromRGB(245, 200, 90),
-        Color3.fromRGB(200, 206, 218),
-        Color3.fromRGB(214, 146, 96),
-    }
+    local MEDALS = { Color3.fromRGB(245, 200, 90), Color3.fromRGB(200, 206, 218), Color3.fromRGB(214, 146, 96), }
 
     local function alignment(column)
         local align = type(column.Align) == "string" and column.Align:lower() or nil
@@ -12447,21 +9568,15 @@ function Tab:Table(opts)
     end
 
     local function columnValue(row, column)
-        if column.Rank or column.Remove then
-            return nil
-        end
-        if row[1] ~= nil or column.Key == nil then
-            return row[column.Index]
-        end
+        if column.Rank or column.Remove then return nil end
+        if row[1] ~= nil or column.Key == nil then return row[column.Index] end
         return row[column.Key]
     end
 
     local function display(value, column, row)
         if type(column.Format) == "function" then
             local ok, text = pcall(column.Format, value, row)
-            if ok and text ~= nil then
-                return tostring(text)
-            end
+            if ok and text ~= nil then return tostring(text) end
         end
         if type(value) == "number" then
             local whole = value == math.floor(value)
@@ -12474,9 +9589,7 @@ function Tab:Table(opts)
             end
             return text
         end
-        if value == nil then
-            return ""
-        end
+        if value == nil then return "" end
         return tostring(value)
     end
 
@@ -12504,17 +9617,13 @@ function Tab:Table(opts)
                 local nx, ny = tonumber(x), tonumber(y)
                 if nx and ny then
                     if nx ~= ny then
-                        if sortDescending then
-                            return nx > ny
-                        end
+                        if sortDescending then return nx > ny end
                         return nx < ny
                     end
                 elseif x ~= nil and y ~= nil then
                     local sx, sy = string.lower(tostring(x)), string.lower(tostring(y))
                     if sx ~= sy then
-                        if sortDescending then
-                            return sx > sy
-                        end
+                        if sortDescending then return sx > sy end
                         return sx < sy
                     end
                 elseif x ~= y then
@@ -12528,9 +9637,7 @@ function Tab:Table(opts)
         for position, item in ipairs(list) do
             item.Rank = position
         end
-        if query == "" then
-            return list
-        end
+        if query == "" then return list end
         local shown = {}
         for _, item in ipairs(list) do
             for _, column in ipairs(columns) do
@@ -12573,19 +9680,13 @@ function Tab:Table(opts)
     local function closePicker()
         if picker then
             picker.Visible = false
-            if pickerSearch:IsFocused() then
-                pickerSearch:ReleaseFocus()
-            end
+            if pickerSearch:IsFocused() then pickerSearch:ReleaseFocus() end
         end
         pickerAnchor = nil
-        if window._closePopup == closePicker then
-            window._closePopup = nil
-        end
+        if window._closePopup == closePicker then window._closePopup = nil end
     end
     local function placePicker()
-        if not picker or not picker.Visible or not pickerAnchor then
-            return
-        end
+        if not picker or not picker.Visible or not pickerAnchor then return end
         if not pickerAnchor.Parent or not pickerAnchor:IsDescendantOf(frame) then
             closePicker()
             return
@@ -12597,34 +9698,22 @@ function Tab:Table(opts)
         local hostSize = host.AbsoluteSize / scale
         local width, height = picker.Size.X.Offset, picker.Size.Y.Offset
         local y = position.Y + size.Y + 4
-        if y + height > hostSize.Y - 8 and position.Y - 4 - height >= 8 then
-            y = position.Y - 4 - height
-        end
+        if y + height > hostSize.Y - 8 and position.Y - 4 - height >= 8 then y = position.Y - 4 - height end
         picker.Position = UDim2.fromOffset(math.clamp(position.X, 8, math.max(hostSize.X - width - 8, 8)), y)
     end
     local function openPicker(anchor, row, column)
-        if window._closePopup and window._closePopup ~= closePicker then
-            window._closePopup()
-        end
+        if window._closePopup and window._closePopup ~= closePicker then window._closePopup() end
         if not picker then
             picker = create("Frame", {
-                BackgroundColor3 = Theme.Surface2,
-                BorderSizePixel = 0,
-                ZIndex = 45,
-                Visible = false,
+                BackgroundColor3 = Theme.Surface2, BorderSizePixel = 0, ZIndex = 45, Visible = false,
             })
             picker:SetAttribute("NoDrag", true)
             corner(picker, UDim.new(0, 6))
             stroke(picker, Theme.Stroke)
             -- Search row, shown for Searchable columns.
             pickerSearchHolder = create("Frame", {
-                Position = UDim2.fromOffset(4, 4),
-                Size = UDim2.new(1, -8, 0, TOUCH and 28 or 24),
-                BackgroundColor3 = Theme.Surface,
-                BorderSizePixel = 0,
-                ZIndex = 46,
-                Visible = false,
-                Parent = picker,
+                Position = UDim2.fromOffset(4, 4), Size = UDim2.new(1, -8, 0, TOUCH and 28 or 24),
+                BackgroundColor3 = Theme.Surface, BorderSizePixel = 0, ZIndex = 46, Visible = false, Parent = picker,
             })
             corner(pickerSearchHolder, UDim.new(0, 4))
             local searchStroke = stroke(pickerSearchHolder)
@@ -12632,19 +9721,10 @@ function Tab:Table(opts)
             searchIconHolder.Size = UDim2.fromOffset(12, 12)
             searchIconHolder.ZIndex = 47
             pickerSearch = create("TextBox", {
-                Position = UDim2.fromOffset(26, 0),
-                Size = UDim2.new(1, -32, 1, 0),
-                BackgroundTransparency = 1,
-                Text = "",
-                PlaceholderText = "Search",
-                PlaceholderColor3 = Theme.Muted,
-                TextColor3 = Theme.Text,
-                TextSize = 12,
-                FontFace = Fonts.Regular,
-                TextXAlignment = Enum.TextXAlignment.Left,
-                TextTruncate = Enum.TextTruncate.AtEnd,
-                ClearTextOnFocus = false,
-                ZIndex = 47,
+                Position = UDim2.fromOffset(26, 0), Size = UDim2.new(1, -32, 1, 0), BackgroundTransparency = 1,
+                Text = "", PlaceholderText = "Search", PlaceholderColor3 = Theme.Muted, TextColor3 = Theme.Text,
+                TextSize = 12, FontFace = Fonts.Regular, TextXAlignment = Enum.TextXAlignment.Left,
+                TextTruncate = Enum.TextTruncate.AtEnd, ClearTextOnFocus = false, ZIndex = 47,
                 Parent = pickerSearchHolder,
             })
             pickerSearch.Focused:Connect(function()
@@ -12660,42 +9740,24 @@ function Tab:Table(opts)
                 end
             end)
             pickerSearch:GetPropertyChangedSignal("Text"):Connect(function()
-                if pickerFit then
-                    pickerFit()
-                end
+                if pickerFit then pickerFit() end
             end)
             pickerEmpty = label({
-                Size = UDim2.new(1, 0, 0, TOUCH and 28 or 24),
-                Text = "No matches",
-                TextSize = 12,
-                FontFace = Fonts.Regular,
-                TextColor3 = Theme.Muted,
-                TextXAlignment = Enum.TextXAlignment.Center,
-                ZIndex = 47,
-                Visible = false,
-                Parent = picker,
+                Size = UDim2.new(1, 0, 0, TOUCH and 28 or 24), Text = "No matches", TextSize = 12,
+                FontFace = Fonts.Regular, TextColor3 = Theme.Muted, TextXAlignment = Enum.TextXAlignment.Center,
+                ZIndex = 47, Visible = false, Parent = picker,
             })
             pickerList = create("ScrollingFrame", {
-                Size = UDim2.fromScale(1, 1),
-                BackgroundTransparency = 1,
-                BorderSizePixel = 0,
-                ScrollBarThickness = 2,
-                ScrollBarImageColor3 = Theme.Accent,
-                ScrollingDirection = Enum.ScrollingDirection.Y,
-                CanvasSize = UDim2.new(),
-                ZIndex = 45,
-                Parent = picker,
+                Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, BorderSizePixel = 0, ScrollBarThickness = 2,
+                ScrollBarImageColor3 = Theme.Accent, ScrollingDirection = Enum.ScrollingDirection.Y,
+                CanvasSize = UDim2.new(), ZIndex = 45, Parent = picker,
             })
             padding(pickerList, 4, 4, 4, 4)
             pickerList:GetPropertyChangedSignal("CanvasPosition"):Connect(function()
-                if pickerRender and picker.Visible then
-                    pickerRender()
-                end
+                if pickerRender and picker.Visible then pickerRender() end
             end)
             window:_listen("Began", function(input)
-                if not picker.Visible then
-                    return
-                end
+                if not picker.Visible then return end
                 if input.KeyCode == Enum.KeyCode.Escape then
                     closePicker()
                 elseif isPress(input) and not pointInside(pointerPosition(), picker) then
@@ -12736,36 +9798,22 @@ function Tab:Table(opts)
         local function poolEntry()
             local entry = { Selected = false, Option = nil }
             local button = create("TextButton", {
-                Size = UDim2.new(1, 0, 0, itemHeight),
-                BackgroundColor3 = Theme.Surface3,
-                BackgroundTransparency = 1,
-                BorderSizePixel = 0,
-                AutoButtonColor = false,
-                Text = "",
-                ZIndex = 46,
-                Visible = false,
+                Size = UDim2.new(1, 0, 0, itemHeight), BackgroundColor3 = Theme.Surface3, BackgroundTransparency = 1,
+                BorderSizePixel = 0, AutoButtonColor = false, Text = "", ZIndex = 46, Visible = false,
                 Parent = pickerList,
             })
             corner(button, UDim.new(0, 4))
             entry.Button = button
             entry.Label = label({
-                Position = UDim2.fromOffset(8, 0),
-                Size = UDim2.new(1, -16, 1, 0),
-                TextSize = 12,
-                FontFace = Fonts.Regular,
-                ZIndex = 47,
-                Parent = button,
+                Position = UDim2.fromOffset(8, 0), Size = UDim2.new(1, -16, 1, 0), TextSize = 12,
+                FontFace = Fonts.Regular, ZIndex = 47, Parent = button,
             })
-            button.MouseEnter:Connect(function()
-                tween(button, { BackgroundTransparency = 0.25 }, 0.1)
-            end)
+            button.MouseEnter:Connect(function() tween(button, { BackgroundTransparency = 0.25 }, 0.1) end)
             button.MouseLeave:Connect(function()
                 tween(button, { BackgroundTransparency = entry.Selected and 0.4 or 1 }, 0.2)
             end)
             button.MouseButton1Click:Connect(function()
-                if entry.Option ~= nil and pickerPick then
-                    pickerPick(entry.Option)
-                end
+                if entry.Option ~= nil and pickerPick then pickerPick(entry.Option) end
             end)
             return entry
         end
@@ -12818,9 +9866,7 @@ function Tab:Table(opts)
                         key = string.lower(tostring(option))
                         keys[option] = key
                     end
-                    if string.find(key, query, 1, true) then
-                        table.insert(pickerShown, option)
-                    end
+                    if string.find(key, query, 1, true) then table.insert(pickerShown, option) end
                 end
             end
             local count = #pickerShown
@@ -12844,22 +9890,15 @@ function Tab:Table(opts)
         placePicker()
         if searchable and not TOUCH then
             task.defer(function()
-                if picker.Visible and pickerAnchor == anchor then
-                    pickerSearch:CaptureFocus()
-                end
+                if picker.Visible and pickerAnchor == anchor then pickerSearch:CaptureFocus() end
             end)
         end
     end
 
     local function editorBox(cell)
         local box = create("Frame", {
-            AnchorPoint = Vector2.new(0, 0.5),
-            Position = UDim2.fromScale(0, 0.5),
-            Size = UDim2.new(1, -6, 1, -6),
-            BackgroundColor3 = Theme.Surface,
-            BackgroundTransparency = 0.15,
-            BorderSizePixel = 0,
-            Parent = cell,
+            AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.fromScale(0, 0.5), Size = UDim2.new(1, -6, 1, -6),
+            BackgroundColor3 = Theme.Surface, BackgroundTransparency = 0.15, BorderSizePixel = 0, Parent = cell,
         })
         box:SetAttribute("NoDrag", true)
         corner(box, UDim.new(0, 4))
@@ -12873,22 +9912,15 @@ function Tab:Table(opts)
             local anchorX = align == Enum.TextXAlignment.Right and 1 or (align == Enum.TextXAlignment.Center and 0.5 or 0)
             local switch = create("TextButton", {
                 AnchorPoint = Vector2.new(anchorX, 0.5),
-                Position = UDim2.new(anchorX, anchorX == 1 and -6 or 0, 0.5, 0),
-                Size = UDim2.fromOffset(28, 16),
-                BackgroundColor3 = Theme.Surface3,
-                BorderSizePixel = 0,
-                AutoButtonColor = false,
-                Text = "",
+                Position = UDim2.new(anchorX, anchorX == 1 and -6 or 0, 0.5, 0), Size = UDim2.fromOffset(28, 16),
+                BackgroundColor3 = Theme.Surface3, BorderSizePixel = 0, AutoButtonColor = false, Text = "",
                 Parent = cell,
             })
             switch:SetAttribute("NoDrag", true)
             corner(switch, UDim.new(1, 0))
             local knob = create("Frame", {
-                AnchorPoint = Vector2.new(0, 0.5),
-                Position = UDim2.new(0, 2, 0.5, 0),
-                Size = UDim2.fromOffset(12, 12),
-                BackgroundColor3 = Color3.new(1, 1, 1),
-                BorderSizePixel = 0,
+                AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, 2, 0.5, 0),
+                Size = UDim2.fromOffset(12, 12), BackgroundColor3 = Color3.new(1, 1, 1), BorderSizePixel = 0,
                 Parent = switch,
             })
             corner(knob, UDim.new(1, 0))
@@ -12903,27 +9935,17 @@ function Tab:Table(opts)
         elseif kind == "dropdown" then
             local box = editorBox(cell)
             local chip = create("TextButton", {
-                Size = UDim2.fromScale(1, 1),
-                BackgroundTransparency = 1,
-                AutoButtonColor = false,
-                Text = "",
+                Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, AutoButtonColor = false, Text = "",
                 Parent = box,
             })
             local valueLabel = label({
-                Position = UDim2.fromOffset(6, 0),
-                Size = UDim2.new(1, -24, 1, 0),
-                TextSize = textSize - 1,
-                FontFace = Fonts.Regular,
-                Parent = chip,
+                Position = UDim2.fromOffset(6, 0), Size = UDim2.new(1, -24, 1, 0), TextSize = textSize - 1,
+                FontFace = Fonts.Regular, Parent = chip,
             })
             local arrow = create("ImageLabel", {
-                AnchorPoint = Vector2.new(1, 0.5),
-                Position = UDim2.new(1, -5, 0.5, 0),
-                Size = UDim2.fromOffset(10, 10),
-                BackgroundTransparency = 1,
-                ImageColor3 = Theme.Muted,
-                ScaleType = Enum.ScaleType.Fit,
-                Parent = chip,
+                AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -5, 0.5, 0),
+                Size = UDim2.fromOffset(10, 10), BackgroundTransparency = 1, ImageColor3 = Theme.Muted,
+                ScaleType = Enum.ScaleType.Fit, Parent = chip,
             })
             applyIcon(arrow, "chevron-down")
             chip.MouseButton1Click:Connect(function()
@@ -12940,19 +9962,10 @@ function Tab:Table(opts)
         local numeric = kind == "number"
         local box, boxStroke = editorBox(cell)
         local input = create("TextBox", {
-            Position = UDim2.fromOffset(6, 0),
-            Size = UDim2.new(1, -12, 1, 0),
-            BackgroundTransparency = 1,
-            Text = "",
-            PlaceholderText = column.Placeholder or "",
-            PlaceholderColor3 = Theme.Muted,
-            TextColor3 = Theme.Text,
-            TextSize = textSize - 1,
-            FontFace = Fonts.Regular,
-            TextXAlignment = alignment(column),
-            TextTruncate = Enum.TextTruncate.AtEnd,
-            ClearTextOnFocus = false,
-            Parent = box,
+            Position = UDim2.fromOffset(6, 0), Size = UDim2.new(1, -12, 1, 0), BackgroundTransparency = 1, Text = "",
+            PlaceholderText = column.Placeholder or "", PlaceholderColor3 = Theme.Muted, TextColor3 = Theme.Text,
+            TextSize = textSize - 1, FontFace = Fonts.Regular, TextXAlignment = alignment(column),
+            TextTruncate = Enum.TextTruncate.AtEnd, ClearTextOnFocus = false, Parent = box,
         })
         local editing = nil
         input.Focused:Connect(function()
@@ -12967,9 +9980,7 @@ function Tab:Table(opts)
             tween(boxStroke, { Color = Theme.Stroke }, 0.2)
             local row = editing
             editing = nil
-            if not row then
-                return
-            end
+            if not row then return end
             local value = input.Text
             if numeric then
                 value = Library._parseAmount(value)
@@ -12977,9 +9988,7 @@ function Tab:Table(opts)
                     handle:_redraw()
                     return
                 end
-                if column.Integer then
-                    value = math.floor(value + 0.5)
-                end
+                if column.Integer then value = math.floor(value + 0.5) end
                 value = math.clamp(value, tonumber(column.Min) or -math.huge, tonumber(column.Max) or math.huge)
             end
             if value ~= columnValue(row, column) then
@@ -12994,22 +10003,14 @@ function Tab:Table(opts)
 
     local function makeRemove(entry, cell)
         local button = create("ImageButton", {
-            AnchorPoint = Vector2.new(0.5, 0.5),
-            Position = UDim2.fromScale(0.5, 0.5),
-            Size = UDim2.fromOffset(14, 14),
-            BackgroundTransparency = 1,
-            ImageColor3 = Theme.Muted,
-            ScaleType = Enum.ScaleType.Fit,
-            Parent = cell,
+            AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5),
+            Size = UDim2.fromOffset(14, 14), BackgroundTransparency = 1, ImageColor3 = Theme.Muted,
+            ScaleType = Enum.ScaleType.Fit, Parent = cell,
         })
         button:SetAttribute("NoDrag", true)
         applyIcon(button, "x")
-        button.MouseEnter:Connect(function()
-            tween(button, { ImageColor3 = Theme.Error }, 0.12)
-        end)
-        button.MouseLeave:Connect(function()
-            tween(button, { ImageColor3 = Theme.Muted }, 0.2)
-        end)
+        button.MouseEnter:Connect(function() tween(button, { ImageColor3 = Theme.Error }, 0.12) end)
+        button.MouseLeave:Connect(function() tween(button, { ImageColor3 = Theme.Muted }, 0.2) end)
         button.MouseButton1Click:Connect(function()
             local index = entry.Index
             if index and entry.Data and handle.Rows[index] == entry.Data then
@@ -13039,67 +10040,43 @@ function Tab:Table(opts)
 
     local function newRow()
         local rowFrame = create("TextButton", {
-            Size = UDim2.new(1, 0, 0, rowHeight),
-            BackgroundColor3 = Theme.Surface3,
-            BackgroundTransparency = 1,
-            BorderSizePixel = 0,
-            AutoButtonColor = false,
-            Text = "",
-            Parent = body,
+            Size = UDim2.new(1, 0, 0, rowHeight), BackgroundColor3 = Theme.Surface3, BackgroundTransparency = 1,
+            BorderSizePixel = 0, AutoButtonColor = false, Text = "", Parent = body,
         })
         -- The accent bar on a highlighted row sits beside the cells, outside
         -- their layout.
         local marker = create("Frame", {
-            Position = UDim2.new(0, 3, 0.5, 0),
-            AnchorPoint = Vector2.new(0, 0.5),
-            Size = UDim2.new(0, 2, 1, -10),
-            BackgroundColor3 = Theme.Accent,
-            BackgroundTransparency = 1,
-            BorderSizePixel = 0,
-            Parent = rowFrame,
+            Position = UDim2.new(0, 3, 0.5, 0), AnchorPoint = Vector2.new(0, 0.5), Size = UDim2.new(0, 2, 1, -10),
+            BackgroundColor3 = Theme.Accent, BackgroundTransparency = 1, BorderSizePixel = 0, Parent = rowFrame,
         })
         corner(marker, UDim.new(1, 0))
         local cellsFrame = create("Frame", {
-            Size = UDim2.fromScale(1, 1),
-            BackgroundTransparency = 1,
-            Parent = rowFrame,
+            Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Parent = rowFrame,
         })
         padding(cellsFrame, 10, 10)
         create("UIListLayout", {
-            FillDirection = Enum.FillDirection.Horizontal,
-            VerticalAlignment = Enum.VerticalAlignment.Center,
-            SortOrder = Enum.SortOrder.LayoutOrder,
-            Parent = cellsFrame,
+            FillDirection = Enum.FillDirection.Horizontal, VerticalAlignment = Enum.VerticalAlignment.Center,
+            SortOrder = Enum.SortOrder.LayoutOrder, Parent = cellsFrame,
         })
         local entry = { Frame = rowFrame, Marker = marker, Cells = {}, Hover = false, Highlighted = false, Rest = 1, Data = nil, Index = 0 }
         for order, column in ipairs(columns) do
             local cell = create("Frame", {
-                Size = UDim2.new(column.UDim.Scale, column.UDim.Offset, 1, 0),
-                BackgroundTransparency = 1,
-                LayoutOrder = order,
-                Parent = cellsFrame,
+                Size = UDim2.new(column.UDim.Scale, column.UDim.Offset, 1, 0), BackgroundTransparency = 1,
+                LayoutOrder = order, Parent = cellsFrame,
             })
             local text = label({
-                Size = UDim2.new(1, -6, 1, 0),
-                TextSize = textSize,
-                FontFace = column.Rank and Fonts.Bold or Fonts.Regular,
-                TextColor3 = Theme.Text,
-                TextXAlignment = alignment(column),
-                RichText = not column.Rank,
-                Parent = cell,
+                Size = UDim2.new(1, -6, 1, 0), TextSize = textSize,
+                FontFace = column.Rank and Fonts.Bold or Fonts.Regular, TextColor3 = Theme.Text,
+                TextXAlignment = alignment(column), RichText = not column.Rank, Parent = cell,
             })
             local badge
             if column.Rank then
                 text.Size = UDim2.fromScale(1, 1)
                 text.TextXAlignment = Enum.TextXAlignment.Center
                 badge = create("Frame", {
-                    AnchorPoint = Vector2.new(0.5, 0.5),
-                    Position = UDim2.fromScale(0.5, 0.5),
-                    Size = UDim2.fromOffset(rowHeight - 8, rowHeight - 8),
-                    BackgroundTransparency = 1,
-                    BorderSizePixel = 0,
-                    ZIndex = 0,
-                    Parent = cell,
+                    AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5),
+                    Size = UDim2.fromOffset(rowHeight - 8, rowHeight - 8), BackgroundTransparency = 1,
+                    BorderSizePixel = 0, ZIndex = 0, Parent = cell,
                 })
                 corner(badge, UDim.new(1, 0))
             end
@@ -13113,9 +10090,7 @@ function Tab:Table(opts)
             end
             entry.Cells[order] = { Label = text, Badge = badge, Editor = editor }
         end
-        local canTap = tapGuard(rowFrame, function()
-            return body
-        end)
+        local canTap = tapGuard(rowFrame, function() return body end)
         rowFrame.MouseEnter:Connect(function()
             entry.Hover = true
             tween(rowFrame, { BackgroundTransparency = 0.35 }, 0.1)
@@ -13128,9 +10103,7 @@ function Tab:Table(opts)
             }, 0.2)
         end)
         rowFrame.MouseButton1Click:Connect(function()
-            if entry.Data and canTap() then
-                safeCall(opts.Callback, entry.Data, entry.Index)
-            end
+            if entry.Data and canTap() then safeCall(opts.Callback, entry.Data, entry.Index) end
         end)
         return entry
     end
@@ -13140,9 +10113,7 @@ function Tab:Table(opts)
         local visible = math.clamp(count, 1, maxRows)
         local gridHeight = headerHeight + visible * rowHeight
         local total = gridTop + gridHeight + addHeight + bottom
-        if shownHeight == total then
-            return
-        end
+        if shownHeight == total then return end
         local duration = (instant or shownHeight == nil) and 0 or 0.25
         shownHeight = total
         tween(grid, { Size = UDim2.new(1, -inset * 2, 0, gridHeight) }, duration, Enum.EasingStyle.Quint)
@@ -13198,19 +10169,13 @@ function Tab:Table(opts)
                     end
                     if type(row.Colors) == "table" then
                         local own = row.Colors[column.Key or column.Index]
-                        if own == nil then
-                            own = row.Colors[column.Index]
-                        end
-                        if own ~= nil then
-                            wanted = own
-                        end
+                        if own == nil then own = row.Colors[column.Index] end
+                        if own ~= nil then wanted = own end
                     end
                     local color = Library._color(wanted) or (highlighted and Theme.Accent or Theme.Text)
                     cell.Label.TextColor3 = color
                     bindColors(cell.Label, { TextColor3 = color })
-                    if cell.Editor then
-                        updateEditor(cell.Editor, value, column, row)
-                    end
+                    if cell.Editor then updateEditor(cell.Editor, value, column, row) end
                 end
             end
         end
@@ -13239,50 +10204,31 @@ function Tab:Table(opts)
         end
         table.clear(pool)
         local row = header:FindFirstChild("Cells") or create("Frame", {
-            Name = "Cells",
-            Size = UDim2.fromScale(1, 1),
-            BackgroundTransparency = 1,
-            Parent = header,
+            Name = "Cells", Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Parent = header,
         })
         if not row:FindFirstChildOfClass("UIListLayout") then
             padding(row, 10, 10)
             create("UIListLayout", {
-                FillDirection = Enum.FillDirection.Horizontal,
-                VerticalAlignment = Enum.VerticalAlignment.Center,
-                SortOrder = Enum.SortOrder.LayoutOrder,
-                Parent = row,
+                FillDirection = Enum.FillDirection.Horizontal, VerticalAlignment = Enum.VerticalAlignment.Center,
+                SortOrder = Enum.SortOrder.LayoutOrder, Parent = row,
             })
         end
         for order, column in ipairs(columns) do
             local cell = create("TextButton", {
-                Size = UDim2.new(column.UDim.Scale, column.UDim.Offset, 1, 0),
-                BackgroundTransparency = 1,
-                AutoButtonColor = false,
-                Text = "",
-                LayoutOrder = order,
-                Parent = row,
+                Size = UDim2.new(column.UDim.Scale, column.UDim.Offset, 1, 0), BackgroundTransparency = 1,
+                AutoButtonColor = false, Text = "", LayoutOrder = order, Parent = row,
             })
             local align = column.Rank and Enum.TextXAlignment.Center or alignment(column)
             local right = align == Enum.TextXAlignment.Right
             local text = label({
                 Size = UDim2.new(1, align == Enum.TextXAlignment.Center and 0 or -16, 1, 0),
-                Position = UDim2.fromOffset(right and 16 or 0, 0),
-                Text = string.upper(column.Name),
-                TextSize = 12,
-                FontFace = Fonts.Bold,
-                TextColor3 = Theme.Muted,
-                TextXAlignment = align,
-                Parent = cell,
+                Position = UDim2.fromOffset(right and 16 or 0, 0), Text = string.upper(column.Name), TextSize = 12,
+                FontFace = Fonts.Bold, TextColor3 = Theme.Muted, TextXAlignment = align, Parent = cell,
             })
             local arrow = create("ImageLabel", {
-                AnchorPoint = Vector2.new(0, 0.5),
-                Position = UDim2.new(0, 0, 0.5, 0),
-                Size = UDim2.fromOffset(12, 12),
-                BackgroundTransparency = 1,
-                ImageColor3 = Theme.Accent,
-                ScaleType = Enum.ScaleType.Fit,
-                Visible = false,
-                Parent = cell,
+                AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, 0, 0.5, 0),
+                Size = UDim2.fromOffset(12, 12), BackgroundTransparency = 1, ImageColor3 = Theme.Accent,
+                ScaleType = Enum.ScaleType.Fit, Visible = false, Parent = cell,
             })
             applyIcon(arrow, "chevron-down")
             -- The arrow sits just after the header text (before it when the
@@ -13304,14 +10250,10 @@ function Tab:Table(opts)
             local sortable = column.Sortable and not column.Rank
             if sortable then
                 cell.MouseEnter:Connect(function()
-                    if sortKey ~= column then
-                        tween(text, { TextColor3 = Theme.Text }, 0.12)
-                    end
+                    if sortKey ~= column then tween(text, { TextColor3 = Theme.Text }, 0.12) end
                 end)
                 cell.MouseLeave:Connect(function()
-                    if sortKey ~= column then
-                        tween(text, { TextColor3 = Theme.Muted }, 0.2)
-                    end
+                    if sortKey ~= column then tween(text, { TextColor3 = Theme.Muted }, 0.2) end
                 end)
                 cell.MouseButton1Click:Connect(function()
                     -- Numbers sort high to low first, text A to Z; the second
@@ -13347,29 +10289,15 @@ function Tab:Table(opts)
             table.insert(columns, { Name = "#", Rank = true, Width = TOUCH and 40 or 36, Sortable = false })
         end
         for index, column in ipairs(type(list) == "table" and list or {}) do
-            if type(column) ~= "table" then
-                column = { Name = tostring(column) }
-            end
+            if type(column) ~= "table" then column = { Name = tostring(column) } end
             local name = column.Name or column.Title or ("Column " .. index)
             table.insert(columns, {
-                Name = name,
-                Key = column.Key or name,
-                Index = index,
-                Width = column.Width,
-                Align = column.Align,
-                Format = column.Format,
-                Color = column.Color,
-                Sortable = column.Sortable ~= false and opts.Sortable ~= false,
-                Type = column.Type,
-                Options = column.Options,
-                Min = column.Min,
-                Max = column.Max,
-                Integer = column.Integer,
-                Default = column.Default,
-                Placeholder = column.Placeholder,
-                Searchable = column.Searchable,
-                SearchAfter = column.SearchAfter,
-                SearchPlaceholder = column.SearchPlaceholder,
+                Name = name, Key = column.Key or name, Index = index, Width = column.Width, Align = column.Align,
+                Format = column.Format, Color = column.Color,
+                Sortable = column.Sortable ~= false and opts.Sortable ~= false, Type = column.Type,
+                Options = column.Options, Min = column.Min, Max = column.Max, Integer = column.Integer,
+                Default = column.Default, Placeholder = column.Placeholder, Searchable = column.Searchable,
+                SearchAfter = column.SearchAfter, SearchPlaceholder = column.SearchPlaceholder,
                 MaxRows = column.MaxRows,
             })
         end
@@ -13384,21 +10312,15 @@ function Tab:Table(opts)
     end
 
     local function findColumn(key)
-        if type(key) == "number" then
-            return columns[key + (opts.Rank and 1 or 0)]
-        end
+        if type(key) == "number" then return columns[key + (opts.Rank and 1 or 0)] end
         for _, column in ipairs(columns) do
-            if not column.Rank and (column.Key == key or column.Name == key) then
-                return column
-            end
+            if not column.Rank and (column.Key == key or column.Name == key) then return column end
         end
         return nil
     end
 
     local function changed()
-        if editable then
-            safeCall(opts.OnChanged, handle.Rows)
-        end
+        if editable then safeCall(opts.OnChanged, handle.Rows) end
     end
 
     -- An edit made in a cell: redraw, then tell the script.
@@ -13407,9 +10329,7 @@ function Tab:Table(opts)
         changed()
     end
 
-    function handle:_redraw()
-        render()
-    end
+    function handle:_redraw() render() end
 
     -- Saved through the config as plain copies of the rows.
     function handle:_saveValue()
@@ -13427,15 +10347,11 @@ function Tab:Table(opts)
             handle.Rows[index] = editable and table.clone(row) or row
         end
         render()
-        if not silent then
-            changed()
-        end
+        if not silent then changed() end
     end
     handle.Set = handle.SetRows
 
-    function handle:GetRows()
-        return handle.Rows
-    end
+    function handle:GetRows() return handle.Rows end
     handle.Get = handle.GetRows
 
     function handle:AddRow(row, position)
@@ -13452,9 +10368,7 @@ function Tab:Table(opts)
 
     -- Replaces a row (by its index in the list you gave) and flashes it.
     function handle:UpdateRow(index, row)
-        if not handle.Rows[index] then
-            return false
-        end
+        if not handle.Rows[index] then return false end
         handle.Rows[index] = type(row) == "table" and row or { row }
         render()
         changed()
@@ -13474,34 +10388,26 @@ function Tab:Table(opts)
     end
 
     function handle:RemoveRow(index)
-        if not handle.Rows[index] then
-            return false
-        end
+        if not handle.Rows[index] then return false end
         table.remove(handle.Rows, index)
         render()
         changed()
         return true
     end
 
-    function handle:Clear()
-        handle:SetRows({})
-    end
+    function handle:Clear() handle:SetRows({}) end
 
     -- Sort(nil) goes back to the given order.
     function handle:Sort(key, descending)
         sortKey = key ~= nil and findColumn(key) or nil
         sortDescending = descending == true
-        if sortKey then
-            sortKey.FirstDescending = sortDescending
-        end
+        if sortKey then sortKey.FirstDescending = sortDescending end
         paintHeader()
         render()
     end
 
     function handle:SetTitle(text)
-        if title then
-            title.Text = tostring(text)
-        end
+        if title then title.Text = tostring(text) end
     end
 
     function handle:SetMaxRows(count)
@@ -13516,9 +10422,7 @@ function Tab:Table(opts)
     function handle:NewRow()
         if type(opts.NewRow) == "function" then
             local ok, row = pcall(opts.NewRow)
-            if ok and type(row) == "table" then
-                return row
-            end
+            if ok and type(row) == "table" then return row end
         elseif type(opts.NewRow) == "table" then
             return table.clone(opts.NewRow)
         end
@@ -13545,19 +10449,13 @@ function Tab:Table(opts)
     end
     if addButton then
         addButton.MouseButton1Click:Connect(function()
-            if searchBox then
-                searchBox.Text = ""
-            end
+            if searchBox then searchBox.Text = "" end
             table.insert(handle.Rows, handle:NewRow())
             handle:_edited()
-            task.defer(function()
-                body.CanvasPosition = Vector2.new(0, 1e7)
-            end)
+            task.defer(function() body.CanvasPosition = Vector2.new(0, 1e7) end)
         end)
     end
-    if opts.SortBy ~= nil then
-        handle:Sort(opts.SortBy, opts.SortDescending ~= false)
-    end
+    if opts.SortBy ~= nil then handle:Sort(opts.SortBy, opts.SortDescending ~= false) end
     fitHeight(true)
     if searchBox then
         searchBox:GetPropertyChangedSignal("Text"):Connect(function()
@@ -13570,9 +10468,7 @@ function Tab:Table(opts)
         end)
     end
     function handle:SetSearch(text)
-        if searchBox then
-            searchBox.Text = tostring(text or "")
-        end
+        if searchBox then searchBox.Text = tostring(text or "") end
     end
     -- Theme tags in cells are baked to colours; repaint them on theme change.
     onTheme(grid, render)
@@ -13603,59 +10499,35 @@ function Tab:Log(opts)
     local title
     if hasHead then
         title = label({
-            Position = UDim2.fromOffset(14, titleTop),
-            Size = UDim2.new(1, -28, 0, metrics.TitleHeight),
-            Text = opts.Name,
-            TextSize = metrics.TextSize,
-            Parent = frame,
+            Position = UDim2.fromOffset(14, titleTop), Size = UDim2.new(1, -28, 0, metrics.TitleHeight),
+            Text = opts.Name, TextSize = metrics.TextSize, Parent = frame,
         })
         if opts.Desc then
             label({
                 Position = UDim2.fromOffset(14, titleTop + metrics.TitleHeight + 1),
-                Size = UDim2.new(1, -28, 0, metrics.DescLine),
-                Text = opts.Desc,
-                TextSize = metrics.DescSize,
-                FontFace = Fonts.Regular,
-                TextColor3 = Theme.Muted,
-                Parent = frame,
+                Size = UDim2.new(1, -28, 0, metrics.DescLine), Text = opts.Desc, TextSize = metrics.DescSize,
+                FontFace = Fonts.Regular, TextColor3 = Theme.Muted, Parent = frame,
             })
         end
     end
     local holder = create("Frame", {
-        Position = UDim2.fromOffset(inset, listTop),
-        Size = UDim2.new(1, -inset * 2, 0, listHeight),
-        BackgroundColor3 = Theme.Surface,
-        BackgroundTransparency = 0.2,
-        BorderSizePixel = 0,
-        ClipsDescendants = true,
+        Position = UDim2.fromOffset(inset, listTop), Size = UDim2.new(1, -inset * 2, 0, listHeight),
+        BackgroundColor3 = Theme.Surface, BackgroundTransparency = 0.2, BorderSizePixel = 0, ClipsDescendants = true,
         Parent = frame,
     })
     corner(holder, UDim.new(0, 6))
     stroke(holder, Theme.Stroke)
     local list = create("ScrollingFrame", {
-        Size = UDim2.fromScale(1, 1),
-        BackgroundTransparency = 1,
-        BorderSizePixel = 0,
-        ScrollBarThickness = 2,
-        ScrollBarImageColor3 = Theme.Accent,
-        ScrollBarImageTransparency = 0.4,
-        ScrollingDirection = Enum.ScrollingDirection.Y,
-        AutomaticCanvasSize = Enum.AutomaticSize.Y,
-        CanvasSize = UDim2.new(),
-        Parent = holder,
+        Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, BorderSizePixel = 0, ScrollBarThickness = 2,
+        ScrollBarImageColor3 = Theme.Accent, ScrollBarImageTransparency = 0.4,
+        ScrollingDirection = Enum.ScrollingDirection.Y, AutomaticCanvasSize = Enum.AutomaticSize.Y,
+        CanvasSize = UDim2.new(), Parent = holder,
     })
     padding(list, 8, 8, 4, 4)
-    create("UIListLayout", {
-        SortOrder = Enum.SortOrder.LayoutOrder,
-        Parent = list,
-    })
+    create("UIListLayout", { SortOrder = Enum.SortOrder.LayoutOrder, Parent = list, })
     local empty = label({
-        Size = UDim2.fromScale(1, 1),
-        Text = opts.EmptyText or "Nothing logged yet",
-        TextSize = 12,
-        FontFace = Fonts.Regular,
-        TextColor3 = Theme.Muted,
-        TextXAlignment = Enum.TextXAlignment.Center,
+        Size = UDim2.fromScale(1, 1), Text = opts.EmptyText or "Nothing logged yet", TextSize = 12,
+        FontFace = Fonts.Regular, TextColor3 = Theme.Muted, TextXAlignment = Enum.TextXAlignment.Center,
         Parent = holder,
     })
 
@@ -13665,9 +10537,7 @@ function Tab:Log(opts)
 
     local function paint(entry)
         local line = lines[entry]
-        if not line then
-            return
-        end
+        if not line then return end
         local text = Library._rich(entry.Text)
         if timestamps then
             text = ('<font color="#%s">%s</font>  %s'):format(Theme.Muted:ToHex(), tostring(os.date(opts.TimeFormat or "%H:%M:%S", entry.Time)), text)
@@ -13698,31 +10568,21 @@ function Tab:Log(opts)
         local entry = { Text = tostring(text == nil and "" or text), Color = color, Time = os.time() }
         table.insert(handle.Entries, entry)
         lines[entry] = label({
-            Size = UDim2.new(1, 0, 0, lineHeight),
-            AutomaticSize = Enum.AutomaticSize.Y,
-            TextSize = textSize,
-            FontFace = Fonts.Regular,
-            TextWrapped = true,
-            TextTruncate = Enum.TextTruncate.None,
-            RichText = true,
-            LayoutOrder = counter,
-            Parent = list,
+            Size = UDim2.new(1, 0, 0, lineHeight), AutomaticSize = Enum.AutomaticSize.Y, TextSize = textSize,
+            FontFace = Fonts.Regular, TextWrapped = true, TextTruncate = Enum.TextTruncate.None, RichText = true,
+            LayoutOrder = counter, Parent = list,
         })
         paint(entry)
         trimTo(maxEntries)
         if follow then
-            task.defer(function()
-                list.CanvasPosition = Vector2.new(0, 1e7)
-            end)
+            task.defer(function() list.CanvasPosition = Vector2.new(0, 1e7) end)
         end
         return entry
     end
     handle.Add = handle.Push
     handle.Log = handle.Push
 
-    function handle:Clear()
-        trimTo(0)
-    end
+    function handle:Clear() trimTo(0) end
 
     -- Copies of the entries, oldest first: { Text, Color, Time }.
     function handle:Get()
@@ -13734,9 +10594,7 @@ function Tab:Log(opts)
     end
 
     function handle:SetTitle(text)
-        if title then
-            title.Text = tostring(text)
-        end
+        if title then title.Text = tostring(text) end
     end
 
     function handle:SetMaxEntries(count)
@@ -13786,71 +10644,39 @@ function Tab:_setupSubTabs()
     local top = self._headerBottom
     local page = self._page
     local strip = create("ScrollingFrame", {
-        Name = "SubTabs",
-        Position = UDim2.fromOffset(24, top - 4),
-        Size = UDim2.new(1, -48, 0, 32),
-        BackgroundTransparency = 1,
-        BorderSizePixel = 0,
-        ScrollBarThickness = 0,
-        ScrollingDirection = Enum.ScrollingDirection.X,
-        AutomaticCanvasSize = Enum.AutomaticSize.X,
-        CanvasSize = UDim2.new(),
-        Parent = page,
+        Name = "SubTabs", Position = UDim2.fromOffset(24, top - 4), Size = UDim2.new(1, -48, 0, 32),
+        BackgroundTransparency = 1, BorderSizePixel = 0, ScrollBarThickness = 0,
+        ScrollingDirection = Enum.ScrollingDirection.X, AutomaticCanvasSize = Enum.AutomaticSize.X,
+        CanvasSize = UDim2.new(), Parent = page,
     })
     strip:SetAttribute("NoDrag", true)
     local highlight = create("Frame", {
-        Size = UDim2.fromOffset(0, 32),
-        BackgroundColor3 = Theme.Surface3,
-        BackgroundTransparency = 0.35,
-        BorderSizePixel = 0,
-        Visible = false,
-        Parent = strip,
+        Size = UDim2.fromOffset(0, 32), BackgroundColor3 = Theme.Surface3, BackgroundTransparency = 0.35,
+        BorderSizePixel = 0, Visible = false, Parent = strip,
     })
     corner(highlight, UDim.new(0, 8))
     stroke(highlight, Theme.Stroke)
     local row = create("Frame", {
-        Size = UDim2.new(0, 0, 1, 0),
-        AutomaticSize = Enum.AutomaticSize.X,
-        BackgroundTransparency = 1,
-        ZIndex = 2,
+        Size = UDim2.new(0, 0, 1, 0), AutomaticSize = Enum.AutomaticSize.X, BackgroundTransparency = 1, ZIndex = 2,
         Parent = strip,
     })
     create("UIListLayout", {
-        FillDirection = Enum.FillDirection.Horizontal,
-        VerticalAlignment = Enum.VerticalAlignment.Center,
-        SortOrder = Enum.SortOrder.LayoutOrder,
-        Padding = UDim.new(0, 4),
-        Parent = row,
+        FillDirection = Enum.FillDirection.Horizontal, VerticalAlignment = Enum.VerticalAlignment.Center,
+        SortOrder = Enum.SortOrder.LayoutOrder, Padding = UDim.new(0, 4), Parent = row,
     })
     self.Window:_overflowHint(page, strip, row, false, Theme.Background)
     local areaTop = top + 36
     local area = create("Frame", {
-        Name = "SubPages",
-        Position = UDim2.fromOffset(0, areaTop),
-        Size = UDim2.new(1, 0, 1, -areaTop),
-        BackgroundTransparency = 1,
-        ClipsDescendants = true,
-        Parent = page,
+        Name = "SubPages", Position = UDim2.fromOffset(0, areaTop), Size = UDim2.new(1, 0, 1, -areaTop),
+        BackgroundTransparency = 1, ClipsDescendants = true, Parent = page,
     })
     local ui = {
-        Moving = false,
-        Strip = strip,
-        Row = row,
-        Highlight = highlight,
-        Area = area,
+        Moving = false, Strip = strip, Row = row, Highlight = highlight, Area = area,
         Out = create("CanvasGroup", {
-            Size = UDim2.fromScale(1, 1),
-            BackgroundTransparency = 1,
-            Visible = false,
-            ZIndex = 2,
-            Parent = area,
+            Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Visible = false, ZIndex = 2, Parent = area,
         }),
         In = create("CanvasGroup", {
-            Size = UDim2.fromScale(1, 1),
-            BackgroundTransparency = 1,
-            Visible = false,
-            ZIndex = 3,
-            Parent = area,
+            Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Visible = false, ZIndex = 3, Parent = area,
         }),
         Generation = 0,
     }
@@ -13860,9 +10686,7 @@ function Tab:_setupSubTabs()
     self:_refreshEmpty()
     -- Keep the pill under the selected tab when widths change after layout.
     row:GetPropertyChangedSignal("AbsoluteSize"):Connect(function()
-        if self.CurrentSubTab and not ui.Moving then
-            self:_placeSubHighlight(self.CurrentSubTab, true)
-        end
+        if self.CurrentSubTab and not ui.Moving then self:_placeSubHighlight(self.CurrentSubTab, true) end
     end)
 end
 
@@ -13871,9 +10695,7 @@ function Tab:_placeSubHighlight(sub, instant)
     local scale = self.Window.Scale.Scale
     local button = sub._button
     local width = button.AbsoluteSize.X / scale
-    if width <= 0 then
-        return
-    end
+    if width <= 0 then return end
     local x = (button.AbsolutePosition.X - ui.Row.AbsolutePosition.X) / scale
     local props = { Position = UDim2.fromOffset(x, 0), Size = UDim2.fromOffset(width, 32) }
     if instant or not ui.Highlight.Visible then
@@ -13883,9 +10705,7 @@ function Tab:_placeSubHighlight(sub, instant)
     else
         ui.Moving = true
         tween(ui.Highlight, props, 0.35, Enum.EasingStyle.Quint)
-        task.delay(0.36, function()
-            ui.Moving = false
-        end)
+        task.delay(0.36, function() ui.Moving = false end)
     end
     local view = ui.Strip.AbsoluteSize.X / scale
     local canvasX = ui.Strip.CanvasPosition.X
@@ -13897,98 +10717,55 @@ function Tab:_placeSubHighlight(sub, instant)
 end
 
 function Tab:SubTab(opts, icon)
-    if self._groupbox or self._isSubTab then
-        return self.Parent:SubTab(opts, icon)
-    end
+    if self._groupbox or self._isSubTab then return self.Parent:SubTab(opts, icon) end
     opts = normalize(opts, { Title = "Name", Description = "Desc" })
-    if icon ~= nil and opts.Icon == nil then
-        opts.Icon = icon
-    end
-    if not self._subTabs then
-        self:_setupSubTabs()
-    end
+    if icon ~= nil and opts.Icon == nil then opts.Icon = icon end
+    if not self._subTabs then self:_setupSubTabs() end
     local ui = self._sub
     local index = #self._subTabs + 1
     local sub = setmetatable({
-        Name = opts.Name or ("Page " .. index),
-        Window = self.Window,
-        Parent = self,
-        _order = 0,
-        _isSubTab = true,
-        _index = index,
-        _iconName = opts.Icon,
+        Name = opts.Name or ("Page " .. index), Window = self.Window, Parent = self, _order = 0, _isSubTab = true,
+        _index = index, _iconName = opts.Icon,
     }, Tab)
     local frame = create("Frame", {
-        Name = sub.Name,
-        Size = UDim2.fromScale(1, 1),
-        BackgroundTransparency = 1,
-        Visible = false,
-        Parent = ui.Area,
+        Name = sub.Name, Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Visible = false, Parent = ui.Area,
     })
     sub._frame = frame
     buildContainer(sub, frame, 0, opts.Icon or self._iconName or "layout-grid", opts.EmptyText or "Nothing here yet")
 
     local button = create("TextButton", {
-        Size = UDim2.new(0, 0, 1, 0),
-        AutomaticSize = Enum.AutomaticSize.X,
-        BackgroundTransparency = 1,
-        Text = "",
-        AutoButtonColor = false,
-        LayoutOrder = index,
-        Parent = ui.Row,
+        Size = UDim2.new(0, 0, 1, 0), AutomaticSize = Enum.AutomaticSize.X, BackgroundTransparency = 1, Text = "",
+        AutoButtonColor = false, LayoutOrder = index, Parent = ui.Row,
     })
     padding(button, 14, 14)
     create("UIListLayout", {
-        FillDirection = Enum.FillDirection.Horizontal,
-        VerticalAlignment = Enum.VerticalAlignment.Center,
-        SortOrder = Enum.SortOrder.LayoutOrder,
-        Padding = UDim.new(0, 6),
-        Parent = button,
+        FillDirection = Enum.FillDirection.Horizontal, VerticalAlignment = Enum.VerticalAlignment.Center,
+        SortOrder = Enum.SortOrder.LayoutOrder, Padding = UDim.new(0, 6), Parent = button,
     })
     if opts.Icon then
         local image = create("ImageLabel", {
-            Size = UDim2.fromOffset(14, 14),
-            BackgroundTransparency = 1,
-            ImageColor3 = Theme.Muted,
-            ScaleType = Enum.ScaleType.Fit,
-            LayoutOrder = 1,
-            Parent = button,
+            Size = UDim2.fromOffset(14, 14), BackgroundTransparency = 1, ImageColor3 = Theme.Muted,
+            ScaleType = Enum.ScaleType.Fit, LayoutOrder = 1, Parent = button,
         })
         applyIcon(image, opts.Icon)
-        if image:GetAttribute("CustomIcon") then
-            image.ImageTransparency = 0.4
-        end
+        if image:GetAttribute("CustomIcon") then image.ImageTransparency = 0.4 end
         sub._iconImage = image
     end
     sub._label = label({
-        Size = UDim2.new(0, 0, 1, 0),
-        AutomaticSize = Enum.AutomaticSize.X,
-        Text = sub.Name,
-        TextSize = 13,
-        TextColor3 = Theme.Muted,
-        TextTruncate = Enum.TextTruncate.None,
-        LayoutOrder = 2,
-        Parent = button,
+        Size = UDim2.new(0, 0, 1, 0), AutomaticSize = Enum.AutomaticSize.X, Text = sub.Name, TextSize = 13,
+        TextColor3 = Theme.Muted, TextTruncate = Enum.TextTruncate.None, LayoutOrder = 2, Parent = button,
     })
     sub._button = button
     button.MouseEnter:Connect(function()
-        if self.CurrentSubTab ~= sub then
-            tween(sub._label, { TextColor3 = Theme.Text }, 0.12)
-        end
+        if self.CurrentSubTab ~= sub then tween(sub._label, { TextColor3 = Theme.Text }, 0.12) end
     end)
     button.MouseLeave:Connect(function()
-        if self.CurrentSubTab ~= sub then
-            tween(sub._label, { TextColor3 = Theme.Muted }, 0.2)
-        end
+        if self.CurrentSubTab ~= sub then tween(sub._label, { TextColor3 = Theme.Muted }, 0.2) end
     end)
-    button.MouseButton1Click:Connect(function()
-        self:SelectSubTab(sub)
-    end)
+    button.MouseButton1Click:Connect(function() self:SelectSubTab(sub) end)
 
     table.insert(self._subTabs, sub)
-    if index == 1 then
-        self:SelectSubTab(sub, true)
-    end
+    if index == 1 then self:SelectSubTab(sub, true) end
     return sub
 end
 
@@ -14004,13 +10781,9 @@ function Tab:SelectSubTab(sub, instant)
             end
         end
     end
-    if type(sub) ~= "table" or not self._sub then
-        return
-    end
+    if type(sub) ~= "table" or not self._sub then return end
     local previous = self.CurrentSubTab
-    if previous == sub then
-        return
-    end
+    if previous == sub then return end
     self.Window:_resetSearch()
     self.Window:_closePopups()
     self.CurrentSubTab = sub
@@ -14021,20 +10794,14 @@ function Tab:SelectSubTab(sub, instant)
     local fade = instant and 0 or 0.2
     if previous then
         tween(previous._label, { TextColor3 = Theme.Muted }, fade)
-        if previous._iconImage then
-            tintIcon(previous._iconImage, Theme.Muted, false, fade)
-        end
+        if previous._iconImage then tintIcon(previous._iconImage, Theme.Muted, false, fade) end
     end
     tween(sub._label, { TextColor3 = Theme.Text }, fade)
-    if sub._iconImage then
-        tintIcon(sub._iconImage, Theme.Accent, true, fade)
-    end
+    if sub._iconImage then tintIcon(sub._iconImage, Theme.Accent, true, fade) end
     self:_placeSubHighlight(sub, instant)
 
     if instant or not previous then
-        if previous then
-            previous._frame.Visible = false
-        end
+        if previous then previous._frame.Visible = false end
         sub._frame.Visible = true
         return
     end
@@ -14053,36 +10820,19 @@ end
 -- scrolls it into view and flashes it.
 
 Window._searchIcons = {
-    Tab = "app-window",
-    Page = "panels-top-left",
-    Groupbox = "layout-grid",
-    Button = "mouse-pointer-click",
-    ButtonRow = "mouse-pointer-click",
-    Toggle = "toggle-right",
-    Slider = "sliders-horizontal",
-    Dropdown = "list",
-    Input = "text-cursor-input",
-    Keybind = "keyboard",
-    ColorPicker = "palette",
-    Stepper = "chevrons-up-down",
-    Progress = "activity",
-    Status = "activity",
-    StatusList = "activity",
-    Label = "type",
-    Paragraph = "type",
+    Tab = "app-window", Page = "panels-top-left", Groupbox = "layout-grid", Button = "mouse-pointer-click",
+    ButtonRow = "mouse-pointer-click", Toggle = "toggle-right", Slider = "sliders-horizontal", Dropdown = "list",
+    Input = "text-cursor-input", Keybind = "keyboard", ColorPicker = "palette", Stepper = "chevrons-up-down",
+    Progress = "activity", Status = "activity", StatusList = "activity", Label = "type", Paragraph = "type",
     OrderList = "list-ordered",
 }
 
 function Window:_searchResults(query)
     local results = {}
     local function consider(name, entry)
-        if type(name) ~= "string" or name == "" then
-            return
-        end
+        if type(name) ~= "string" or name == "" then return end
         local at = string.find(string.lower(name), query, 1, true)
-        if not at then
-            return
-        end
+        if not at then return end
         entry.Name = name
         entry.At = at
         -- Name starts first, then word starts, then anywhere inside a word.
@@ -14125,9 +10875,7 @@ function Window:_searchResults(query)
         end
     end
     table.sort(results, function(a, b)
-        if a.Rank ~= b.Rank then
-            return a.Rank < b.Rank
-        end
+        if a.Rank ~= b.Rank then return a.Rank < b.Rank end
         return a.Order < b.Order
     end)
     return results
@@ -14139,9 +10887,7 @@ end
 function Window:_flash(frame, radius)
     for _, name in ipairs({ "SearchFlash", "SearchGlow" }) do
         local old = frame:FindFirstChild(name)
-        if old then
-            old:Destroy()
-        end
+        if old then old:Destroy() end
     end
     radius = radius or 8
     local accent = Theme.Accent
@@ -14149,62 +10895,40 @@ function Window:_flash(frame, radius)
 
     -- Outer glow: a wide, faint stroke around a second outline.
     local halo = create("Frame", {
-        Name = "SearchGlow",
-        Size = UDim2.fromScale(1, 1),
-        BackgroundTransparency = 1,
-        ZIndex = 10,
-        Parent = frame,
+        Name = "SearchGlow", Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, ZIndex = 10, Parent = frame,
     })
     corner(halo, UDim.new(0, radius))
     local haloStroke = create("UIStroke", {
-        Color = accent,
-        Thickness = 1,
-        Transparency = 1,
-        ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
-        Parent = halo,
+        Color = accent, Thickness = 1, Transparency = 1, ApplyStrokeMode = Enum.ApplyStrokeMode.Border, Parent = halo,
     })
 
     -- Wash with a moving sheen: a brighter diagonal band crosses it once.
     local wash = create("Frame", {
-        Name = "SearchFlash",
-        Size = UDim2.fromScale(1, 1),
-        BackgroundColor3 = accent,
-        BackgroundTransparency = 1,
-        BorderSizePixel = 0,
-        ZIndex = 10,
-        Parent = frame,
+        Name = "SearchFlash", Size = UDim2.fromScale(1, 1), BackgroundColor3 = accent, BackgroundTransparency = 1,
+        BorderSizePixel = 0, ZIndex = 10, Parent = frame,
     })
     corner(wash, UDim.new(0, radius))
     local sheen = create("UIGradient", {
         Transparency = NumberSequence.new({
-            NumberSequenceKeypoint.new(0, 0.7),
-            NumberSequenceKeypoint.new(0.4, 0.55),
-            NumberSequenceKeypoint.new(0.5, 0),
-            NumberSequenceKeypoint.new(0.6, 0.55),
+            NumberSequenceKeypoint.new(0, 0.7), NumberSequenceKeypoint.new(0.4, 0.55),
+            NumberSequenceKeypoint.new(0.5, 0), NumberSequenceKeypoint.new(0.6, 0.55),
             NumberSequenceKeypoint.new(1, 0.7),
         }),
-        Rotation = 18,
-        Offset = Vector2.new(-1, 0),
-        Parent = wash,
+        Rotation = 18, Offset = Vector2.new(-1, 0), Parent = wash,
     })
 
     -- Border light: the ring's gradient turns, so a bright spot runs round it.
     local ring = create("UIStroke", {
-        Color = Color3.new(1, 1, 1),
-        Thickness = 1.6,
-        Transparency = 1,
-        ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
+        Color = Color3.new(1, 1, 1), Thickness = 1.6, Transparency = 1, ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
         Parent = wash,
     })
     local runner = create("UIGradient", {
         Color = ColorSequence.new({
-            ColorSequenceKeypoint.new(0, accent),
-            ColorSequenceKeypoint.new(0.5, bright),
+            ColorSequenceKeypoint.new(0, accent), ColorSequenceKeypoint.new(0.5, bright),
             ColorSequenceKeypoint.new(1, accent),
         }),
         Transparency = NumberSequence.new({
-            NumberSequenceKeypoint.new(0, 0.45),
-            NumberSequenceKeypoint.new(0.5, 0),
+            NumberSequenceKeypoint.new(0, 0.45), NumberSequenceKeypoint.new(0.5, 0),
             NumberSequenceKeypoint.new(1, 0.45),
         }),
         Parent = ring,
@@ -14253,45 +10977,31 @@ function Window:_flash(frame, radius)
         task.wait(0.7)
         wash:Destroy()
         halo:Destroy()
-        if pop then
-            pop:Destroy()
-        end
+        if pop then pop:Destroy() end
     end)
 end
 
 function Window:_revealResult(result)
     local tab, sub, target, group = result.Tab, result.Sub, result.Target, result.Group
-    if self.CurrentTab ~= tab then
-        self:SelectTab(tab)
-    end
-    if sub then
-        tab:SelectSubTab(sub)
-    end
+    if self.CurrentTab ~= tab then self:SelectTab(tab) end
+    if sub then tab:SelectSubTab(sub) end
     if not target then
         local button = sub and sub._button or tab._button
         task.delay(0.1, function()
-            if button.Parent then
-                self:_flash(button, sub and 8 or 10)
-            end
+            if button.Parent then self:_flash(button, sub and 8 or 10) end
         end)
         return
     end
     local expanding = group ~= nil and group:IsCollapsed()
-    if expanding then
-        group:Expand()
-    end
+    if expanding then group:Expand() end
     local list = (sub or tab).List
     task.spawn(function()
         -- Let the freshly shown page lay out before measuring it.
         task.wait()
         task.wait()
-        if expanding then
-            task.wait(0.3)
-        end
+        if expanding then task.wait(0.3) end
         local frame = target._frame
-        if self._destroyed or target._destroyed or not frame or not frame.Parent or not list then
-            return
-        end
+        if self._destroyed or target._destroyed or not frame or not frame.Parent or not list then return end
         local scale = self.Scale.Scale
         local top = (frame.AbsolutePosition.Y - list.AbsolutePosition.Y) / scale + list.CanvasPosition.Y
         local height = frame.AbsoluteSize.Y / scale
@@ -14302,16 +11012,12 @@ function Window:_revealResult(result)
             tween(list, { CanvasPosition = Vector2.new(0, y) }, 0.45, Enum.EasingStyle.Quint)
             task.wait(0.25)
         end
-        if frame.Parent then
-            self:_flash(frame, target._groupbox and 10 or 8)
-        end
+        if frame.Parent then self:_flash(frame, target._groupbox and 10 or 8) end
     end)
 end
 
 function Window:_resetSearch()
-    if self.SearchBox and self.SearchBox.Text ~= "" then
-        self.SearchBox.Text = ""
-    end
+    if self.SearchBox and self.SearchBox.Text ~= "" then self.SearchBox.Text = "" end
 end
 
 -- Page titles stop short of the search box and close button.
@@ -14319,32 +11025,21 @@ function Window:_fitTitle(tab)
     local right = self.SearchBox and (self._searchWidth or SEARCH_WIDTH) + 72 or 56
     local reserve = tab._titleX + right
     tab._title.Size = UDim2.new(1, -reserve, 0, 24)
-    if tab._desc then
-        tab._desc.Size = UDim2.new(1, -reserve, 0, 16)
-    end
+    if tab._desc then tab._desc.Size = UDim2.new(1, -reserve, 0, 16) end
 end
 
 function Window:_buildSearch(content)
     -- A recessed field: darker than the header, hairline stroke, icon
     -- inset left and a clear button that only shows while there is text.
     local holder = create("Frame", {
-        AnchorPoint = Vector2.new(1, 0),
-        Position = UDim2.new(1, -56, 0, 14),
-        Size = UDim2.fromOffset(SEARCH_WIDTH, 34),
-        BackgroundTransparency = 1,
-        BorderSizePixel = 0,
-        ZIndex = 5,
+        AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -56, 0, 14),
+        Size = UDim2.fromOffset(SEARCH_WIDTH, 34), BackgroundTransparency = 1, BorderSizePixel = 0, ZIndex = 5,
         Parent = content,
     })
     holder:SetAttribute("NoDrag", true)
     local field = create("Frame", {
-        AnchorPoint = Vector2.new(0, 0.5),
-        Position = UDim2.fromScale(0, 0.5),
-        Size = UDim2.new(1, 0, 0, 28),
-        BackgroundColor3 = Theme.Background,
-        BackgroundTransparency = 0.2,
-        BorderSizePixel = 0,
-        Parent = holder,
+        AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.fromScale(0, 0.5), Size = UDim2.new(1, 0, 0, 28),
+        BackgroundColor3 = Theme.Background, BackgroundTransparency = 0.2, BorderSizePixel = 0, Parent = holder,
     })
     corner(field, UDim.new(0, 6))
     local fieldStroke = stroke(field, Theme.Stroke, 0, 1)
@@ -14352,52 +11047,28 @@ function Window:_buildSearch(content)
     icon.Parent.AnchorPoint = Vector2.new(0, 0.5)
     icon.Parent.Size = UDim2.fromOffset(13, 13)
     local clear = create("ImageButton", {
-        AnchorPoint = Vector2.new(1, 0.5),
-        Position = UDim2.new(1, -7, 0.5, 0),
-        Size = UDim2.fromOffset(14, 14),
-        BackgroundTransparency = 1,
-        ImageColor3 = Theme.Muted,
-        Visible = false,
-        Parent = field,
+        AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -7, 0.5, 0), Size = UDim2.fromOffset(14, 14),
+        BackgroundTransparency = 1, ImageColor3 = Theme.Muted, Visible = false, Parent = field,
     })
     applyIcon(clear, "x")
     local box = create("TextBox", {
-        Position = UDim2.fromOffset(28, 0),
-        Size = UDim2.new(1, -52, 1, 0),
-        BackgroundTransparency = 1,
-        Text = "",
-        PlaceholderText = "Search",
-        PlaceholderColor3 = Theme.Muted,
-        TextColor3 = Theme.Text,
-        TextSize = 13,
-        FontFace = Fonts.Regular,
-        TextXAlignment = Enum.TextXAlignment.Left,
-        TextTruncate = Enum.TextTruncate.AtEnd,
-        ClearTextOnFocus = false,
-        Parent = field,
+        Position = UDim2.fromOffset(28, 0), Size = UDim2.new(1, -52, 1, 0), BackgroundTransparency = 1, Text = "",
+        PlaceholderText = "Search", PlaceholderColor3 = Theme.Muted, TextColor3 = Theme.Text, TextSize = 13,
+        FontFace = Fonts.Regular, TextXAlignment = Enum.TextXAlignment.Left, TextTruncate = Enum.TextTruncate.AtEnd,
+        ClearTextOnFocus = false, Parent = field,
     })
-    clear.MouseEnter:Connect(function()
-        tween(clear, { ImageColor3 = Theme.Text }, 0.1)
-    end)
-    clear.MouseLeave:Connect(function()
-        tween(clear, { ImageColor3 = Theme.Muted }, 0.15)
-    end)
+    clear.MouseEnter:Connect(function() tween(clear, { ImageColor3 = Theme.Text }, 0.1) end)
+    clear.MouseLeave:Connect(function() tween(clear, { ImageColor3 = Theme.Muted }, 0.15) end)
     clear.MouseButton1Click:Connect(function()
         box.Text = ""
         box:CaptureFocus()
     end)
-    box:GetPropertyChangedSignal("Text"):Connect(function()
-        clear.Visible = box.Text ~= ""
-    end)
+    box:GetPropertyChangedSignal("Text"):Connect(function() clear.Visible = box.Text ~= "" end)
     holder.MouseEnter:Connect(function()
-        if not box:IsFocused() then
-            tween(fieldStroke, { Color = Theme.StrokeHover }, 0.15)
-        end
+        if not box:IsFocused() then tween(fieldStroke, { Color = Theme.StrokeHover }, 0.15) end
     end)
     holder.MouseLeave:Connect(function()
-        if not box:IsFocused() then
-            tween(fieldStroke, { Color = Theme.Stroke }, 0.25)
-        end
+        if not box:IsFocused() then tween(fieldStroke, { Color = Theme.Stroke }, 0.25) end
     end)
     self.SearchBox = box
 
@@ -14405,61 +11076,32 @@ function Window:_buildSearch(content)
     local rowHeight = TOUCH and 40 or 34
     local maxRows = 8
     local popup = create("Frame", {
-        AnchorPoint = Vector2.new(1, 0),
-        Size = UDim2.fromOffset(300, 0),
-        BackgroundTransparency = 1,
-        Visible = false,
-        ZIndex = 45,
-        Parent = self.Body,
+        AnchorPoint = Vector2.new(1, 0), Size = UDim2.fromOffset(300, 0), BackgroundTransparency = 1, Visible = false,
+        ZIndex = 45, Parent = self.Body,
     })
     popup:SetAttribute("NoDrag", true)
     local popupShadow = create("ImageLabel", {
-        Position = UDim2.fromOffset(-18, -12),
-        Size = UDim2.new(1, 36, 1, 36),
-        BackgroundTransparency = 1,
-        Image = Assets.Shadow,
-        ImageColor3 = Color3.new(0, 0, 0),
-        ImageTransparency = 1,
-        ScaleType = Enum.ScaleType.Slice,
-        SliceCenter = Rect.new(49, 49, 450, 450),
-        Parent = popup,
+        Position = UDim2.fromOffset(-18, -12), Size = UDim2.new(1, 36, 1, 36), BackgroundTransparency = 1,
+        Image = Assets.Shadow, ImageColor3 = Color3.new(0, 0, 0), ImageTransparency = 1,
+        ScaleType = Enum.ScaleType.Slice, SliceCenter = Rect.new(49, 49, 450, 450), Parent = popup,
     })
     local panel = create("Frame", {
-        Size = UDim2.fromScale(1, 1),
-        BackgroundColor3 = Theme.Background,
-        BorderSizePixel = 0,
-        ClipsDescendants = true,
-        Parent = popup,
+        Size = UDim2.fromScale(1, 1), BackgroundColor3 = Theme.Background, BorderSizePixel = 0,
+        ClipsDescendants = true, Parent = popup,
     })
     corner(panel, UDim.new(0, 10))
     local panelStroke = stroke(panel, Theme.Stroke, 1)
     edgeHighlight(panel)
     local list = create("ScrollingFrame", {
-        Position = UDim2.fromOffset(6, 6),
-        Size = UDim2.new(1, -12, 1, -12),
-        BackgroundTransparency = 1,
-        BorderSizePixel = 0,
-        ScrollBarThickness = TOUCH and 4 or 3,
-        ScrollBarImageColor3 = Theme.Accent,
-        ScrollBarImageTransparency = 0.4,
-        ScrollingDirection = Enum.ScrollingDirection.Y,
-        CanvasSize = UDim2.new(),
+        Position = UDim2.fromOffset(6, 6), Size = UDim2.new(1, -12, 1, -12), BackgroundTransparency = 1,
+        BorderSizePixel = 0, ScrollBarThickness = TOUCH and 4 or 3, ScrollBarImageColor3 = Theme.Accent,
+        ScrollBarImageTransparency = 0.4, ScrollingDirection = Enum.ScrollingDirection.Y, CanvasSize = UDim2.new(),
         Parent = panel,
     })
-    create("UIListLayout", {
-        SortOrder = Enum.SortOrder.LayoutOrder,
-        Padding = UDim.new(0, 2),
-        Parent = list,
-    })
+    create("UIListLayout", { SortOrder = Enum.SortOrder.LayoutOrder, Padding = UDim.new(0, 2), Parent = list, })
     local noResults = label({
-        Size = UDim2.new(1, 0, 0, rowHeight),
-        Text = "No results",
-        TextSize = 13,
-        FontFace = Fonts.Regular,
-        TextColor3 = Theme.Muted,
-        TextXAlignment = Enum.TextXAlignment.Center,
-        LayoutOrder = 0,
-        Visible = false,
+        Size = UDim2.new(1, 0, 0, rowHeight), Text = "No results", TextSize = 13, FontFace = Fonts.Regular,
+        TextColor3 = Theme.Muted, TextXAlignment = Enum.TextXAlignment.Center, LayoutOrder = 0, Visible = false,
         Parent = list,
     })
 
@@ -14516,16 +11158,12 @@ function Window:_buildSearch(content)
     end
 
     local function setOpen(value)
-        if value == open then
-            return
-        end
+        if value == open then return end
         open = value
         generation += 1
         local current = generation
         if value then
-            if self._closePopup and self._closePopup ~= closeResults then
-                self._closePopup()
-            end
+            if self._closePopup and self._closePopup ~= closeResults then self._closePopup() end
             self._closePopup = closeResults
             place()
             popup.Size = UDim2.fromOffset(shownSize.X, 0)
@@ -14533,13 +11171,9 @@ function Window:_buildSearch(content)
             tween(popup, { Size = UDim2.fromOffset(shownSize.X, shownSize.Y) }, 0.26, Enum.EasingStyle.Quint)
             tween(panelStroke, { Transparency = 0 }, 0.12)
             tween(popupShadow, { ImageTransparency = 0.55 }, 0.26)
-            if not stopFollowing then
-                stopFollowing = self:_listen("Render", place)
-            end
+            if not stopFollowing then stopFollowing = self:_listen("Render", place) end
         else
-            if self._closePopup == closeResults then
-                self._closePopup = nil
-            end
+            if self._closePopup == closeResults then self._closePopup = nil end
             tween(popup, { Size = UDim2.fromOffset(shownSize.X, 0) }, 0.18, Enum.EasingStyle.Quint)
             tween(popupShadow, { ImageTransparency = 1 }, 0.14)
             task.delay(0.19, function()
@@ -14554,19 +11188,13 @@ function Window:_buildSearch(content)
             end)
         end
     end
-    closeResults = function()
-        setOpen(false)
-    end
+    closeResults = function() setOpen(false) end
 
     local function choose(result)
-        if not result then
-            return
-        end
+        if not result then return end
         setOpen(false)
         box.Text = ""
-        if box:IsFocused() then
-            box:ReleaseFocus()
-        end
+        if box:IsFocused() then box:ReleaseFocus() end
         self:_revealResult(result)
     end
 
@@ -14583,49 +11211,30 @@ function Window:_buildSearch(content)
         selected = 1
         local accent = colorToHex(Theme.Accent)
         for index, result in ipairs(results) do
-            if index > 50 then
-                break
-            end
+            if index > 50 then break end
             local button = create("TextButton", {
-                Size = UDim2.new(1, 0, 0, rowHeight),
-                BackgroundColor3 = Theme.Surface3,
-                BackgroundTransparency = 1,
-                Text = "",
-                AutoButtonColor = false,
-                LayoutOrder = index,
-                Parent = list,
+                Size = UDim2.new(1, 0, 0, rowHeight), BackgroundColor3 = Theme.Surface3, BackgroundTransparency = 1,
+                Text = "", AutoButtonColor = false, LayoutOrder = index, Parent = list,
             })
             corner(button, UDim.new(0, 7))
             -- One line of breadcrumbs: tab, sub tab and groupbox in muted
             -- text, each split by a chevron, ending on the match in accent.
             local crumbs = create("Frame", {
-                Position = UDim2.fromOffset(10, 0),
-                Size = UDim2.new(1, -20, 1, 0),
-                BackgroundTransparency = 1,
-                ClipsDescendants = true,
-                Parent = button,
+                Position = UDim2.fromOffset(10, 0), Size = UDim2.new(1, -20, 1, 0), BackgroundTransparency = 1,
+                ClipsDescendants = true, Parent = button,
             })
             create("UIListLayout", {
-                FillDirection = Enum.FillDirection.Horizontal,
-                VerticalAlignment = Enum.VerticalAlignment.Center,
-                SortOrder = Enum.SortOrder.LayoutOrder,
-                Padding = UDim.new(0, 5),
-                Parent = crumbs,
+                FillDirection = Enum.FillDirection.Horizontal, VerticalAlignment = Enum.VerticalAlignment.Center,
+                SortOrder = Enum.SortOrder.LayoutOrder, Padding = UDim.new(0, 5), Parent = crumbs,
             })
             local part = 0
             local firstIcon = nil
             local function crumbIcon(icon)
-                if not icon then
-                    return
-                end
+                if not icon then return end
                 part += 1
                 local image = create("ImageLabel", {
-                    Size = UDim2.fromOffset(14, 14),
-                    BackgroundTransparency = 1,
-                    ImageColor3 = Theme.Muted,
-                    ScaleType = Enum.ScaleType.Fit,
-                    LayoutOrder = part,
-                    Parent = crumbs,
+                    Size = UDim2.fromOffset(14, 14), BackgroundTransparency = 1, ImageColor3 = Theme.Muted,
+                    ScaleType = Enum.ScaleType.Fit, LayoutOrder = part, Parent = crumbs,
                 })
                 applyIcon(image, icon)
                 firstIcon = firstIcon or image
@@ -14633,21 +11242,13 @@ function Window:_buildSearch(content)
             local function crumbText(text, color, rich)
                 part += 1
                 return label({
-                    Size = UDim2.new(0, 0, 1, 0),
-                    AutomaticSize = Enum.AutomaticSize.X,
-                    Text = text,
-                    RichText = rich == true,
-                    TextSize = 13,
-                    FontFace = color and Fonts.Medium or Fonts.Regular,
-                    TextColor3 = color or Theme.Muted,
-                    TextTruncate = Enum.TextTruncate.None,
-                    LayoutOrder = part,
+                    Size = UDim2.new(0, 0, 1, 0), AutomaticSize = Enum.AutomaticSize.X, Text = text,
+                    RichText = rich == true, TextSize = 13, FontFace = color and Fonts.Medium or Fonts.Regular,
+                    TextColor3 = color or Theme.Muted, TextTruncate = Enum.TextTruncate.None, LayoutOrder = part,
                     Parent = crumbs,
                 })
             end
-            local function chevron()
-                crumbText(">")
-            end
+            local function chevron() crumbText(">") end
             local tab, sub, group = result.Tab, result.Sub, result.Group
             local onTab = result.Kind == "Tab"
             local onSub = result.Kind == "Page"
@@ -14658,17 +11259,13 @@ function Window:_buildSearch(content)
                 if sub then
                     chevron()
                     crumbIcon(sub._iconName or "layers")
-                    if not onSub then
-                        crumbText(sub.Name)
-                    end
+                    if not onSub then crumbText(sub.Name) end
                 end
                 if group and not onGroup then
                     chevron()
                     crumbText(group.Name)
                 end
-                if not onSub then
-                    chevron()
-                end
+                if not onSub then chevron() end
             end
             -- The match itself: accent, with the typed part in bold.
             local name = result.Name
@@ -14678,9 +11275,7 @@ function Window:_buildSearch(content)
                 .. escape(string.sub(name, stop))
             crumbText(marked, Theme.Accent, true)
             local image = firstIcon
-            local isTap = tapGuard(button, function()
-                return list
-            end)
+            local isTap = tapGuard(button, function() return list end)
             button.MouseEnter:Connect(function()
                 if not usingTouch() then
                     selected = index
@@ -14688,9 +11283,7 @@ function Window:_buildSearch(content)
                 end
             end)
             button.MouseButton1Click:Connect(function()
-                if isTap() then
-                    choose(result)
-                end
+                if isTap() then choose(result) end
             end)
             table.insert(rows, { Button = button, Icon = image })
         end
@@ -14719,23 +11312,17 @@ function Window:_buildSearch(content)
         tween(fieldStroke, { Color = Theme.Accent }, 0.15)
         tween(field, { BackgroundTransparency = 0 }, 0.15)
         tween(icon, { ImageColor3 = Theme.Text }, 0.15)
-        if box.Text ~= "" then
-            update()
-        end
+        if box.Text ~= "" then update() end
     end)
     box.FocusLost:Connect(function(enterPressed)
         tween(fieldStroke, { Color = Theme.Stroke }, 0.2)
         tween(field, { BackgroundTransparency = 0.2 }, 0.2)
         tween(icon, { ImageColor3 = Theme.Muted }, 0.2)
-        if enterPressed and open then
-            choose(results[selected])
-        end
+        if enterPressed and open then choose(results[selected]) end
     end)
     box:GetPropertyChangedSignal("Text"):Connect(update)
     self:_listen("Began", function(input)
-        if not open then
-            return
-        end
+        if not open then return end
         if input.KeyCode == Enum.KeyCode.Up or input.KeyCode == Enum.KeyCode.Down then
             if #rows > 0 then
                 local step = input.KeyCode == Enum.KeyCode.Up and -1 or 1
@@ -14747,9 +11334,7 @@ function Window:_buildSearch(content)
             setOpen(false)
         elseif isPress(input) then
             local point = pointerPosition()
-            if not pointInside(point, popup) and not pointInside(point, holder) then
-                setOpen(false)
-            end
+            if not pointInside(point, popup) and not pointInside(point, holder) then setOpen(false) end
         end
     end)
 
@@ -14807,31 +11392,21 @@ function Window:SetHideAvatar(hidden)
 end
 
 local function avatar(window, parent, props, ringColor, ringTransparency, ringThickness)
-    local holder = create("Frame", {
-        BackgroundColor3 = Theme.Surface3,
-        BorderSizePixel = 0,
-        Parent = parent,
-    })
+    local holder = create("Frame", { BackgroundColor3 = Theme.Surface3, BorderSizePixel = 0, Parent = parent, })
     for key, value in pairs(props) do
         holder[key] = value
     end
     corner(holder, UDim.new(1, 0))
     stroke(holder, ringColor or Theme.Stroke, ringTransparency or 0, ringThickness or 1)
     local image = create("ImageLabel", {
-        Size = UDim2.fromScale(1, 1),
-        BackgroundTransparency = 1,
+        Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1,
         Image = "rbxthumb://type=AvatarHeadShot&id=" .. tostring(LocalPlayer.UserId) .. "&w=150&h=150",
         Parent = holder,
     })
     corner(image, UDim.new(1, 0))
     local placeholder = create("ImageLabel", {
-        AnchorPoint = Vector2.new(0.5, 0.5),
-        Position = UDim2.fromScale(0.5, 0.5),
-        Size = UDim2.fromScale(0.45, 0.45),
-        BackgroundTransparency = 1,
-        ImageColor3 = Theme.Muted,
-        ImageTransparency = 1,
-        ScaleType = Enum.ScaleType.Fit,
+        AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromScale(0.45, 0.45),
+        BackgroundTransparency = 1, ImageColor3 = Theme.Muted, ImageTransparency = 1, ScaleType = Enum.ScaleType.Fit,
         Parent = holder,
     })
     applyIcon(placeholder, "user")
@@ -14841,75 +11416,42 @@ end
 
 function Window:_buildProfile(sidebar)
     create("Frame", {
-        AnchorPoint = Vector2.new(0.5, 1),
-        Position = UDim2.new(0.5, 0, 1, -PROFILE_HEIGHT),
-        Size = UDim2.new(1, -20, 0, 1),
-        BackgroundColor3 = Theme.Stroke,
-        BorderSizePixel = 0,
-        Parent = sidebar,
+        AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -PROFILE_HEIGHT),
+        Size = UDim2.new(1, -20, 0, 1), BackgroundColor3 = Theme.Stroke, BorderSizePixel = 0, Parent = sidebar,
     })
     local card = create("TextButton", {
-        AnchorPoint = Vector2.new(0.5, 1),
-        Position = UDim2.new(0.5, 0, 1, -8),
-        Size = UDim2.new(1, -16, 0, PROFILE_HEIGHT - 16),
-        BackgroundColor3 = Theme.Surface2,
-        BackgroundTransparency = 0,
-        Text = "",
-        AutoButtonColor = false,
-        Parent = sidebar,
+        AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -8),
+        Size = UDim2.new(1, -16, 0, PROFILE_HEIGHT - 16), BackgroundColor3 = Theme.Surface2,
+        BackgroundTransparency = 0, Text = "", AutoButtonColor = false, Parent = sidebar,
     })
     corner(card, UDim.new(0, 8))
     local cardStroke = stroke(card, Theme.Stroke, 0)
     local head = avatar(self, card, {
-        AnchorPoint = Vector2.new(0, 0.5),
-        Position = UDim2.new(0, 8, 0.5, 0),
-        Size = UDim2.fromOffset(32, 32),
+        AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, 8, 0.5, 0), Size = UDim2.fromOffset(32, 32),
     })
     local online = create("Frame", {
-        AnchorPoint = Vector2.new(1, 1),
-        Position = UDim2.new(1, 1, 1, 1),
-        Size = UDim2.fromOffset(9, 9),
-        BackgroundColor3 = Theme.Success,
-        BorderSizePixel = 0,
-        ZIndex = 2,
-        Parent = head,
+        AnchorPoint = Vector2.new(1, 1), Position = UDim2.new(1, 1, 1, 1), Size = UDim2.fromOffset(9, 9),
+        BackgroundColor3 = Theme.Success, BorderSizePixel = 0, ZIndex = 2, Parent = head,
     })
     corner(online, UDim.new(1, 0))
     stroke(online, Theme.Surface2, 0, 2)
     local name = label({
-        Position = UDim2.new(0, 48, 0.5, -15),
-        Size = UDim2.new(1, -74, 0, 15),
-        TextSize = 12,
-        FontFace = Fonts.Bold,
+        Position = UDim2.new(0, 48, 0.5, -15), Size = UDim2.new(1, -74, 0, 15), TextSize = 12, FontFace = Fonts.Bold,
         Parent = card,
     })
     self:_trackName(name, "Display")
     local gameLabel = label({
-        Position = UDim2.new(0, 48, 0.5, 1),
-        Size = UDim2.new(1, -74, 0, 13),
-        Text = "…",
-        TextSize = 12,
-        FontFace = Fonts.Regular,
-        TextColor3 = Theme.Muted,
-        Parent = card,
+        Position = UDim2.new(0, 48, 0.5, 1), Size = UDim2.new(1, -74, 0, 13), Text = "…", TextSize = 12,
+        FontFace = Fonts.Regular, TextColor3 = Theme.Muted, Parent = card,
     })
     local chevron = create("ImageLabel", {
-        AnchorPoint = Vector2.new(1, 0.5),
-        Position = UDim2.new(1, -8, 0.5, 0),
-        Size = UDim2.fromOffset(14, 14),
-        BackgroundTransparency = 1,
-        ImageColor3 = Theme.Muted,
-        ScaleType = Enum.ScaleType.Fit,
-        Parent = card,
+        AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -8, 0.5, 0), Size = UDim2.fromOffset(14, 14),
+        BackgroundTransparency = 1, ImageColor3 = Theme.Muted, ScaleType = Enum.ScaleType.Fit, Parent = card,
     })
     applyIcon(chevron, "chevron-right")
-    task.spawn(function()
-        gameLabel.Text = detectGameName()
-    end)
+    task.spawn(function() gameLabel.Text = detectGameName() end)
     card.MouseEnter:Connect(function()
-        if usingTouch() then
-            return
-        end
+        if usingTouch() then return end
         tween(cardStroke, { Color = Theme.StrokeHover }, 0.12)
         tween(chevron, { ImageColor3 = Theme.Text, Position = UDim2.new(1, -6, 0.5, 0) }, 0.15)
     end)
@@ -14918,9 +11460,7 @@ function Window:_buildProfile(sidebar)
         tween(chevron, { ImageColor3 = Theme.Muted, Position = UDim2.new(1, -8, 0.5, 0) }, 0.2)
     end)
     card.MouseButton1Click:Connect(function()
-        if self.Home then
-            self:SelectTab(self.Home)
-        end
+        if self.Home then self:SelectTab(self.Home) end
     end)
     self.Profile = card
 end
@@ -14954,9 +11494,7 @@ local function hopServers(window, order, pick, title)
         for _, server in ipairs(servers) do
             if type(server) == "table" and server.id ~= game.JobId then
                 local playing, capacity = tonumber(server.playing), tonumber(server.maxPlayers)
-                if playing and capacity and playing < capacity then
-                    table.insert(candidates, server)
-                end
+                if playing and capacity and playing < capacity then table.insert(candidates, server) end
             end
         end
         local target = #candidates > 0 and pick(candidates) or nil
@@ -14967,8 +11505,7 @@ local function hopServers(window, order, pick, title)
         window:Notify({
             Title = title,
             Content = string.format("Joining a server with %d/%d players", target.playing, target.maxPlayers),
-            Icon = "server",
-            Duration = 3,
+            Icon = "server", Duration = 3,
         })
         local ok, err = pcall(function()
             TeleportService:TeleportToPlaceInstance(game.PlaceId, target.id, LocalPlayer)
@@ -14987,9 +11524,7 @@ end
 
 function Window:JoinLowestServer()
     hopServers(self, "Asc", function(list)
-        table.sort(list, function(a, b)
-            return a.playing < b.playing
-        end)
+        table.sort(list, function(a, b) return a.playing < b.playing end)
         return list[1]
     end, "Lowest server")
 end
@@ -14999,9 +11534,7 @@ function Window:CopyToClipboard(text, what)
     self:Notify({
         Title = ok and "Copied" or "Clipboard unavailable",
         Content = ok and (what or tostring(text)) or "Your executor has no setclipboard",
-        Type = ok and "Success" or "Error",
-        Icon = ok and "clipboard-check" or nil,
-        Duration = 2.5,
+        Type = ok and "Success" or "Error", Icon = ok and "clipboard-check" or nil, Duration = 2.5,
     })
     return ok
 end
@@ -15023,13 +11556,8 @@ end
 -- A small caps heading at the top of a Home card.
 function Window:_homeCaption(parent, text, order)
     return label({
-        Size = UDim2.new(1, 0, 0, 22),
-        Text = string.upper(text),
-        TextSize = 12,
-        TextColor3 = Theme.Muted,
-        TextYAlignment = Enum.TextYAlignment.Top,
-        LayoutOrder = order,
-        Parent = parent,
+        Size = UDim2.new(1, 0, 0, 22), Text = string.upper(text), TextSize = 12, TextColor3 = Theme.Muted,
+        TextYAlignment = Enum.TextYAlignment.Top, LayoutOrder = order, Parent = parent,
     })
 end
 
@@ -15037,44 +11565,25 @@ end
 -- its icon so callers can recolour them.
 function Window:_homeChip(parent, order, icon, text, color)
     local chip = create("TextButton", {
-        Size = UDim2.fromOffset(0, 24),
-        AutomaticSize = Enum.AutomaticSize.X,
-        BackgroundColor3 = Theme.Surface3,
-        BackgroundTransparency = 0.2,
-        BorderSizePixel = 0,
-        Text = "",
-        AutoButtonColor = false,
-        LayoutOrder = order,
+        Size = UDim2.fromOffset(0, 24), AutomaticSize = Enum.AutomaticSize.X, BackgroundColor3 = Theme.Surface3,
+        BackgroundTransparency = 0.2, BorderSizePixel = 0, Text = "", AutoButtonColor = false, LayoutOrder = order,
         Parent = parent,
     })
     corner(chip, UDim.new(0, 6))
     local chipStroke = stroke(chip)
     padding(chip, 8, 9)
     create("UIListLayout", {
-        FillDirection = Enum.FillDirection.Horizontal,
-        VerticalAlignment = Enum.VerticalAlignment.Center,
-        SortOrder = Enum.SortOrder.LayoutOrder,
-        Padding = UDim.new(0, 6),
-        Parent = chip,
+        FillDirection = Enum.FillDirection.Horizontal, VerticalAlignment = Enum.VerticalAlignment.Center,
+        SortOrder = Enum.SortOrder.LayoutOrder, Padding = UDim.new(0, 6), Parent = chip,
     })
     local image = create("ImageLabel", {
-        Size = UDim2.fromOffset(12, 12),
-        BackgroundTransparency = 1,
-        ImageColor3 = color or Theme.Muted,
-        ScaleType = Enum.ScaleType.Fit,
-        LayoutOrder = 1,
-        Parent = chip,
+        Size = UDim2.fromOffset(12, 12), BackgroundTransparency = 1, ImageColor3 = color or Theme.Muted,
+        ScaleType = Enum.ScaleType.Fit, LayoutOrder = 1, Parent = chip,
     })
     applyIcon(image, icon)
     local text_ = label({
-        Size = UDim2.new(0, 0, 1, 0),
-        AutomaticSize = Enum.AutomaticSize.X,
-        Text = text,
-        TextSize = 12,
-        TextColor3 = color or Theme.Muted,
-        TextTruncate = Enum.TextTruncate.None,
-        LayoutOrder = 2,
-        Parent = chip,
+        Size = UDim2.new(0, 0, 1, 0), AutomaticSize = Enum.AutomaticSize.X, Text = text, TextSize = 12,
+        TextColor3 = color or Theme.Muted, TextTruncate = Enum.TextTruncate.None, LayoutOrder = 2, Parent = chip,
     })
     return chip, text_, image, chipStroke
 end
@@ -15105,30 +11614,20 @@ function Window:_homeProfile(list, opts, order)
     -- The avatar bust stands on the banner's right edge and fades in from
     -- the left, so it reads as part of the card rather than a framed photo.
     local bust = create("ImageLabel", {
-        AnchorPoint = Vector2.new(1, 1),
-        Position = UDim2.new(1, -16, 1, 0),
-        Size = UDim2.fromOffset(140, 140),
+        AnchorPoint = Vector2.new(1, 1), Position = UDim2.new(1, -16, 1, 0), Size = UDim2.fromOffset(140, 140),
         BackgroundTransparency = 1,
         Image = "rbxthumb://type=AvatarBust&id=" .. tostring(LocalPlayer.UserId) .. "&w=420&h=420",
-        ScaleType = Enum.ScaleType.Fit,
-        Parent = banner,
+        ScaleType = Enum.ScaleType.Fit, Parent = banner,
     })
     create("UIGradient", {
         Transparency = NumberSequence.new({
-            NumberSequenceKeypoint.new(0, 1),
-            NumberSequenceKeypoint.new(0.45, 0),
-            NumberSequenceKeypoint.new(1, 0),
+            NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.45, 0), NumberSequenceKeypoint.new(1, 0),
         }),
         Parent = bust,
     })
     local bustPlaceholder = create("ImageLabel", {
-        AnchorPoint = Vector2.new(0.5, 0.5),
-        Position = UDim2.fromScale(0.6, 0.55),
-        Size = UDim2.fromOffset(40, 40),
-        BackgroundTransparency = 1,
-        ImageColor3 = Theme.Muted,
-        ImageTransparency = 1,
-        ScaleType = Enum.ScaleType.Fit,
+        AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.6, 0.55), Size = UDim2.fromOffset(40, 40),
+        BackgroundTransparency = 1, ImageColor3 = Theme.Muted, ImageTransparency = 1, ScaleType = Enum.ScaleType.Fit,
         Parent = bust,
     })
     applyIcon(bustPlaceholder, "user")
@@ -15136,49 +11635,31 @@ function Window:_homeProfile(list, opts, order)
 
     local textWidth = UDim2.new(1, -190, 0, 0)
     label({
-        Position = UDim2.fromOffset(22, 20),
-        Size = textWidth + UDim2.fromOffset(0, 14),
-        Text = string.upper(opts.Welcome or "Welcome back"),
-        TextSize = 12,
-        TextColor3 = Theme.Muted,
-        Parent = banner,
+        Position = UDim2.fromOffset(22, 20), Size = textWidth + UDim2.fromOffset(0, 14),
+        Text = string.upper(opts.Welcome or "Welcome back"), TextSize = 12, TextColor3 = Theme.Muted, Parent = banner,
     })
     local nameLabel = label({
-        Position = UDim2.fromOffset(22, 35),
-        Size = textWidth + UDim2.fromOffset(0, 32),
-        TextSize = 26,
-        FontFace = Fonts.Bold,
-        Parent = banner,
+        Position = UDim2.fromOffset(22, 35), Size = textWidth + UDim2.fromOffset(0, 32), TextSize = 26,
+        FontFace = Fonts.Bold, Parent = banner,
     })
     self:_trackName(nameLabel, "Display")
     local userLabel = label({
-        Position = UDim2.fromOffset(22, 67),
-        Size = textWidth + UDim2.fromOffset(0, 16),
-        TextSize = 13,
-        FontFace = Fonts.Regular,
-        TextColor3 = Theme.Muted,
-        Parent = banner,
+        Position = UDim2.fromOffset(22, 67), Size = textWidth + UDim2.fromOffset(0, 16), TextSize = 13,
+        FontFace = Fonts.Regular, TextColor3 = Theme.Muted, Parent = banner,
     })
     self:_trackName(userLabel, "User")
 
     -- Chips along the bottom: tier, time left, then the privacy toggles.
     local chips = create("Frame", {
-        Position = UDim2.new(0, 22, 1, -40),
-        Size = UDim2.new(1, -44, 0, 24),
-        BackgroundTransparency = 1,
+        Position = UDim2.new(0, 22, 1, -40), Size = UDim2.new(1, -44, 0, 24), BackgroundTransparency = 1,
         Parent = banner,
     })
     create("UIListLayout", {
-        FillDirection = Enum.FillDirection.Horizontal,
-        VerticalAlignment = Enum.VerticalAlignment.Center,
-        SortOrder = Enum.SortOrder.LayoutOrder,
-        Padding = UDim.new(0, 6),
-        Parent = chips,
+        FillDirection = Enum.FillDirection.Horizontal, VerticalAlignment = Enum.VerticalAlignment.Center,
+        SortOrder = Enum.SortOrder.LayoutOrder, Padding = UDim.new(0, 6), Parent = chips,
     })
     local tier = opts.Tier
-    if tier == nil then
-        tier = "Free"
-    end
+    if tier == nil then tier = "Free" end
     if tier then
         local tierChip, tierText, tierIcon = self:_homeChip(chips, 1, opts.TierIcon or self._logoIcon, tostring(tier), Theme.Accent)
         tierChip.Active = false
@@ -15189,12 +11670,8 @@ function Window:_homeProfile(list, opts, order)
     local expiryChip, expiryText = self:_homeChip(chips, 2, "clock", "")
     expiryChip.Active = false
     expiryChip.Visible = false
-    self:_homeToggleChip(chips, 3, "eye-off", "Name", self._hideName, function(on)
-        self:SetHideName(on)
-    end)
-    self:_homeToggleChip(chips, 4, "user-x", "Avatar", self._hideAvatar, function(on)
-        self:SetHideAvatar(on)
-    end)
+    self:_homeToggleChip(chips, 3, "eye-off", "Name", self._hideName, function(on) self:SetHideName(on) end)
+    self:_homeToggleChip(chips, 4, "user-x", "Avatar", self._hideAvatar, function(on) self:SetHideAvatar(on) end)
 
     return function()
         local value = opts.Expiry
@@ -15217,74 +11694,36 @@ end
 function Window:_homeGraph(parent, order, icon, title, ceiling, unit)
     -- Reads like a perf overlay: name and min/avg/max on one line, the
     -- reading under it, and a dense history strip tinted by health.
-    local cell = create("Frame", {
-        BackgroundTransparency = 1,
-        LayoutOrder = order,
-        Parent = parent,
-    })
-    label({
-        Size = UDim2.new(0.4, 0, 0, 14),
-        Text = title,
-        TextSize = 12,
-        TextColor3 = Theme.Muted,
-        Parent = cell,
-    })
+    local cell = create("Frame", { BackgroundTransparency = 1, LayoutOrder = order, Parent = parent, })
+    label({ Size = UDim2.new(0.4, 0, 0, 14), Text = title, TextSize = 12, TextColor3 = Theme.Muted, Parent = cell, })
     local range = label({
-        AnchorPoint = Vector2.new(1, 0),
-        Position = UDim2.new(1, 0, 0, 0),
-        Size = UDim2.new(0.6, 0, 0, 14),
-        Text = "",
-        TextSize = 12,
-        TextColor3 = Theme.Muted,
-        TextXAlignment = Enum.TextXAlignment.Right,
-        RichText = true,
+        AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, 0, 0, 0), Size = UDim2.new(0.6, 0, 0, 14), Text = "",
+        TextSize = 12, TextColor3 = Theme.Muted, TextXAlignment = Enum.TextXAlignment.Right, RichText = true,
         Parent = cell,
     })
     local value = label({
-        Position = UDim2.fromOffset(0, 15),
-        Size = UDim2.new(1, 0, 0, 26),
-        Text = "…",
-        TextSize = 22,
-        FontFace = Fonts.Bold,
-        RichText = true,
-        Parent = cell,
+        Position = UDim2.fromOffset(0, 15), Size = UDim2.new(1, 0, 0, 26), Text = "…", TextSize = 22,
+        FontFace = Fonts.Bold, RichText = true, Parent = cell,
     })
     local track = create("Frame", {
-        Position = UDim2.fromOffset(0, 46),
-        Size = UDim2.new(1, 0, 0, 28),
-        BackgroundTransparency = 1,
-        ClipsDescendants = true,
-        Parent = cell,
+        Position = UDim2.fromOffset(0, 46), Size = UDim2.new(1, 0, 0, 28), BackgroundTransparency = 1,
+        ClipsDescendants = true, Parent = cell,
     })
     create("Frame", {
-        AnchorPoint = Vector2.new(0, 1),
-        Position = UDim2.fromScale(0, 1),
-        Size = UDim2.new(1, 0, 0, 1),
-        BackgroundColor3 = Theme.Stroke,
-        BorderSizePixel = 0,
-        Parent = track,
+        AnchorPoint = Vector2.new(0, 1), Position = UDim2.fromScale(0, 1), Size = UDim2.new(1, 0, 0, 1),
+        BackgroundColor3 = Theme.Stroke, BorderSizePixel = 0, Parent = track,
     })
-    local columns = create("Frame", {
-        Size = UDim2.new(1, 0, 1, -1),
-        BackgroundTransparency = 1,
-        Parent = track,
-    })
+    local columns = create("Frame", { Size = UDim2.new(1, 0, 1, -1), BackgroundTransparency = 1, Parent = track, })
     create("UIListLayout", {
-        FillDirection = Enum.FillDirection.Horizontal,
-        VerticalAlignment = Enum.VerticalAlignment.Bottom,
-        SortOrder = Enum.SortOrder.LayoutOrder,
-        Padding = UDim.new(0, 1),
-        Parent = columns,
+        FillDirection = Enum.FillDirection.Horizontal, VerticalAlignment = Enum.VerticalAlignment.Bottom,
+        SortOrder = Enum.SortOrder.LayoutOrder, Padding = UDim.new(0, 1), Parent = columns,
     })
     local COUNT = 48
     local bars, samples = {}, {}
     for index = 1, COUNT do
         bars[index] = create("Frame", {
-            Size = UDim2.new(1 / COUNT, -1, 0, 0),
-            BackgroundColor3 = Theme.Muted,
-            BorderSizePixel = 0,
-            LayoutOrder = index,
-            Parent = columns,
+            Size = UDim2.new(1 / COUNT, -1, 0, 0), BackgroundColor3 = Theme.Muted, BorderSizePixel = 0,
+            LayoutOrder = index, Parent = columns,
         })
     end
     local lastSample
@@ -15299,9 +11738,7 @@ function Window:_homeGraph(parent, order, icon, title, ceiling, unit)
         setValue(sample)
         tween(value, { TextColor3 = color or Theme.Text }, 0.2)
         table.insert(samples, sample)
-        if #samples > COUNT then
-            table.remove(samples, 1)
-        end
+        if #samples > COUNT then table.remove(samples, 1) end
         local top, low, sum = ceiling or 1, math.huge, 0
         for _, s in ipairs(samples) do
             top = math.max(top, s)
@@ -15315,8 +11752,7 @@ function Window:_homeGraph(parent, order, icon, title, ceiling, unit)
             local s = samples[index - offset]
             local age = COUNT - index
             tween(bar, {
-                Size = UDim2.new(1 / COUNT, -1, s and math.max(s / top, 0.04) or 0, 0),
-                BackgroundColor3 = color,
+                Size = UDim2.new(1 / COUNT, -1, s and math.max(s / top, 0.04) or 0, 0), BackgroundColor3 = color,
                 -- Older samples fade so the strip reads left-to-right as time.
                 BackgroundTransparency = s and (age == 0 and 0 or 0.45 + 0.35 * age / COUNT) or 1,
             }, 0.3, Enum.EasingStyle.Quint)
@@ -15327,26 +11763,14 @@ end
 
 -- A small figure: value over a quiet caption.
 function Window:_homeFigure(parent, order, title)
-    local cell = create("Frame", {
-        BackgroundTransparency = 1,
-        LayoutOrder = order,
-        Parent = parent,
-    })
+    local cell = create("Frame", { BackgroundTransparency = 1, LayoutOrder = order, Parent = parent, })
     local value = label({
-        Size = UDim2.new(1, -8, 0, 20),
-        Text = "…",
-        TextSize = 15,
-        FontFace = Fonts.Bold,
-        RichText = true,
+        Size = UDim2.new(1, -8, 0, 20), Text = "…", TextSize = 15, FontFace = Fonts.Bold, RichText = true,
         Parent = cell,
     })
     label({
-        Position = UDim2.fromOffset(0, 21),
-        Size = UDim2.new(1, -8, 0, 14),
-        Text = title,
-        TextSize = 12,
-        TextColor3 = Theme.Muted,
-        Parent = cell,
+        Position = UDim2.fromOffset(0, 21), Size = UDim2.new(1, -8, 0, 14), Text = title, TextSize = 12,
+        TextColor3 = Theme.Muted, Parent = cell,
     })
     return value
 end
@@ -15354,35 +11778,19 @@ end
 -- A square tile button: an icon over a short label.
 function Window:_homeAction(parent, order, icon, text, callback)
     local button = create("TextButton", {
-        BackgroundColor3 = Theme.Surface3,
-        BackgroundTransparency = 0.5,
-        BorderSizePixel = 0,
-        Text = "",
-        AutoButtonColor = false,
-        ClipsDescendants = true,
-        LayoutOrder = order,
-        Parent = parent,
+        BackgroundColor3 = Theme.Surface3, BackgroundTransparency = 0.5, BorderSizePixel = 0, Text = "",
+        AutoButtonColor = false, ClipsDescendants = true, LayoutOrder = order, Parent = parent,
     })
     corner(button, UDim.new(0, 8))
     local buttonStroke = stroke(button)
     local image = create("ImageLabel", {
-        AnchorPoint = Vector2.new(0.5, 0),
-        Position = UDim2.new(0.5, 0, 0, 11),
-        Size = UDim2.fromOffset(16, 16),
-        BackgroundTransparency = 1,
-        ImageColor3 = Theme.Text,
-        ScaleType = Enum.ScaleType.Fit,
-        Parent = button,
+        AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 11), Size = UDim2.fromOffset(16, 16),
+        BackgroundTransparency = 1, ImageColor3 = Theme.Text, ScaleType = Enum.ScaleType.Fit, Parent = button,
     })
     applyIcon(image, icon)
     label({
-        Position = UDim2.new(0, 4, 0, 32),
-        Size = UDim2.new(1, -8, 0, 14),
-        Text = text,
-        TextSize = 12,
-        TextColor3 = Theme.Muted,
-        TextXAlignment = Enum.TextXAlignment.Center,
-        Parent = button,
+        Position = UDim2.new(0, 4, 0, 32), Size = UDim2.new(1, -8, 0, 14), Text = text, TextSize = 12,
+        TextColor3 = Theme.Muted, TextXAlignment = Enum.TextXAlignment.Center, Parent = button,
     })
     button.MouseEnter:Connect(function()
         tween(button, { BackgroundTransparency = 0 }, 0.15, Enum.EasingStyle.Quint)
@@ -15404,36 +11812,21 @@ end
 function Window:_homeGame(parent, order)
     local card = self:_homeCard(parent, order)
     local head = create("Frame", {
-        Size = UDim2.new(1, 0, 0, 46),
-        BackgroundTransparency = 1,
-        LayoutOrder = 1,
-        Parent = card,
+        Size = UDim2.new(1, 0, 0, 46), BackgroundTransparency = 1, LayoutOrder = 1, Parent = card,
     })
     local icon = create("ImageLabel", {
-        Size = UDim2.fromOffset(44, 44),
-        BackgroundColor3 = Theme.Surface3,
-        BorderSizePixel = 0,
-        Image = "rbxthumb://type=GameIcon&id=" .. tostring(game.GameId) .. "&w=150&h=150",
-        Parent = head,
+        Size = UDim2.fromOffset(44, 44), BackgroundColor3 = Theme.Surface3, BorderSizePixel = 0,
+        Image = "rbxthumb://type=GameIcon&id=" .. tostring(game.GameId) .. "&w=150&h=150", Parent = head,
     })
     corner(icon, UDim.new(0, 10))
     stroke(icon)
     local gameName = label({
-        Position = UDim2.fromOffset(56, 3),
-        Size = UDim2.new(1, -56, 0, 20),
-        Text = "Loading",
-        TextSize = 15,
-        FontFace = Fonts.Bold,
-        Parent = head,
+        Position = UDim2.fromOffset(56, 3), Size = UDim2.new(1, -56, 0, 20), Text = "Loading", TextSize = 15,
+        FontFace = Fonts.Bold, Parent = head,
     })
     local detail = label({
-        Position = UDim2.fromOffset(56, 24),
-        Size = UDim2.new(1, -56, 0, 16),
-        Text = "",
-        TextSize = 12,
-        FontFace = Fonts.Regular,
-        TextColor3 = Theme.Muted,
-        Parent = head,
+        Position = UDim2.fromOffset(56, 24), Size = UDim2.new(1, -56, 0, 16), Text = "", TextSize = 12,
+        FontFace = Fonts.Regular, TextColor3 = Theme.Muted, Parent = head,
     })
     local owner = nil
     task.spawn(function()
@@ -15443,41 +11836,24 @@ function Window:_homeGame(parent, order)
     end)
 
     local actions = create("Frame", {
-        Size = UDim2.new(1, 0, 0, 0),
-        AutomaticSize = Enum.AutomaticSize.Y,
-        BackgroundTransparency = 1,
-        LayoutOrder = 2,
-        Parent = card,
+        Size = UDim2.new(1, 0, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, BackgroundTransparency = 1,
+        LayoutOrder = 2, Parent = card,
     })
     padding(actions, 0, 0, 12, 0)
     create("UIGridLayout", {
-        CellPadding = UDim2.fromOffset(6, 6),
-        CellSize = UDim2.new(0.25, -5, 0, 54),
-        SortOrder = Enum.SortOrder.LayoutOrder,
-        Parent = actions,
+        CellPadding = UDim2.fromOffset(6, 6), CellSize = UDim2.new(0.25, -5, 0, 54),
+        SortOrder = Enum.SortOrder.LayoutOrder, Parent = actions,
     })
-    self:_homeAction(actions, 1, "refresh-cw", "Rejoin", function()
-        self:Rejoin()
-    end)
-    self:_homeAction(actions, 2, "shuffle", "Hop", function()
-        self:ServerHop()
-    end)
-    self:_homeAction(actions, 3, "users", "Lowest", function()
-        self:JoinLowestServer()
-    end)
-    self:_homeAction(actions, 4, "copy", "Job ID", function()
-        self:CopyToClipboard(game.JobId, "Job ID")
-    end)
+    self:_homeAction(actions, 1, "refresh-cw", "Rejoin", function() self:Rejoin() end)
+    self:_homeAction(actions, 2, "shuffle", "Hop", function() self:ServerHop() end)
+    self:_homeAction(actions, 3, "users", "Lowest", function() self:JoinLowestServer() end)
+    self:_homeAction(actions, 4, "copy", "Job ID", function() self:CopyToClipboard(game.JobId, "Job ID") end)
 
     label({
         Size = UDim2.new(1, 0, 0, 26),
-        Text = "Job " .. shortId(game.JobId) .. "  ·  Place " .. tostring(game.PlaceId),
-        TextSize = 12,
-        FontFace = Fonts.Regular,
-        TextColor3 = Theme.Muted,
-        TextYAlignment = Enum.TextYAlignment.Bottom,
-        LayoutOrder = 3,
-        Parent = card,
+        Text = "Job " .. shortId(game.JobId) .. "  ·  Place " .. tostring(game.PlaceId), TextSize = 12,
+        FontFace = Fonts.Regular, TextColor3 = Theme.Muted, TextYAlignment = Enum.TextYAlignment.Bottom,
+        LayoutOrder = 3, Parent = card,
     })
 
     -- The detail line keeps the player count live.
@@ -15490,57 +11866,32 @@ end
 -- One row of the links card: icon, title and text, and a round icon button.
 function Window:_homeLink(card, order, icon, title, text, buttonIcon, callback)
     local row = create("Frame", {
-        Size = UDim2.new(1, 0, 0, 46),
-        BackgroundTransparency = 1,
-        LayoutOrder = order,
-        Parent = card,
+        Size = UDim2.new(1, 0, 0, 46), BackgroundTransparency = 1, LayoutOrder = order, Parent = card,
     })
     create("Frame", {
-        Name = "Rule",
-        Size = UDim2.new(1, 0, 0, 1),
-        BackgroundColor3 = Theme.Stroke,
-        BorderSizePixel = 0,
+        Name = "Rule", Size = UDim2.new(1, 0, 0, 1), BackgroundColor3 = Theme.Stroke, BorderSizePixel = 0,
         Parent = row,
     })
     local holder = glowIcon(row, icon, Theme.Accent, UDim2.new(0, 0, 0.5, 0))
     holder.Size = UDim2.fromOffset(16, 16)
     local titleLabel = label({
-        Position = UDim2.fromOffset(28, 6),
-        Size = UDim2.new(1, -68, 0, 18),
-        Text = title,
-        TextSize = 13,
+        Position = UDim2.fromOffset(28, 6), Size = UDim2.new(1, -68, 0, 18), Text = title, TextSize = 13,
         Parent = row,
     })
     local textLabel = label({
-        Position = UDim2.fromOffset(28, 24),
-        Size = UDim2.new(1, -68, 0, 15),
-        Text = text,
-        TextSize = 12,
-        FontFace = Fonts.Regular,
-        TextColor3 = Theme.Muted,
-        Parent = row,
+        Position = UDim2.fromOffset(28, 24), Size = UDim2.new(1, -68, 0, 15), Text = text, TextSize = 12,
+        FontFace = Fonts.Regular, TextColor3 = Theme.Muted, Parent = row,
     })
     local button = create("TextButton", {
-        AnchorPoint = Vector2.new(1, 0.5),
-        Position = UDim2.new(1, 0, 0.5, 0),
-        Size = UDim2.fromOffset(30, 30),
-        BackgroundColor3 = Theme.Surface3,
-        BackgroundTransparency = 0.5,
-        BorderSizePixel = 0,
-        Text = "",
-        AutoButtonColor = false,
-        Parent = row,
+        AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, 0, 0.5, 0), Size = UDim2.fromOffset(30, 30),
+        BackgroundColor3 = Theme.Surface3, BackgroundTransparency = 0.5, BorderSizePixel = 0, Text = "",
+        AutoButtonColor = false, Parent = row,
     })
     corner(button, UDim.new(0, 8))
     local buttonStroke = stroke(button)
     local image = create("ImageLabel", {
-        AnchorPoint = Vector2.new(0.5, 0.5),
-        Position = UDim2.fromScale(0.5, 0.5),
-        Size = UDim2.fromOffset(14, 14),
-        BackgroundTransparency = 1,
-        ImageColor3 = Theme.Muted,
-        ScaleType = Enum.ScaleType.Fit,
-        Parent = button,
+        AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(14, 14),
+        BackgroundTransparency = 1, ImageColor3 = Theme.Muted, ScaleType = Enum.ScaleType.Fit, Parent = button,
     })
     applyIcon(image, buttonIcon)
     button.MouseEnter:Connect(function()
@@ -15553,9 +11904,7 @@ function Window:_homeLink(card, order, icon, title, text, buttonIcon, callback)
         tween(buttonStroke, { Color = Theme.Stroke }, 0.25)
         tween(image, { ImageColor3 = Theme.Muted }, 0.25)
     end)
-    button.MouseButton1Click:Connect(function()
-        safeCall(callback)
-    end)
+    button.MouseButton1Click:Connect(function() safeCall(callback) end)
     return row, titleLabel, textLabel
 end
 
@@ -15565,16 +11914,13 @@ function Window:_homeLinks(parent, opts, order)
     local links = {}
     if opts.Discord then
         table.insert(links, {
-            Icon = opts.DiscordIcon or "message-circle",
-            Title = opts.DiscordTitle or "Community",
+            Icon = opts.DiscordIcon or "message-circle", Title = opts.DiscordTitle or "Community",
             Text = opts.Discord,
         })
     end
     if opts.Website then
         table.insert(links, {
-            Icon = opts.WebsiteIcon or "globe",
-            Title = opts.WebsiteTitle or "Website",
-            Text = opts.Website,
+            Icon = opts.WebsiteIcon or "globe", Title = opts.WebsiteTitle or "Website", Text = opts.Website,
         })
     end
     for _, link in ipairs(opts.Links or {}) do
@@ -15621,9 +11967,7 @@ function Window:_homeLinks(parent, opts, order)
             first = child
         end
     end
-    if first then
-        first.Rule.Visible = false
-    end
+    if first then first.Rule.Visible = false end
     return card, refresh
 end
 
@@ -15631,101 +11975,55 @@ end
 -- hide key on the right.
 function Window:_homeExecutor(list, opts, order)
     local line = create("Frame", {
-        Size = UDim2.new(1, 0, 0, 26),
-        BackgroundTransparency = 1,
-        LayoutOrder = order,
-        Parent = list,
+        Size = UDim2.new(1, 0, 0, 26), BackgroundTransparency = 1, LayoutOrder = order, Parent = list,
     })
     local executor, supported, message = executorReport(opts)
     local dot = create("Frame", {
-        AnchorPoint = Vector2.new(0, 0.5),
-        Position = UDim2.new(0, 4, 0.5, 0),
-        Size = UDim2.fromOffset(7, 7),
-        BackgroundColor3 = supported and Theme.Success or Theme.Warning,
-        BorderSizePixel = 0,
-        Parent = line,
+        AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, 4, 0.5, 0), Size = UDim2.fromOffset(7, 7),
+        BackgroundColor3 = supported and Theme.Success or Theme.Warning, BorderSizePixel = 0, Parent = line,
     })
     corner(dot, UDim.new(1, 0))
     local left = create("Frame", {
-        Position = UDim2.fromOffset(18, 0),
-        Size = UDim2.new(1, -170, 1, 0),
-        BackgroundTransparency = 1,
-        ClipsDescendants = true,
-        Parent = line,
+        Position = UDim2.fromOffset(18, 0), Size = UDim2.new(1, -170, 1, 0), BackgroundTransparency = 1,
+        ClipsDescendants = true, Parent = line,
     })
     create("UIListLayout", {
-        FillDirection = Enum.FillDirection.Horizontal,
-        VerticalAlignment = Enum.VerticalAlignment.Center,
-        SortOrder = Enum.SortOrder.LayoutOrder,
-        Padding = UDim.new(0, 8),
-        Parent = left,
+        FillDirection = Enum.FillDirection.Horizontal, VerticalAlignment = Enum.VerticalAlignment.Center,
+        SortOrder = Enum.SortOrder.LayoutOrder, Padding = UDim.new(0, 8), Parent = left,
     })
     label({
-        Size = UDim2.new(0, 0, 1, 0),
-        AutomaticSize = Enum.AutomaticSize.X,
-        Text = executor,
-        TextSize = 12,
-        TextTruncate = Enum.TextTruncate.None,
-        LayoutOrder = 1,
-        Parent = left,
+        Size = UDim2.new(0, 0, 1, 0), AutomaticSize = Enum.AutomaticSize.X, Text = executor, TextSize = 12,
+        TextTruncate = Enum.TextTruncate.None, LayoutOrder = 1, Parent = left,
     })
     label({
-        Size = UDim2.new(0, 0, 1, 0),
-        AutomaticSize = Enum.AutomaticSize.X,
-        Text = message,
-        TextSize = 12,
-        FontFace = Fonts.Regular,
-        TextColor3 = supported and Theme.Muted or Theme.Warning,
-        TextTruncate = Enum.TextTruncate.None,
-        LayoutOrder = 2,
-        Parent = left,
+        Size = UDim2.new(0, 0, 1, 0), AutomaticSize = Enum.AutomaticSize.X, Text = message, TextSize = 12,
+        FontFace = Fonts.Regular, TextColor3 = supported and Theme.Muted or Theme.Warning,
+        TextTruncate = Enum.TextTruncate.None, LayoutOrder = 2, Parent = left,
     })
 
     local hint = create("Frame", {
-        AnchorPoint = Vector2.new(1, 0.5),
-        Position = UDim2.new(1, -2, 0.5, 0),
-        Size = UDim2.fromOffset(0, 22),
-        AutomaticSize = Enum.AutomaticSize.X,
-        BackgroundTransparency = 1,
-        Parent = line,
+        AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -2, 0.5, 0), Size = UDim2.fromOffset(0, 22),
+        AutomaticSize = Enum.AutomaticSize.X, BackgroundTransparency = 1, Parent = line,
     })
     create("UIListLayout", {
-        FillDirection = Enum.FillDirection.Horizontal,
-        VerticalAlignment = Enum.VerticalAlignment.Center,
-        SortOrder = Enum.SortOrder.LayoutOrder,
-        Padding = UDim.new(0, 6),
-        Parent = hint,
+        FillDirection = Enum.FillDirection.Horizontal, VerticalAlignment = Enum.VerticalAlignment.Center,
+        SortOrder = Enum.SortOrder.LayoutOrder, Padding = UDim.new(0, 6), Parent = hint,
     })
     label({
-        Size = UDim2.new(0, 0, 1, 0),
-        AutomaticSize = Enum.AutomaticSize.X,
-        Text = TOUCH and "Tap the pill or" or "Hide with",
-        TextSize = 12,
-        FontFace = Fonts.Regular,
-        TextColor3 = Theme.Muted,
-        TextTruncate = Enum.TextTruncate.None,
-        LayoutOrder = 1,
-        Parent = hint,
+        Size = UDim2.new(0, 0, 1, 0), AutomaticSize = Enum.AutomaticSize.X,
+        Text = TOUCH and "Tap the pill or" or "Hide with", TextSize = 12, FontFace = Fonts.Regular,
+        TextColor3 = Theme.Muted, TextTruncate = Enum.TextTruncate.None, LayoutOrder = 1, Parent = hint,
     })
     local chip = create("Frame", {
-        Size = UDim2.fromOffset(0, 20),
-        AutomaticSize = Enum.AutomaticSize.X,
-        BackgroundColor3 = Theme.Surface3,
-        BorderSizePixel = 0,
-        LayoutOrder = 2,
-        Parent = hint,
+        Size = UDim2.fromOffset(0, 20), AutomaticSize = Enum.AutomaticSize.X, BackgroundColor3 = Theme.Surface3,
+        BorderSizePixel = 0, LayoutOrder = 2, Parent = hint,
     })
     corner(chip, UDim.new(0, 5))
     stroke(chip)
     padding(chip, 6, 6)
     self._keyChipLabel = label({
-        Size = UDim2.new(0, 0, 1, 0),
-        AutomaticSize = Enum.AutomaticSize.X,
-        Text = keyName(self.Keybind),
-        TextSize = 12,
-        FontFace = Fonts.Bold,
-        TextTruncate = Enum.TextTruncate.None,
-        Parent = chip,
+        Size = UDim2.new(0, 0, 1, 0), AutomaticSize = Enum.AutomaticSize.X, Text = keyName(self.Keybind),
+        TextSize = 12, FontFace = Fonts.Bold, TextTruncate = Enum.TextTruncate.None, Parent = chip,
     })
 end
 
@@ -15733,16 +12031,8 @@ end
 -- script writes itself. Items that match a control jump to it when picked.
 
 Window._featureKinds = {
-    Toggle = true,
-    Slider = true,
-    Dropdown = true,
-    Input = true,
-    Keybind = true,
-    ColorPicker = true,
-    Stepper = true,
-    Button = true,
-    ButtonRow = true,
-    OrderList = true,
+    Toggle = true, Slider = true, Dropdown = true, Input = true, Keybind = true, ColorPicker = true, Stepper = true,
+    Button = true, ButtonRow = true, OrderList = true,
 }
 
 function Window:_featureGroups()
@@ -15753,13 +12043,9 @@ function Window:_featureGroups()
             for _, page in ipairs(tab._subTabs or { tab }) do
                 local sub = page._isSubTab and page or nil
                 local function add(name, element, box, path)
-                    if type(name) ~= "string" or name == "" then
-                        return
-                    end
+                    if type(name) ~= "string" or name == "" then return end
                     local item = {
-                        Name = name,
-                        Kind = element._type == "ButtonRow" and "Button" or element._type,
-                        Path = path,
+                        Name = name, Kind = element._type == "ButtonRow" and "Button" or element._type, Path = path,
                         Result = { Tab = tab, Sub = sub, Target = element, Group = box },
                     }
                     table.insert(group.Items, item)
@@ -15790,31 +12076,20 @@ function Window:_featureGroups()
                     end
                 end
             end
-            if #group.Items > 0 then
-                table.insert(found, group)
-            end
+            if #group.Items > 0 then table.insert(found, group) end
         end
     end
     local custom = self._features
-    if type(custom) ~= "table" then
-        return found
-    end
+    if type(custom) ~= "table" then return found end
     -- A written list: groups of items, or bare items, which gather into one
     -- group where the first one appears.
     local function customItem(entry)
-        if type(entry) ~= "table" then
-            entry = { Name = entry }
-        end
+        if type(entry) ~= "table" then entry = { Name = entry } end
         local name = tostring(entry.Name or entry.Title or entry[1] or "")
         local link = byName[string.lower(name)]
         return {
-            Name = name,
-            Desc = entry.Desc or entry.Description,
-            Tag = entry.Tag,
-            Icon = entry.Icon,
-            Kind = link and link.Kind,
-            Path = link and link.Path,
-            Result = link and link.Result,
+            Name = name, Desc = entry.Desc or entry.Description, Tag = entry.Tag, Icon = entry.Icon,
+            Kind = link and link.Kind, Path = link and link.Path, Result = link and link.Result,
             Callback = entry.Callback,
         }
     end
@@ -15853,32 +12128,20 @@ end
 -- Opens the feature list over the window. Search filters it; picking an item
 -- linked to a control closes the list and jumps to that control.
 function Window:ShowFeatures()
-    if self._dialog then
-        self._dialog.Close()
-    end
+    if self._dialog then self._dialog.Close() end
     local summary, groups, total = self:_featureSummary()
     local PAD = 16
     local ROW = TOUCH and 44 or 38
     local body = self.Body
 
     local overlay = create("TextButton", {
-        Size = UDim2.fromScale(1, 1),
-        BackgroundColor3 = Color3.new(0, 0, 0),
-        BackgroundTransparency = 1,
-        Text = "",
-        AutoButtonColor = false,
-        ZIndex = 40,
-        Parent = body,
+        Size = UDim2.fromScale(1, 1), BackgroundColor3 = Color3.new(0, 0, 0), BackgroundTransparency = 1, Text = "",
+        AutoButtonColor = false, ZIndex = 40, Parent = body,
     })
     -- A canvas group so the whole list fades as one on open and close.
     local card_ = create("CanvasGroup", {
-        AnchorPoint = Vector2.new(0.5, 0.5),
-        Position = UDim2.new(0.5, 0, 0.5, 10),
-        Size = UDim2.fromOffset(420, 460),
-        BackgroundColor3 = Theme.Background,
-        BorderSizePixel = 0,
-        GroupTransparency = 1,
-        Active = true,
+        AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0.5, 0, 0.5, 10), Size = UDim2.fromOffset(420, 460),
+        BackgroundColor3 = Theme.Background, BorderSizePixel = 0, GroupTransparency = 1, Active = true,
         Parent = overlay,
     })
     corner(card_, UDim.new(0, 12))
@@ -15895,79 +12158,45 @@ function Window:ShowFeatures()
     local iconHolder = glowIcon(card_, "list-checks", Theme.Accent, UDim2.new(0, PAD, 0, PAD + 10))
     iconHolder.Size = UDim2.fromOffset(18, 18)
     label({
-        Position = UDim2.fromOffset(PAD + 28, PAD),
-        Size = UDim2.new(1, -(PAD * 2 + 28 + 36), 0, 18),
-        Text = self._featuresTitle or "Features",
-        TextSize = 15,
-        Parent = card_,
+        Position = UDim2.fromOffset(PAD + 28, PAD), Size = UDim2.new(1, -(PAD * 2 + 28 + 36), 0, 18),
+        Text = self._featuresTitle or "Features", TextSize = 15, Parent = card_,
     })
     label({
-        Position = UDim2.fromOffset(PAD + 28, PAD + 19),
-        Size = UDim2.new(1, -(PAD * 2 + 28 + 36), 0, 14),
-        Text = summary,
-        TextSize = 12,
-        FontFace = Fonts.Regular,
-        TextColor3 = Theme.Muted,
-        Parent = card_,
+        Position = UDim2.fromOffset(PAD + 28, PAD + 19), Size = UDim2.new(1, -(PAD * 2 + 28 + 36), 0, 14),
+        Text = summary, TextSize = 12, FontFace = Fonts.Regular, TextColor3 = Theme.Muted, Parent = card_,
     })
     local closeButton = create("TextButton", {
-        AnchorPoint = Vector2.new(1, 0),
-        Position = UDim2.new(1, -(PAD - 6), 0, PAD - 6),
-        Size = TOUCH and UDim2.fromOffset(40, 40) or UDim2.fromOffset(32, 32),
-        BackgroundColor3 = Theme.Surface3,
-        BackgroundTransparency = 1,
-        Text = "",
-        AutoButtonColor = false,
-        Parent = card_,
+        AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -(PAD - 6), 0, PAD - 6),
+        Size = TOUCH and UDim2.fromOffset(40, 40) or UDim2.fromOffset(32, 32), BackgroundColor3 = Theme.Surface3,
+        BackgroundTransparency = 1, Text = "", AutoButtonColor = false, Parent = card_,
     })
     corner(closeButton, UDim.new(0, 8))
     local closeIcon = create("ImageLabel", {
-        AnchorPoint = Vector2.new(0.5, 0.5),
-        Position = UDim2.fromScale(0.5, 0.5),
-        Size = UDim2.fromOffset(16, 16),
-        BackgroundTransparency = 1,
-        ImageColor3 = Theme.Muted,
-        ScaleType = Enum.ScaleType.Fit,
-        Parent = closeButton,
+        AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(16, 16),
+        BackgroundTransparency = 1, ImageColor3 = Theme.Muted, ScaleType = Enum.ScaleType.Fit, Parent = closeButton,
     })
     applyIcon(closeIcon, "x")
     if closeIcon.Image == "" then
         closeIcon:Destroy()
         label({ Size = UDim2.fromScale(1, 1), Text = "×", TextSize = 20, TextColor3 = Theme.Muted, TextXAlignment = Enum.TextXAlignment.Center, Parent = closeButton })
     end
-    closeButton.MouseEnter:Connect(function()
-        tween(closeButton, { BackgroundTransparency = 0.5 }, 0.12)
-    end)
-    closeButton.MouseLeave:Connect(function()
-        tween(closeButton, { BackgroundTransparency = 1 }, 0.2)
-    end)
+    closeButton.MouseEnter:Connect(function() tween(closeButton, { BackgroundTransparency = 0.5 }, 0.12) end)
+    closeButton.MouseLeave:Connect(function() tween(closeButton, { BackgroundTransparency = 1 }, 0.2) end)
 
     local top = PAD + 44
     local searchHolder = create("Frame", {
-        Position = UDim2.fromOffset(PAD, top),
-        Size = UDim2.new(1, -PAD * 2, 0, TOUCH and 36 or 32),
-        BackgroundColor3 = Theme.Surface,
-        BorderSizePixel = 0,
-        Parent = card_,
+        Position = UDim2.fromOffset(PAD, top), Size = UDim2.new(1, -PAD * 2, 0, TOUCH and 36 or 32),
+        BackgroundColor3 = Theme.Surface, BorderSizePixel = 0, Parent = card_,
     })
     corner(searchHolder, UDim.new(0, 7))
     local searchStroke = stroke(searchHolder)
     local _, searchIcon = glowIcon(searchHolder, "search", Theme.Muted, UDim2.new(0, 10, 0.5, 0))
     searchIcon.Parent.Size = UDim2.fromOffset(14, 14)
     local searchBox = create("TextBox", {
-        Position = UDim2.fromOffset(32, 0),
-        Size = UDim2.new(1, -40, 1, 0),
-        BackgroundTransparency = 1,
-        Text = "",
-        PlaceholderText = "Search features",
-        PlaceholderColor3 = Theme.Muted,
-        TextColor3 = Theme.Text,
-        TextSize = 13,
-        FontFace = Fonts.Regular,
-        TextXAlignment = Enum.TextXAlignment.Left,
-        TextTruncate = Enum.TextTruncate.AtEnd,
-        ClearTextOnFocus = false,
-        Parent = searchHolder,
+        Position = UDim2.fromOffset(32, 0), Size = UDim2.new(1, -40, 1, 0), BackgroundTransparency = 1, Text = "",
+        PlaceholderText = "Search features", PlaceholderColor3 = Theme.Muted, TextColor3 = Theme.Text, TextSize = 13,
+        FontFace = Fonts.Regular, TextXAlignment = Enum.TextXAlignment.Left, TextTruncate = Enum.TextTruncate.AtEnd,
+        ClearTextOnFocus = false, Parent = searchHolder,
     })
     searchBox.Focused:Connect(function()
         tween(searchStroke, { Color = Theme.StrokeHover }, 0.15)
@@ -15980,70 +12209,46 @@ function Window:ShowFeatures()
     top += (TOUCH and 36 or 32) + 10
 
     local scroller = create("ScrollingFrame", {
-        Position = UDim2.fromOffset(PAD, top),
-        Size = UDim2.new(1, -PAD * 2 + 6, 1, -(top + PAD - 4)),
-        BackgroundTransparency = 1,
-        BorderSizePixel = 0,
-        ScrollBarThickness = TOUCH and 4 or 3,
-        ScrollBarImageColor3 = Theme.Accent,
-        ScrollBarImageTransparency = 0.4,
-        ScrollingDirection = Enum.ScrollingDirection.Y,
-        CanvasSize = UDim2.new(),
-        Parent = card_,
+        Position = UDim2.fromOffset(PAD, top), Size = UDim2.new(1, -PAD * 2 + 6, 1, -(top + PAD - 4)),
+        BackgroundTransparency = 1, BorderSizePixel = 0, ScrollBarThickness = TOUCH and 4 or 3,
+        ScrollBarImageColor3 = Theme.Accent, ScrollBarImageTransparency = 0.4,
+        ScrollingDirection = Enum.ScrollingDirection.Y, CanvasSize = UDim2.new(), Parent = card_,
     })
     local content = create("Frame", {
-        Size = UDim2.new(1, -10, 0, 0),
-        AutomaticSize = Enum.AutomaticSize.Y,
-        BackgroundTransparency = 1,
+        Size = UDim2.new(1, -10, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, BackgroundTransparency = 1,
         Parent = scroller,
     })
     local layout = create("UIListLayout", {
-        SortOrder = Enum.SortOrder.LayoutOrder,
-        Padding = UDim.new(0, 2),
-        Parent = content,
+        SortOrder = Enum.SortOrder.LayoutOrder, Padding = UDim.new(0, 2), Parent = content,
     })
     -- Canvas sized by hand, as elsewhere, so it scrolls under UIScale.
     layout:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(function()
         scroller.CanvasSize = UDim2.fromOffset(0, layout.AbsoluteContentSize.Y / self.Scale.Scale + 4)
     end)
     local noResults = label({
-        Size = UDim2.new(1, 0, 0, 60),
-        Text = total == 0 and "No features yet" or "No matches",
-        TextSize = 13,
-        FontFace = Fonts.Regular,
-        TextColor3 = Theme.Muted,
-        TextXAlignment = Enum.TextXAlignment.Center,
-        LayoutOrder = 0,
-        Visible = total == 0,
-        Parent = content,
+        Size = UDim2.new(1, 0, 0, 60), Text = total == 0 and "No features yet" or "No matches", TextSize = 13,
+        FontFace = Fonts.Regular, TextColor3 = Theme.Muted, TextXAlignment = Enum.TextXAlignment.Center,
+        LayoutOrder = 0, Visible = total == 0, Parent = content,
     })
 
     local dialog = {}
     local closed = false
     local stopEscape = nil
     function dialog.Close()
-        if closed then
-            return
-        end
+        if closed then return end
         closed = true
-        if self._dialog == dialog then
-            self._dialog = nil
-        end
+        if self._dialog == dialog then self._dialog = nil end
         fitConnection:Disconnect()
         if stopEscape then
             -- Deferred: Close can run from inside the input dispatch loop.
             task.defer(stopEscape)
         end
-        if searchBox:IsFocused() then
-            searchBox:ReleaseFocus()
-        end
+        if searchBox:IsFocused() then searchBox:ReleaseFocus() end
         tween(overlay, { BackgroundTransparency = 1 }, 0.18)
         tween(card_, { Position = UDim2.new(0.5, 0, 0.5, 8), GroupTransparency = 1 }, 0.18, Enum.EasingStyle.Quint)
         tween(cardScale, { Scale = 0.96 }, 0.18, Enum.EasingStyle.Quint)
         tween(cardStroke, { Transparency = 1 }, 0.12)
-        task.delay(0.2, function()
-            overlay:Destroy()
-        end)
+        task.delay(0.2, function() overlay:Destroy() end)
     end
 
     local sections = {}
@@ -16051,30 +12256,18 @@ function Window:ShowFeatures()
     for _, group in ipairs(groups) do
         order += 1
         local header = create("Frame", {
-            Size = UDim2.new(1, 0, 0, 30),
-            BackgroundTransparency = 1,
-            LayoutOrder = order,
-            Parent = content,
+            Size = UDim2.new(1, 0, 0, 30), BackgroundTransparency = 1, LayoutOrder = order, Parent = content,
         })
         local headIcon = glowIcon(header, group.Icon or "layout-grid", Theme.Accent, UDim2.new(0, 2, 0, 18))
         headIcon.Size = UDim2.fromOffset(14, 14)
         label({
-            Position = UDim2.fromOffset(24, 10),
-            Size = UDim2.new(1, -70, 0, 16),
-            Text = string.upper(group.Name),
-            TextSize = 12,
-            TextColor3 = Theme.Muted,
-            Parent = header,
+            Position = UDim2.fromOffset(24, 10), Size = UDim2.new(1, -70, 0, 16), Text = string.upper(group.Name),
+            TextSize = 12, TextColor3 = Theme.Muted, Parent = header,
         })
         local countLabel = label({
-            AnchorPoint = Vector2.new(1, 0),
-            Position = UDim2.new(1, -4, 0, 10),
-            Size = UDim2.new(0, 40, 0, 16),
-            Text = tostring(#group.Items),
-            TextSize = 12,
-            TextColor3 = Theme.Muted,
-            TextXAlignment = Enum.TextXAlignment.Right,
-            Parent = header,
+            AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -4, 0, 10), Size = UDim2.new(0, 40, 0, 16),
+            Text = tostring(#group.Items), TextSize = 12, TextColor3 = Theme.Muted,
+            TextXAlignment = Enum.TextXAlignment.Right, Parent = header,
         })
         local section = { Header = header, Count = countLabel, Rows = {} }
         for _, item in ipairs(group.Items) do
@@ -16082,14 +12275,9 @@ function Window:ShowFeatures()
             local sub = item.Desc or item.Path
             local clickable = item.Result ~= nil or type(item.Callback) == "function"
             local row = create("TextButton", {
-                Size = UDim2.new(1, 0, 0, sub and ROW + 4 or ROW - 4),
-                BackgroundColor3 = Theme.Surface2,
-                BackgroundTransparency = 1,
-                BorderSizePixel = 0,
-                Text = "",
-                AutoButtonColor = false,
-                LayoutOrder = order,
-                Parent = content,
+                Size = UDim2.new(1, 0, 0, sub and ROW + 4 or ROW - 4), BackgroundColor3 = Theme.Surface2,
+                BackgroundTransparency = 1, BorderSizePixel = 0, Text = "", AutoButtonColor = false,
+                LayoutOrder = order, Parent = content,
             })
             corner(row, UDim.new(0, 8))
             local rowIcon = glowIcon(row, item.Icon or self._searchIcons[item.Kind] or "check", Theme.Muted, UDim2.new(0, 10, 0.5, 0))
@@ -16098,89 +12286,55 @@ function Window:ShowFeatures()
             local tag
             if item.Tag then
                 tag = create("Frame", {
-                    AnchorPoint = Vector2.new(1, 0.5),
-                    Position = UDim2.new(1, -(clickable and 30 or 10), 0.5, 0),
-                    Size = UDim2.fromOffset(0, 20),
-                    AutomaticSize = Enum.AutomaticSize.X,
-                    BackgroundColor3 = Theme.Accent,
-                    BackgroundTransparency = 0.85,
-                    BorderSizePixel = 0,
-                    Parent = row,
+                    AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -(clickable and 30 or 10), 0.5, 0),
+                    Size = UDim2.fromOffset(0, 20), AutomaticSize = Enum.AutomaticSize.X,
+                    BackgroundColor3 = Theme.Accent, BackgroundTransparency = 0.85, BorderSizePixel = 0, Parent = row,
                 })
                 corner(tag, UDim.new(0, 5))
                 padding(tag, 7, 7)
                 label({
-                    Size = UDim2.new(0, 0, 1, 0),
-                    AutomaticSize = Enum.AutomaticSize.X,
-                    Text = tostring(item.Tag),
-                    TextSize = 12,
-                    TextColor3 = Theme.Accent,
-                    TextTruncate = Enum.TextTruncate.None,
-                    Parent = tag,
+                    Size = UDim2.new(0, 0, 1, 0), AutomaticSize = Enum.AutomaticSize.X, Text = tostring(item.Tag),
+                    TextSize = 12, TextColor3 = Theme.Accent, TextTruncate = Enum.TextTruncate.None, Parent = tag,
                 })
             end
             local nameLabel = label({
                 Position = UDim2.fromOffset(34, sub and 5 or 0),
-                Size = UDim2.new(1, -(34 + right), 0, sub and 18 or ROW - 4),
-                Text = item.Name,
-                TextSize = 13,
+                Size = UDim2.new(1, -(34 + right), 0, sub and 18 or ROW - 4), Text = item.Name, TextSize = 13,
                 Parent = row,
             })
             local subLabel
             if sub then
                 subLabel = label({
-                    Position = UDim2.fromOffset(34, 23),
-                    Size = UDim2.new(1, -(34 + right), 0, 14),
-                    Text = sub,
-                    TextSize = 12,
-                    FontFace = Fonts.Regular,
-                    TextColor3 = Theme.Muted,
-                    Parent = row,
+                    Position = UDim2.fromOffset(34, 23), Size = UDim2.new(1, -(34 + right), 0, 14), Text = sub,
+                    TextSize = 12, FontFace = Fonts.Regular, TextColor3 = Theme.Muted, Parent = row,
                 })
             end
             if tag then
                 local function reserveTag()
                     local width = 34 + right + tag.AbsoluteSize.X / self.Scale.Scale + 8
                     nameLabel.Size = UDim2.new(1, -width, 0, nameLabel.Size.Y.Offset)
-                    if subLabel then
-                        subLabel.Size = UDim2.new(1, -width, 0, 14)
-                    end
+                    if subLabel then subLabel.Size = UDim2.new(1, -width, 0, 14) end
                 end
                 tag:GetPropertyChangedSignal("AbsoluteSize"):Connect(reserveTag)
                 task.defer(reserveTag)
             end
             if clickable then
                 local go = create("ImageLabel", {
-                    AnchorPoint = Vector2.new(1, 0.5),
-                    Position = UDim2.new(1, -10, 0.5, 0),
-                    Size = UDim2.fromOffset(14, 14),
-                    BackgroundTransparency = 1,
-                    ImageColor3 = Theme.Muted,
-                    ImageTransparency = 0.4,
-                    ScaleType = Enum.ScaleType.Fit,
-                    Parent = row,
+                    AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -10, 0.5, 0),
+                    Size = UDim2.fromOffset(14, 14), BackgroundTransparency = 1, ImageColor3 = Theme.Muted,
+                    ImageTransparency = 0.4, ScaleType = Enum.ScaleType.Fit, Parent = row,
                 })
                 applyIcon(go, "arrow-up-right")
             end
-            local isTap = tapGuard(row, function()
-                return scroller
-            end)
+            local isTap = tapGuard(row, function() return scroller end)
             row.MouseEnter:Connect(function()
-                if not usingTouch() then
-                    tween(row, { BackgroundTransparency = 0.3 }, 0.12)
-                end
+                if not usingTouch() then tween(row, { BackgroundTransparency = 0.3 }, 0.12) end
             end)
-            row.MouseLeave:Connect(function()
-                tween(row, { BackgroundTransparency = 1 }, 0.2)
-            end)
+            row.MouseLeave:Connect(function() tween(row, { BackgroundTransparency = 1 }, 0.2) end)
             row.MouseButton1Click:Connect(function()
-                if not clickable or not isTap() then
-                    return
-                end
+                if not clickable or not isTap() then return end
                 dialog.Close()
-                if item.Result then
-                    self:_revealResult(item.Result)
-                end
+                if item.Result then self:_revealResult(item.Result) end
                 safeCall(item.Callback)
             end)
             table.insert(section.Rows, { Frame = row, Key = string.lower(item.Name .. " " .. (sub or "")) })
@@ -16196,9 +12350,7 @@ function Window:ShowFeatures()
             for _, row in ipairs(section.Rows) do
                 local match = query == "" or string.find(row.Key, query, 1, true) ~= nil
                 row.Frame.Visible = match
-                if match then
-                    shown += 1
-                end
+                if match then shown += 1 end
             end
             section.Header.Visible = shown > 0
             section.Count.Text = tostring(shown)
@@ -16210,9 +12362,7 @@ function Window:ShowFeatures()
     closeButton.MouseButton1Click:Connect(dialog.Close)
     overlay.MouseButton1Click:Connect(dialog.Close)
     stopEscape = self:_listen("Began", function(input)
-        if input.KeyCode == Enum.KeyCode.Escape then
-            dialog.Close()
-        end
+        if input.KeyCode == Enum.KeyCode.Escape then dialog.Close() end
     end)
 
     self._dialog = dialog
@@ -16228,37 +12378,24 @@ function Window:_homeStats(list, opts, order, tab)
     -- is a small figure in the row under them.
     local card = self:_homeCard(list, order)
     local graphs = create("Frame", {
-        Size = UDim2.new(1, 0, 0, 76),
-        BackgroundTransparency = 1,
-        LayoutOrder = 1,
-        Parent = card,
+        Size = UDim2.new(1, 0, 0, 76), BackgroundTransparency = 1, LayoutOrder = 1, Parent = card,
     })
     create("UIGridLayout", {
-        CellPadding = UDim2.fromOffset(28, 0),
-        CellSize = UDim2.new(0.5, -14, 0, 76),
-        SortOrder = Enum.SortOrder.LayoutOrder,
-        Parent = graphs,
+        CellPadding = UDim2.fromOffset(28, 0), CellSize = UDim2.new(0.5, -14, 0, 76),
+        SortOrder = Enum.SortOrder.LayoutOrder, Parent = graphs,
     })
     local rule = create("Frame", {
-        Size = UDim2.new(1, 0, 0, 1),
-        BackgroundColor3 = Theme.Stroke,
-        BorderSizePixel = 0,
-        LayoutOrder = 2,
+        Size = UDim2.new(1, 0, 0, 1), BackgroundColor3 = Theme.Stroke, BorderSizePixel = 0, LayoutOrder = 2,
         Parent = card,
     })
     local figures = create("Frame", {
-        Size = UDim2.new(1, 0, 0, 0),
-        AutomaticSize = Enum.AutomaticSize.Y,
-        BackgroundTransparency = 1,
-        LayoutOrder = 3,
-        Parent = card,
+        Size = UDim2.new(1, 0, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, BackgroundTransparency = 1,
+        LayoutOrder = 3, Parent = card,
     })
     padding(figures, 0, 0, 12, 0)
     local figureGrid = create("UIGridLayout", {
-        CellPadding = UDim2.fromOffset(0, 8),
-        CellSize = UDim2.new(0.25, 0, 0, 36),
-        SortOrder = Enum.SortOrder.LayoutOrder,
-        Parent = figures,
+        CellPadding = UDim2.fromOffset(0, 8), CellSize = UDim2.new(0.25, 0, 0, 36),
+        SortOrder = Enum.SortOrder.LayoutOrder, Parent = figures,
     })
     local values, sparks = {}, {}
     local graphCount, figureCount = 0, 0
@@ -16277,9 +12414,7 @@ function Window:_homeStats(list, opts, order, tab)
     graphs.Visible = graphCount > 0
     figures.Visible = figureCount > 0
     rule.Visible = graphCount > 0 and figureCount > 0
-    if graphCount == 0 then
-        padding(figures, 0, 0, 0, 0)
-    end
+    if graphCount == 0 then padding(figures, 0, 0, 0, 0) end
     local function fitFigures()
         local width = figures.AbsoluteSize.X / self.Scale.Scale
         local columns = math.clamp(figureCount, 1, width >= 440 and 5 or 3)
@@ -16288,20 +12423,14 @@ function Window:_homeStats(list, opts, order, tab)
     figures:GetPropertyChangedSignal("AbsoluteSize"):Connect(fitFigures)
     task.defer(fitFigures)
 
-    if values.Executor then
-        values.Executor.Text = detectExecutor()
-    end
+    if values.Executor then values.Executor.Text = detectExecutor() end
     if values.Game then
         values.Game.Text = "Loading"
-        task.spawn(function()
-            values.Game.Text = detectGameName()
-        end)
+        task.spawn(function() values.Game.Text = detectGameName() end)
     end
     if values.Region then
         values.Region.Text = "Loading"
-        detectRegion(function(region)
-            values.Region.Text = region
-        end)
+        detectRegion(function(region) values.Region.Text = region end)
     end
     if values.Execs then
         local executions = bumpExecutions(opts.StatsFolder or self.ConfigFolder)
@@ -16315,42 +12444,30 @@ function Window:_homeStats(list, opts, order, tab)
                 if player ~= LocalPlayer then
                     local known = friends[player.UserId]
                     if known == nil then
-                        local ok, result = pcall(function()
-                            return LocalPlayer:IsFriendsWith(player.UserId)
-                        end)
+                        local ok, result = pcall(function() return LocalPlayer:IsFriendsWith(player.UserId) end)
                         known = ok and result == true
                         friends[player.UserId] = known
                     end
-                    if known then
-                        total += 1
-                    end
+                    if known then total += 1 end
                 end
             end
             values.Friends.Text = tostring(total)
         end
         task.spawn(recount)
-        table.insert(self._connections, Players.PlayerAdded:Connect(function()
-            task.spawn(recount)
-        end))
-        table.insert(self._connections, Players.PlayerRemoving:Connect(function()
-            task.defer(recount)
-        end))
+        table.insert(self._connections, Players.PlayerAdded:Connect(function() task.spawn(recount) end))
+        table.insert(self._connections, Players.PlayerRemoving:Connect(function() task.defer(recount) end))
     end
 
     local session = values.Session or values.Uptime
     local started = os.clock()
     local sampledAt = started
     local frames = 0
-    self:_listen("Render", function()
-        frames += 1
-    end)
+    self:_listen("Render", function() frames += 1 end)
     -- FPS, ping and memory are tinted by how healthy they are, unless the
     -- script turns that off with StatColors = false.
     local tinted = opts.StatColors ~= false
     local function tint(valueLabel, color)
-        if tinted and valueLabel.TextColor3 ~= color then
-            tween(valueLabel, { TextColor3 = color }, 0.3)
-        end
+        if tinted and valueLabel.TextColor3 ~= color then tween(valueLabel, { TextColor3 = color }, 0.3) end
     end
     return function()
         local now = os.clock()
@@ -16362,9 +12479,7 @@ function Window:_homeStats(list, opts, order, tab)
         frames = 0
         sampledAt = now
         if values.Ping then
-            local ok, ping = pcall(function()
-                return math.floor(LocalPlayer:GetNetworkPing() * 1000)
-            end)
+            local ok, ping = pcall(function() return math.floor(LocalPlayer:GetNetworkPing() * 1000) end)
             if ok and ping >= 0 then
                 sparks.Ping(ping, tinted and Library._healthColor(ping, 90, 180, true) or Theme.Text)
             else
@@ -16372,22 +12487,12 @@ function Window:_homeStats(list, opts, order, tab)
                 tween(values.Ping, { TextColor3 = Theme.Muted }, 0.2)
             end
         end
-        if values.Players then
-            values.Players.Text = #Players:GetPlayers() .. "/" .. Players.MaxPlayers
-        end
-        if session then
-            session.Text = formatDuration(os.clock() - started)
-        end
-        if values.Time then
-            values.Time.Text = os.date(opts.TimeFormat or "%H:%M")
-        end
-        if values.ServerAge then
-            values.ServerAge.Text = formatDuration(workspace.DistributedGameTime)
-        end
+        if values.Players then values.Players.Text = #Players:GetPlayers() .. "/" .. Players.MaxPlayers end
+        if session then session.Text = formatDuration(os.clock() - started) end
+        if values.Time then values.Time.Text = os.date(opts.TimeFormat or "%H:%M") end
+        if values.ServerAge then values.ServerAge.Text = formatDuration(workspace.DistributedGameTime) end
         if values.Memory then
-            local ok, memory = pcall(function()
-                return StatsService:GetTotalMemoryUsageMb()
-            end)
+            local ok, memory = pcall(function() return StatsService:GetTotalMemoryUsageMb() end)
             values.Memory.Text = ok and string.format("%d MB", memory) or "—"
             tint(values.Memory, ok and Library._healthColor(memory, 1500, 3000, true) or Theme.Text)
         end
@@ -16404,16 +12509,9 @@ local function homePage(sub, page)
         card_.AutomaticSize = Enum.AutomaticSize.Y
         padding(card_, 16, 16, 14, 16)
         label({
-            Size = UDim2.new(1, 0, 0, 0),
-            AutomaticSize = Enum.AutomaticSize.Y,
-            Text = page.Content,
-            TextSize = 13,
-            FontFace = Fonts.Regular,
-            TextColor3 = Theme.Muted,
-            TextWrapped = true,
-            TextTruncate = Enum.TextTruncate.None,
-            TextYAlignment = Enum.TextYAlignment.Top,
-            Parent = card_,
+            Size = UDim2.new(1, 0, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, Text = page.Content, TextSize = 13,
+            FontFace = Fonts.Regular, TextColor3 = Theme.Muted, TextWrapped = true,
+            TextTruncate = Enum.TextTruncate.None, TextYAlignment = Enum.TextYAlignment.Top, Parent = card_,
         })
     end
     if type(page.Entries) == "table" then
@@ -16422,61 +12520,37 @@ local function homePage(sub, page)
             card_.AutomaticSize = Enum.AutomaticSize.Y
             padding(card_, 16, 16, 14, 16)
             create("UIListLayout", {
-                SortOrder = Enum.SortOrder.LayoutOrder,
-                Padding = UDim.new(0, 6),
-                Parent = card_,
+                SortOrder = Enum.SortOrder.LayoutOrder, Padding = UDim.new(0, 6), Parent = card_,
             })
             local head = create("Frame", {
-                Size = UDim2.new(1, 0, 0, 20),
-                BackgroundTransparency = 1,
-                LayoutOrder = 1,
-                Parent = card_,
+                Size = UDim2.new(1, 0, 0, 20), BackgroundTransparency = 1, LayoutOrder = 1, Parent = card_,
             })
             label({
-                Size = UDim2.new(1, -90, 1, 0),
-                Text = entry.Title or entry.Version or "Update",
-                TextSize = 15,
+                Size = UDim2.new(1, -90, 1, 0), Text = entry.Title or entry.Version or "Update", TextSize = 15,
                 Parent = head,
             })
             if entry.Date or entry.Tag then
                 local chip = create("Frame", {
-                    AnchorPoint = Vector2.new(1, 0.5),
-                    Position = UDim2.new(1, 0, 0.5, 0),
-                    Size = UDim2.fromOffset(0, 20),
-                    AutomaticSize = Enum.AutomaticSize.X,
-                    BackgroundColor3 = Theme.Surface,
-                    BorderSizePixel = 0,
-                    Parent = head,
+                    AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, 0, 0.5, 0),
+                    Size = UDim2.fromOffset(0, 20), AutomaticSize = Enum.AutomaticSize.X,
+                    BackgroundColor3 = Theme.Surface, BorderSizePixel = 0, Parent = head,
                 })
                 corner(chip, UDim.new(0, 5))
                 stroke(chip)
                 padding(chip, 8, 8)
                 label({
-                    Size = UDim2.new(0, 0, 1, 0),
-                    AutomaticSize = Enum.AutomaticSize.X,
-                    Text = entry.Tag or entry.Date,
-                    TextSize = 12,
-                    TextColor3 = Theme.Muted,
-                    TextTruncate = Enum.TextTruncate.None,
-                    Parent = chip,
+                    Size = UDim2.new(0, 0, 1, 0), AutomaticSize = Enum.AutomaticSize.X,
+                    Text = entry.Tag or entry.Date, TextSize = 12, TextColor3 = Theme.Muted,
+                    TextTruncate = Enum.TextTruncate.None, Parent = chip,
                 })
             end
             local body = entry.Content or entry.Body
-            if type(entry.Changes) == "table" then
-                body = "• " .. table.concat(entry.Changes, "\n• ")
-            end
+            if type(entry.Changes) == "table" then body = "• " .. table.concat(entry.Changes, "\n• ") end
             if body then
                 label({
-                    Size = UDim2.new(1, 0, 0, 0),
-                    AutomaticSize = Enum.AutomaticSize.Y,
-                    Text = body,
-                    TextSize = 13,
-                    FontFace = Fonts.Regular,
-                    TextColor3 = Theme.Muted,
-                    TextWrapped = true,
-                    TextTruncate = Enum.TextTruncate.None,
-                    TextYAlignment = Enum.TextYAlignment.Top,
-                    LayoutOrder = 2,
+                    Size = UDim2.new(1, 0, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, Text = body, TextSize = 13,
+                    FontFace = Fonts.Regular, TextColor3 = Theme.Muted, TextWrapped = true,
+                    TextTruncate = Enum.TextTruncate.None, TextYAlignment = Enum.TextYAlignment.Top, LayoutOrder = 2,
                     Parent = card_,
                 })
             end
@@ -16494,10 +12568,7 @@ function Window:_buildHome(opts)
     self._hideAvatar = opts.HideAvatar == true
     self:_renderIdentity(true)
     local tab = self:Tab({
-        Name = opts.Name or "Home",
-        Desc = opts.Desc,
-        Icon = opts.Icon or "house",
-        PageTitle = opts.Title or "Home",
+        Name = opts.Name or "Home", Desc = opts.Desc, Icon = opts.Icon or "house", PageTitle = opts.Title or "Home",
     })
     tab._order = 100
     self.Home = tab
@@ -16516,24 +12587,16 @@ function Window:_buildHome(opts)
 
     -- Server and links side by side, stacked when narrow.
     local split = create("Frame", {
-        Size = UDim2.new(1, 0, 0, 0),
-        AutomaticSize = Enum.AutomaticSize.Y,
-        BackgroundTransparency = 1,
-        LayoutOrder = 3,
-        Parent = list,
+        Size = UDim2.new(1, 0, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, BackgroundTransparency = 1,
+        LayoutOrder = 3, Parent = list,
     })
     local splitLayout = create("UIListLayout", {
-        SortOrder = Enum.SortOrder.LayoutOrder,
-        Padding = UDim.new(0, 10),
-        Parent = split,
+        SortOrder = Enum.SortOrder.LayoutOrder, Padding = UDim.new(0, 10), Parent = split,
     })
     local function column(order_)
         local frame = create("Frame", {
-            Size = UDim2.new(1, 0, 0, 0),
-            AutomaticSize = Enum.AutomaticSize.Y,
-            BackgroundTransparency = 1,
-            LayoutOrder = order_,
-            Parent = split,
+            Size = UDim2.new(1, 0, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, BackgroundTransparency = 1,
+            LayoutOrder = order_, Parent = split,
         })
         create("UIListLayout", { SortOrder = Enum.SortOrder.LayoutOrder, Parent = frame })
         return frame
@@ -16541,17 +12604,13 @@ function Window:_buildHome(opts)
     local leftColumn, rightColumn = column(1), column(2)
     local refreshGame = self:_homeGame(leftColumn, 1)
     local linksCard, refreshFeatures = self:_homeLinks(rightColumn, opts, 1)
-    if not linksCard then
-        rightColumn:Destroy()
-    end
+    if not linksCard then rightColumn:Destroy() end
     local function fitSplit()
         local wide = linksCard ~= nil and split.AbsoluteSize.X / self.Scale.Scale >= 540
         splitLayout.FillDirection = wide and Enum.FillDirection.Horizontal or Enum.FillDirection.Vertical
         local size = wide and UDim2.new(0.5, -5, 0, 0) or UDim2.new(1, 0, 0, 0)
         leftColumn.Size = size
-        if linksCard then
-            rightColumn.Size = size
-        end
+        if linksCard then rightColumn.Size = size end
     end
     split:GetPropertyChangedSignal("AbsoluteSize"):Connect(fitSplit)
     task.defer(fitSplit)
@@ -16585,30 +12644,20 @@ end
 
 function Window:Tab(opts, icon)
     opts = normalize(opts, { Title = "Name", Description = "Desc" })
-    if icon ~= nil and opts.Icon == nil then
-        opts.Icon = icon
-    end
+    if icon ~= nil and opts.Icon == nil then opts.Icon = icon end
     local tab = setmetatable({
-        Name = opts.Name or "Tab",
-        Window = self,
-        _order = 0,
+        Name = opts.Name or "Tab", Window = self, _order = 0,
     }, Tab)
 
     local button = create("TextButton", {
-        Size = UDim2.new(1, 0, 0, TAB_TILE_HEIGHT),
-        BackgroundColor3 = Theme.Surface3,
-        BackgroundTransparency = 1,
-        Text = "",
-        AutoButtonColor = false,
-        LayoutOrder = #self.Tabs + 1,
-        Parent = self._tabStack,
+        Size = UDim2.new(1, 0, 0, TAB_TILE_HEIGHT), BackgroundColor3 = Theme.Surface3, BackgroundTransparency = 1,
+        Text = "", AutoButtonColor = false, LayoutOrder = #self.Tabs + 1, Parent = self._tabStack,
     })
     -- Keep the layout/hit target fixed; only the centered visual layer scales.
     local visual = create("Frame", {
         Name = "TabVisual", AnchorPoint = Vector2.new(0.5, 0.5),
         Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromScale(1, 1),
-        BackgroundColor3 = Theme.Surface3, BackgroundTransparency = 1,
-        BorderSizePixel = 0, Parent = button,
+        BackgroundColor3 = Theme.Surface3, BackgroundTransparency = 1, BorderSizePixel = 0, Parent = button,
     })
     corner(visual, UDim.new(0, 7))
     local pressScale = create("UIScale", { Scale = 1, Parent = visual })
@@ -16620,34 +12669,20 @@ function Window:Tab(opts, icon)
     local hasIcon = opts.Icon ~= nil
     if hasIcon then
         local iconImage = create("ImageLabel", {
-            AnchorPoint = Vector2.new(0.5, 0.5),
-            Position = UDim2.new(0, 20, 0.5, 0),
-            Size = UDim2.fromOffset(16, 16),
-            BackgroundTransparency = 1,
-            ImageColor3 = Theme.Muted,
-            ScaleType = Enum.ScaleType.Fit,
-            Parent = visual,
+            AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0, 20, 0.5, 0), Size = UDim2.fromOffset(16, 16),
+            BackgroundTransparency = 1, ImageColor3 = Theme.Muted, ScaleType = Enum.ScaleType.Fit, Parent = visual,
         })
         applyIcon(iconImage, opts.Icon)
-        if iconImage:GetAttribute("CustomIcon") then
-            iconImage.ImageTransparency = 0.4
-        end
+        if iconImage:GetAttribute("CustomIcon") then iconImage.ImageTransparency = 0.4 end
         tab._icon = iconImage
     end
     tab._label = label({
-        Position = UDim2.fromOffset(hasIcon and 38 or 14, 0),
-        Size = UDim2.new(1, hasIcon and -46 or -22, 1, 0),
-        Text = tab.Name,
-        TextSize = 13,
-        TextColor3 = Theme.Muted,
-        Parent = visual,
+        Position = UDim2.fromOffset(hasIcon and 38 or 14, 0), Size = UDim2.new(1, hasIcon and -46 or -22, 1, 0),
+        Text = tab.Name, TextSize = 13, TextColor3 = Theme.Muted, Parent = visual,
     })
 
     local page = create("Frame", {
-        Name = tab.Name,
-        Size = UDim2.fromScale(1, 1),
-        BackgroundTransparency = 1,
-        Visible = false,
+        Name = tab.Name, Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Visible = false,
         Parent = self.Content,
     })
     tab._page = page
@@ -16659,21 +12694,13 @@ function Window:Tab(opts, icon)
     end
     tab._titleX = titleX
     tab._title = label({
-        Position = UDim2.fromOffset(titleX, 20),
-        Size = UDim2.new(1, -titleX, 0, 24),
-        Text = opts.PageTitle or tab.Name,
-        TextSize = 22,
-        Parent = page,
+        Position = UDim2.fromOffset(titleX, 20), Size = UDim2.new(1, -titleX, 0, 24),
+        Text = opts.PageTitle or tab.Name, TextSize = 22, Parent = page,
     })
     if opts.Desc then
         tab._desc = label({
-            Position = UDim2.fromOffset(titleX, 44),
-            Size = UDim2.new(1, -titleX, 0, 16),
-            Text = opts.Desc,
-            TextSize = 13,
-            FontFace = Fonts.Regular,
-            TextColor3 = Theme.Muted,
-            Parent = page,
+            Position = UDim2.fromOffset(titleX, 44), Size = UDim2.new(1, -titleX, 0, 16), Text = opts.Desc,
+            TextSize = 13, FontFace = Fonts.Regular, TextColor3 = Theme.Muted, Parent = page,
         })
     end
     local listTop = opts.Desc and 70 or 58
@@ -16696,9 +12723,7 @@ function Window:Tab(opts, icon)
         if self.CurrentTab ~= tab and not usingTouch() then
             tween(visual, { BackgroundTransparency = 0.75 }, 0.2, Enum.EasingStyle.Quint)
             tween(tab._label, { TextColor3 = Theme.Text }, 0.2)
-            if tab._icon then
-                tintIcon(tab._icon, Theme.Text, true, 0.2)
-            end
+            if tab._icon then tintIcon(tab._icon, Theme.Text, true, 0.2) end
         end
     end)
     button.MouseLeave:Connect(function()
@@ -16706,9 +12731,7 @@ function Window:Tab(opts, icon)
         if self.CurrentTab ~= tab then
             tween(visual, { BackgroundTransparency = 1 }, 0.3, Enum.EasingStyle.Quint)
             tween(tab._label, { TextColor3 = Theme.Muted }, 0.3)
-            if tab._icon then
-                tintIcon(tab._icon, Theme.Muted, false, 0.3)
-            end
+            if tab._icon then tintIcon(tab._icon, Theme.Muted, false, 0.3) end
         end
     end)
     button.MouseButton1Down:Connect(function()
@@ -16716,27 +12739,19 @@ function Window:Tab(opts, icon)
         tween(visual, { BackgroundTransparency = 0.45 }, 0.12, Enum.EasingStyle.Quint)
     end)
     button.MouseButton1Up:Connect(release)
-    local isTap = tapGuard(button, function()
-        return self.TabList
-    end)
+    local isTap = tapGuard(button, function() return self.TabList end)
     button.MouseButton1Click:Connect(function()
         release()
-        if isTap() then
-            self:SelectTab(tab)
-        end
+        if isTap() then self:SelectTab(tab) end
     end)
     tab._stroke = buttonStroke
     self:_fitTitle(tab)
 
-    if not self._introDone then
-        button.Visible = false
-    end
+    if not self._introDone then button.Visible = false end
     table.insert(self.Tabs, tab)
     if #self.Tabs == 1 then
         task.defer(function()
-            if not self.CurrentTab then
-                self:SelectTab(tab)
-            end
+            if not self.CurrentTab then self:SelectTab(tab) end
         end)
     end
     return tab
@@ -16753,36 +12768,22 @@ function Tab:SetBadge()
     end
 end
 
-function Tab:GetBadge()
-    return nil
-end
+function Tab:GetBadge() return nil end
 
 function Window:Dialog(opts)
     opts = normalize(opts, { Text = "Content", Message = "Content" })
-    if self._dialog then
-        self._dialog.Close()
-    end
+    if self._dialog then self._dialog.Close() end
     local WIDTH = 300
     local PAD = 18
 
     local overlay = create("TextButton", {
-        Size = UDim2.fromScale(1, 1),
-        BackgroundColor3 = Color3.new(0, 0, 0),
-        BackgroundTransparency = 1,
-        Text = "",
-        AutoButtonColor = false,
-        ZIndex = 40,
-        Parent = self.Body,
+        Size = UDim2.fromScale(1, 1), BackgroundColor3 = Color3.new(0, 0, 0), BackgroundTransparency = 1, Text = "",
+        AutoButtonColor = false, ZIndex = 40, Parent = self.Body,
     })
     local card = create("Frame", {
-        AnchorPoint = Vector2.new(0.5, 0.5),
-        Position = UDim2.new(0.5, 0, 0.5, 10),
-        Size = UDim2.fromOffset(WIDTH, 120),
-        BackgroundColor3 = Theme.Background,
-        BackgroundTransparency = 1,
-        BorderSizePixel = 0,
-        ZIndex = 41,
-        Parent = overlay,
+        AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0.5, 0, 0.5, 10),
+        Size = UDim2.fromOffset(WIDTH, 120), BackgroundColor3 = Theme.Background, BackgroundTransparency = 1,
+        BorderSizePixel = 0, ZIndex = 41, Parent = overlay,
     })
     corner(card, UDim.new(0, 10))
     local cardStroke = stroke(card, Theme.Stroke, 1)
@@ -16799,32 +12800,18 @@ function Window:Dialog(opts)
         titleOffset = 24
     end
     local title = label({
-        Position = UDim2.fromOffset(PAD + titleOffset, PAD),
-        Size = UDim2.new(1, -(PAD * 2 + titleOffset), 0, 18),
-        Text = opts.Title or "Are you sure?",
-        TextSize = 15,
-        TextTransparency = 1,
-        ZIndex = 42,
-        Parent = card,
+        Position = UDim2.fromOffset(PAD + titleOffset, PAD), Size = UDim2.new(1, -(PAD * 2 + titleOffset), 0, 18),
+        Text = opts.Title or "Are you sure?", TextSize = 15, TextTransparency = 1, ZIndex = 42, Parent = card,
     })
     table.insert(fading, { title, "TextTransparency", 0 })
 
     local contentHeight = 0
     if opts.Content then
         local content = label({
-            Position = UDim2.fromOffset(PAD, PAD + 24),
-            Size = UDim2.new(1, -PAD * 2, 0, 0),
-            AutomaticSize = Enum.AutomaticSize.Y,
-            Text = opts.Content,
-            TextSize = 13,
-            FontFace = Fonts.Regular,
-            TextColor3 = Theme.Muted,
-            TextWrapped = true,
-            TextTransparency = 1,
-            TextTruncate = Enum.TextTruncate.None,
-            TextYAlignment = Enum.TextYAlignment.Top,
-            ZIndex = 42,
-            Parent = card,
+            Position = UDim2.fromOffset(PAD, PAD + 24), Size = UDim2.new(1, -PAD * 2, 0, 0),
+            AutomaticSize = Enum.AutomaticSize.Y, Text = opts.Content, TextSize = 13, FontFace = Fonts.Regular,
+            TextColor3 = Theme.Muted, TextWrapped = true, TextTransparency = 1, TextTruncate = Enum.TextTruncate.None,
+            TextYAlignment = Enum.TextYAlignment.Top, ZIndex = 42, Parent = card,
         })
         table.insert(fading, { content, "TextTransparency", 0 })
         contentHeight = math.max(content.TextBounds.Y, 16) + 6
@@ -16834,40 +12821,27 @@ function Window:Dialog(opts)
                 contentHeight = newHeight
                 card.Size = UDim2.fromOffset(WIDTH, PAD + 24 + contentHeight + 12 + 34 + PAD)
                 local rowFrame = card:FindFirstChild("ButtonRow")
-                if rowFrame then
-                    rowFrame.Position = UDim2.fromOffset(PAD, PAD + 24 + contentHeight + 12)
-                end
+                if rowFrame then rowFrame.Position = UDim2.fromOffset(PAD, PAD + 24 + contentHeight + 12) end
             end
         end)
     end
 
     local row = create("Frame", {
-        Name = "ButtonRow",
-        Position = UDim2.fromOffset(PAD, PAD + 24 + contentHeight + 12),
-        Size = UDim2.new(1, -PAD * 2, 0, 34),
-        BackgroundTransparency = 1,
-        ZIndex = 42,
-        Parent = card,
+        Name = "ButtonRow", Position = UDim2.fromOffset(PAD, PAD + 24 + contentHeight + 12),
+        Size = UDim2.new(1, -PAD * 2, 0, 34), BackgroundTransparency = 1, ZIndex = 42, Parent = card,
     })
     create("UIListLayout", {
-        FillDirection = Enum.FillDirection.Horizontal,
-        HorizontalAlignment = Enum.HorizontalAlignment.Right,
-        SortOrder = Enum.SortOrder.LayoutOrder,
-        Padding = UDim.new(0, 8),
-        Parent = row,
+        FillDirection = Enum.FillDirection.Horizontal, HorizontalAlignment = Enum.HorizontalAlignment.Right,
+        SortOrder = Enum.SortOrder.LayoutOrder, Padding = UDim.new(0, 8), Parent = row,
     })
     card.Size = UDim2.fromOffset(WIDTH, PAD + 24 + contentHeight + 12 + 34 + PAD)
 
     local dialog = {}
     local closed = false
     function dialog.Close()
-        if closed then
-            return
-        end
+        if closed then return end
         closed = true
-        if self._dialog == dialog then
-            self._dialog = nil
-        end
+        if self._dialog == dialog then self._dialog = nil end
         tween(overlay, { BackgroundTransparency = 1 }, 0.18)
         tween(card, { BackgroundTransparency = 1, Position = UDim2.new(0.5, 0, 0.5, 8) }, 0.18, Enum.EasingStyle.Quint)
         tween(cardScale, { Scale = 0.96 }, 0.18, Enum.EasingStyle.Quint)
@@ -16875,39 +12849,25 @@ function Window:Dialog(opts)
         for _, entry in ipairs(fading) do
             tween(entry[1], { [entry[2]] = 1 }, 0.12)
         end
-        task.delay(0.2, function()
-            overlay:Destroy()
-        end)
+        task.delay(0.2, function() overlay:Destroy() end)
     end
 
     for index, spec in ipairs(opts.Buttons or {}) do
         local primary = spec.Variant == "Primary"
         local buttonFrame = create("TextButton", {
-            Size = UDim2.fromOffset(0, 34),
-            AutomaticSize = Enum.AutomaticSize.X,
-            BackgroundColor3 = primary and Theme.Accent or Theme.Surface2,
-            BackgroundTransparency = 1,
-            BorderSizePixel = 0,
-            Text = "",
-            AutoButtonColor = false,
-            ClipsDescendants = true,
-            LayoutOrder = index,
-            ZIndex = 43,
-            Parent = row,
+            Size = UDim2.fromOffset(0, 34), AutomaticSize = Enum.AutomaticSize.X,
+            BackgroundColor3 = primary and Theme.Accent or Theme.Surface2, BackgroundTransparency = 1,
+            BorderSizePixel = 0, Text = "", AutoButtonColor = false, ClipsDescendants = true, LayoutOrder = index,
+            ZIndex = 43, Parent = row,
         })
         corner(buttonFrame, UDim.new(0, 7))
         local buttonStroke = stroke(buttonFrame, primary and Theme.Accent or Theme.Stroke, 1)
         padding(buttonFrame, 14, 14)
         local text = label({
-            Size = UDim2.new(0, 0, 1, 0),
-            AutomaticSize = Enum.AutomaticSize.X,
-            Text = spec.Title or spec.Name or "OK",
-            TextSize = 13,
-            TextColor3 = primary and Theme.AccentDark or Theme.Text,
-            TextXAlignment = Enum.TextXAlignment.Center,
-            TextTransparency = 1,
-            ZIndex = 44,
-            Parent = buttonFrame,
+            Size = UDim2.new(0, 0, 1, 0), AutomaticSize = Enum.AutomaticSize.X,
+            Text = spec.Title or spec.Name or "OK", TextSize = 13,
+            TextColor3 = primary and Theme.AccentDark or Theme.Text, TextXAlignment = Enum.TextXAlignment.Center,
+            TextTransparency = 1, ZIndex = 44, Parent = buttonFrame,
         })
         local restBg = primary and 0.12 or 0
         local restStroke = primary and 0.4 or 0
@@ -16915,9 +12875,7 @@ function Window:Dialog(opts)
         table.insert(fading, { buttonStroke, "Transparency", restStroke })
         table.insert(fading, { text, "TextTransparency", 0 })
         buttonFrame.MouseEnter:Connect(function()
-            if closed then
-                return
-            end
+            if closed then return end
             if primary then
                 tween(buttonFrame, { BackgroundTransparency = 0 }, 0.12)
                 tween(buttonStroke, { Transparency = 0 }, 0.12)
@@ -16926,9 +12884,7 @@ function Window:Dialog(opts)
             end
         end)
         buttonFrame.MouseLeave:Connect(function()
-            if closed then
-                return
-            end
+            if closed then return end
             if primary then
                 tween(buttonFrame, { BackgroundTransparency = restBg }, 0.2)
                 tween(buttonStroke, { Transparency = restStroke }, 0.2)
@@ -16963,10 +12919,7 @@ end
 function Window:Confirm(opts)
     opts = normalize(opts, { Text = "Content", Message = "Content" })
     return self:Dialog({
-        Title = opts.Title or "Are you sure?",
-        Content = opts.Content,
-        Icon = opts.Icon,
-        OnCancel = opts.OnCancel,
+        Title = opts.Title or "Are you sure?", Content = opts.Content, Icon = opts.Icon, OnCancel = opts.OnCancel,
         Buttons = {
             { Title = opts.CancelText or "Cancel", Callback = opts.OnCancel },
             { Title = opts.ConfirmText or "Confirm", Variant = "Primary", Callback = opts.Callback },
@@ -17014,12 +12967,8 @@ end
 -- Pressing the chip scrolls most of a view toward them.
 function Window:_overflowHint(host, scroller, items, vertical, fadeColor)
     local overlay = create("Frame", {
-        AnchorPoint = scroller.AnchorPoint,
-        Position = scroller.Position,
-        Size = scroller.Size,
-        BackgroundTransparency = 1,
-        ZIndex = 3,
-        Parent = host,
+        AnchorPoint = scroller.AnchorPoint, Position = scroller.Position, Size = scroller.Size,
+        BackgroundTransparency = 1, ZIndex = 3, Parent = host,
     })
     local function mirror()
         overlay.Position = scroller.Position
@@ -17030,12 +12979,8 @@ function Window:_overflowHint(host, scroller, items, vertical, fadeColor)
         scroller:GetPropertyChangedSignal(property):Connect(mirror)
     end
 
-    local function axis(vector)
-        return vertical and vector.Y or vector.X
-    end
-    local function scale()
-        return self.Scale and self.Scale.Scale or 1
-    end
+    local function axis(vector) return vertical and vector.Y or vector.X end
+    local function scale() return self.Scale and self.Scale.Scale or 1 end
     local function scrollBy(direction)
         local view = axis(scroller.AbsoluteWindowSize) / scale()
         local limit = math.max(axis(scroller.AbsoluteCanvasSize) / scale() - view, 0)
@@ -17049,18 +12994,13 @@ function Window:_overflowHint(host, scroller, items, vertical, fadeColor)
         local fade = create("Frame", {
             AnchorPoint = vertical and Vector2.new(0, far and 1 or 0) or Vector2.new(far and 1 or 0, 0),
             Position = vertical and UDim2.fromScale(0, far and 1 or 0) or UDim2.fromScale(far and 1 or 0, 0),
-            Size = vertical and UDim2.new(1, 0, 0, 34) or UDim2.new(0, 48, 1, 0),
-            BackgroundColor3 = fadeColor,
-            BackgroundTransparency = 1,
-            BorderSizePixel = 0,
-            Visible = false,
-            Parent = overlay,
+            Size = vertical and UDim2.new(1, 0, 0, 34) or UDim2.new(0, 48, 1, 0), BackgroundColor3 = fadeColor,
+            BackgroundTransparency = 1, BorderSizePixel = 0, Visible = false, Parent = overlay,
         })
         create("UIGradient", {
             Rotation = vertical and (far and 270 or 90) or (far and 180 or 0),
             Transparency = NumberSequence.new({
-                NumberSequenceKeypoint.new(0, 0),
-                NumberSequenceKeypoint.new(0.4, 0.2),
+                NumberSequenceKeypoint.new(0, 0), NumberSequenceKeypoint.new(0.4, 0.2),
                 NumberSequenceKeypoint.new(1, 1),
             }),
             Parent = fade,
@@ -17068,99 +13008,52 @@ function Window:_overflowHint(host, scroller, items, vertical, fadeColor)
         local home = vertical and UDim2.new(0.5, 0, far and 1 or 0, far and -5 or 5) or UDim2.new(far and 1 or 0, far and -2 or 2, 0.5, 0)
         local chip = create("TextButton", {
             AnchorPoint = vertical and Vector2.new(0.5, far and 1 or 0) or Vector2.new(far and 1 or 0, 0.5),
-            Position = home,
-            Size = UDim2.fromOffset(0, 20),
-            AutomaticSize = Enum.AutomaticSize.X,
-            BackgroundColor3 = Theme.Surface3,
-            BackgroundTransparency = 1,
-            BorderSizePixel = 0,
-            Text = "",
-            AutoButtonColor = false,
-            Visible = false,
-            ZIndex = 2,
-            Parent = overlay,
+            Position = home, Size = UDim2.fromOffset(0, 20), AutomaticSize = Enum.AutomaticSize.X,
+            BackgroundColor3 = Theme.Surface3, BackgroundTransparency = 1, BorderSizePixel = 0, Text = "",
+            AutoButtonColor = false, Visible = false, ZIndex = 2, Parent = overlay,
         })
         corner(chip, UDim.new(1, 0))
         local chipStroke = stroke(chip, Theme.Stroke, 1)
         padding(chip, 7, 7)
         create("UIListLayout", {
-            FillDirection = Enum.FillDirection.Horizontal,
-            VerticalAlignment = Enum.VerticalAlignment.Center,
-            SortOrder = Enum.SortOrder.LayoutOrder,
-            Padding = UDim.new(0, 3),
-            Parent = chip,
+            FillDirection = Enum.FillDirection.Horizontal, VerticalAlignment = Enum.VerticalAlignment.Center,
+            SortOrder = Enum.SortOrder.LayoutOrder, Padding = UDim.new(0, 3), Parent = chip,
         })
         local arrow = create("ImageLabel", {
-            Size = UDim2.fromOffset(12, 12),
-            BackgroundTransparency = 1,
-            ImageColor3 = Theme.Accent,
-            ImageTransparency = 1,
-            ScaleType = Enum.ScaleType.Fit,
-            LayoutOrder = 1,
-            ZIndex = 2,
-            Parent = chip,
+            Size = UDim2.fromOffset(12, 12), BackgroundTransparency = 1, ImageColor3 = Theme.Accent,
+            ImageTransparency = 1, ScaleType = Enum.ScaleType.Fit, LayoutOrder = 1, ZIndex = 2, Parent = chip,
         })
         applyIcon(arrow, vertical and (far and "chevron-down" or "chevron-up") or (far and "chevron-right" or "chevron-left"))
         local arrowFade = "ImageTransparency"
         if arrow.Image == "" then
             arrow:Destroy()
             arrow = label({
-                Size = UDim2.fromOffset(10, 20),
-                Text = "›",
-                TextSize = 16,
-                TextColor3 = Theme.Accent,
-                TextTransparency = 1,
-                TextXAlignment = Enum.TextXAlignment.Center,
+                Size = UDim2.fromOffset(10, 20), Text = "›", TextSize = 16, TextColor3 = Theme.Accent,
+                TextTransparency = 1, TextXAlignment = Enum.TextXAlignment.Center,
                 TextTruncate = Enum.TextTruncate.None,
-                Rotation = vertical and (far and 90 or -90) or (far and 0 or 180),
-                LayoutOrder = 1,
-                ZIndex = 2,
+                Rotation = vertical and (far and 90 or -90) or (far and 0 or 180), LayoutOrder = 1, ZIndex = 2,
                 Parent = chip,
             })
             arrowFade = "TextTransparency"
         end
         local count = label({
-            Size = UDim2.new(0, 0, 1, 0),
-            AutomaticSize = Enum.AutomaticSize.X,
-            Text = "",
-            TextSize = 12,
-            TextColor3 = Theme.Text,
-            TextTransparency = 1,
-            TextTruncate = Enum.TextTruncate.None,
-            Visible = false,
-            LayoutOrder = 2,
-            ZIndex = 2,
-            Parent = chip,
+            Size = UDim2.new(0, 0, 1, 0), AutomaticSize = Enum.AutomaticSize.X, Text = "", TextSize = 12,
+            TextColor3 = Theme.Text, TextTransparency = 1, TextTruncate = Enum.TextTruncate.None, Visible = false,
+            LayoutOrder = 2, ZIndex = 2, Parent = chip,
         })
         chip.MouseEnter:Connect(function()
-            if not usingTouch() then
-                tween(chipStroke, { Color = Theme.StrokeHover }, 0.12)
-            end
+            if not usingTouch() then tween(chipStroke, { Color = Theme.StrokeHover }, 0.12) end
         end)
-        chip.MouseLeave:Connect(function()
-            tween(chipStroke, { Color = Theme.Stroke }, 0.2)
-        end)
-        chip.MouseButton1Click:Connect(function()
-            scrollBy(direction)
-        end)
+        chip.MouseLeave:Connect(function() tween(chipStroke, { Color = Theme.Stroke }, 0.2) end)
+        chip.MouseButton1Click:Connect(function() scrollBy(direction) end)
         hints[direction] = {
-            Direction = direction,
-            Fade = fade,
-            Chip = chip,
-            Stroke = chipStroke,
-            Arrow = arrow,
-            ArrowFade = arrowFade,
-            Count = count,
-            Home = home,
-            Shown = false,
-            Generation = 0,
+            Direction = direction, Fade = fade, Chip = chip, Stroke = chipStroke, Arrow = arrow,
+            ArrowFade = arrowFade, Count = count, Home = home, Shown = false, Generation = 0,
         }
     end
 
     local function show(hint, on)
-        if hint.Shown == on then
-            return
-        end
+        if hint.Shown == on then return end
         hint.Shown = on
         hint.Generation += 1
         local away = hint.Home + (vertical and UDim2.fromOffset(0, hint.Direction * 6) or UDim2.fromOffset(hint.Direction * 6, 0))
@@ -17233,24 +13126,16 @@ function Window:_scrollTabIntoView(tab)
 end
 
 function Window:_closePopups()
-    if self._closePopup then
-        self._closePopup()
-    end
+    if self._closePopup then self._closePopup() end
 end
 
 -- Popped-out groupboxes float on one screen-wide layer above the window. It
 -- carries the window's scale, so a panel keeps the size it had in its column,
 -- and it shows while the window is open (minimized included).
 function Window:_popoutLayer()
-    if self._popLayer then
-        return self._popLayer
-    end
+    if self._popLayer then return self._popLayer end
     local layer = create("Frame", {
-        Name = "PopOuts",
-        Size = UDim2.fromScale(1, 1),
-        BackgroundTransparency = 1,
-        ZIndex = 20,
-        Parent = self.Gui,
+        Name = "PopOuts", Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, ZIndex = 20, Parent = self.Gui,
     })
     local layerScale = create("UIScale", { Parent = layer })
     self._popLayer = layer
@@ -17270,9 +13155,7 @@ end
 -- floating panel, otherwise the window body.
 function Window:_popupHost(object)
     local layer = self._popLayer
-    if layer and object and object:IsDescendantOf(layer) then
-        return layer
-    end
+    if layer and object and object:IsDescendantOf(layer) then return layer end
     return self.Body
 end
 
@@ -17280,13 +13163,9 @@ end
 -- starts a window drag.
 function Window:_overPopout(point)
     local layer = self._popLayer
-    if not layer or not layer.Visible then
-        return false
-    end
+    if not layer or not layer.Visible then return false end
     for _, panel in ipairs(self._popPanels) do
-        if panel.Parent and panel.Visible and pointInside(point, panel) then
-            return true
-        end
+        if panel.Parent and panel.Visible and pointInside(point, panel) then return true end
     end
     return false
 end
@@ -17313,9 +13192,7 @@ function Window:_fade(target, duration)
 end
 
 function Window:SelectTab(tab)
-    if self.CurrentTab == tab then
-        return
-    end
+    if self.CurrentTab == tab then return end
     local previous = self.CurrentTab
     self:_resetSearch()
     self:_closePopups()
@@ -17378,36 +13255,20 @@ local WEATHER = {
     -- (about 1/60 of its width, 57% of its height), so it is stretched much
     -- wider than the drop it draws. See RAIN_STREAK.
     Rain = { Image = "rbxassetid://241868005", Count = 90, Stretch = true },
-    Snow = { Image = "rbxassetid://99851851", Count = 60 },
-    Ember = { Image = "rbxassetid://242205518", Count = 55 },
+    Snow = { Image = "rbxassetid://99851851", Count = 60 }, Ember = { Image = "rbxassetid://242205518", Count = 55 },
     -- Drawn with plain frames and text, no images: petals are tinted pills
     -- that flip as they fall, matrix columns are text strips.
     Sakura = { Petal = true, Count = 46, Glow = Color3.fromRGB(255, 150, 190), GlowAmount = 0.1 },
     Fireflies = { Image = Assets.Glow, Count = 34, Glow = Color3.fromRGB(70, 150, 60), GlowAmount = 0.16 },
     Matrix = {
-        List = nil :: {string}?,
-        Text = true,
-        Count = 38,
-        Glow = Color3.fromRGB(30, 200, 90),
-        GlowAmount = 0.07,
+        List = nil :: {string}?, Text = true, Count = 38, Glow = Color3.fromRGB(30, 200, 90), GlowAmount = 0.07,
         Glyphs = "01234567890123456789アイウエオカキクケコサシスセソタチツテトナニヌネノハヒフヘホマミムメモヤユヨラリルレロワン+-*=<>:",
     },
 }
 local WEATHER_NAMES = {
-    rain = "Rain",
-    snow = "Snow",
-    ember = "Ember",
-    embers = "Ember",
-    fire = "Ember",
-    hellfire = "Ember",
-    sakura = "Sakura",
-    petals = "Sakura",
-    cherryblossom = "Sakura",
-    firefly = "Fireflies",
-    fireflies = "Fireflies",
-    matrix = "Matrix",
-    matrixrain = "Matrix",
-    code = "Matrix",
+    rain = "Rain", snow = "Snow", ember = "Ember", embers = "Ember", fire = "Ember", hellfire = "Ember",
+    sakura = "Sakura", petals = "Sakura", cherryblossom = "Sakura", firefly = "Fireflies", fireflies = "Fireflies",
+    matrix = "Matrix", matrixrain = "Matrix", code = "Matrix",
 }
 local RAIN_STREAK = Vector2.new(7 / 420, 151 / 263)
 local weatherRandom = Random.new()
@@ -17415,22 +13276,16 @@ local weatherRandom = Random.new()
 -- "UI" keeps the weather inside the window, behind its content; anything
 -- else drifts it across the whole screen.
 local function weatherMode(mode)
-    if type(mode) == "string" and ({ ui = true, window = true, inside = true })[mode:lower()] then
-        return "UI"
-    end
+    if type(mode) == "string" and ({ ui = true, window = true, inside = true })[mode:lower()] then return "UI" end
     return "Screen"
 end
 
 local function weatherName(name)
-    if type(name) ~= "string" then
-        return "None"
-    end
+    if type(name) ~= "string" then return "None" end
     return WEATHER_NAMES[(name:lower():gsub("[%s_%-]", ""))] or "None"
 end
 
-local function roll(min, max)
-    return weatherRandom:NextNumber(min, max)
-end
+local function roll(min, max) return weatherRandom:NextNumber(min, max) end
 
 -- Places a particle. `anywhere` scatters it over the whole screen (first
 -- frame after the backdrop appears), otherwise it enters from its edge.
@@ -17548,55 +13403,32 @@ end
 
 function Window:_buildBackdrop(opts)
     local layer = create("Frame", {
-        Name = "Backdrop",
-        Size = UDim2.fromScale(1, 1),
-        BackgroundTransparency = 1,
-        Visible = false,
-        ZIndex = 0,
+        Name = "Backdrop", Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Visible = false, ZIndex = 0,
         Parent = self.Gui,
     })
     local tint = create("Frame", {
-        Size = UDim2.fromScale(1, 1),
-        BackgroundColor3 = Color3.new(0, 0, 0),
-        BackgroundTransparency = 1,
-        BorderSizePixel = 0,
-        ZIndex = 0,
-        Parent = layer,
+        Size = UDim2.fromScale(1, 1), BackgroundColor3 = Color3.new(0, 0, 0), BackgroundTransparency = 1,
+        BorderSizePixel = 0, ZIndex = 0, Parent = layer,
     })
     -- Darker towards the top and bottom edges.
     create("UIGradient", {
         Rotation = 90,
         Transparency = NumberSequence.new({
-            NumberSequenceKeypoint.new(0, 0),
-            NumberSequenceKeypoint.new(0.5, 0.3),
-            NumberSequenceKeypoint.new(1, 0),
+            NumberSequenceKeypoint.new(0, 0), NumberSequenceKeypoint.new(0.5, 0.3), NumberSequenceKeypoint.new(1, 0),
         }),
         Parent = tint,
     })
     -- Heat rising from the bottom of the screen, hell fire only.
     local heat = create("Frame", {
-        AnchorPoint = Vector2.new(0, 1),
-        Position = UDim2.fromScale(0, 1),
-        Size = UDim2.fromScale(1, 0.5),
-        BackgroundColor3 = Color3.fromRGB(255, 60, 15),
-        BackgroundTransparency = 1,
-        BorderSizePixel = 0,
-        ZIndex = 1,
+        AnchorPoint = Vector2.new(0, 1), Position = UDim2.fromScale(0, 1), Size = UDim2.fromScale(1, 0.5),
+        BackgroundColor3 = Color3.fromRGB(255, 60, 15), BackgroundTransparency = 1, BorderSizePixel = 0, ZIndex = 1,
         Parent = layer,
     })
-    create("UIGradient", {
-        Rotation = 90,
-        Transparency = NumberSequence.new(1, 0),
-        Parent = heat,
-    })
+    create("UIGradient", { Rotation = 90, Transparency = NumberSequence.new(1, 0), Parent = heat, })
     -- Holds the heat and the particles so both move together between the
     -- screen and the window.
     local field = create("Frame", {
-        Size = UDim2.fromScale(1, 1),
-        BackgroundTransparency = 1,
-        ClipsDescendants = true,
-        ZIndex = 2,
-        Parent = layer,
+        Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, ClipsDescendants = true, ZIndex = 2, Parent = layer,
     })
     heat.Parent = field
     self._backdrop = layer
@@ -17617,16 +13449,12 @@ function Window:_buildBackdrop(opts)
     self.WeatherMode = "Screen"
     self:SetWeatherMode(opts.Mode)
     self:_rebuildWeather()
-    table.insert(self._frameSteps, function(deltaTime)
-        self:_stepBackdrop(deltaTime)
-    end)
+    table.insert(self._frameSteps, function(deltaTime) self:_stepBackdrop(deltaTime) end)
 end
 
 -- The area the particles cover, in the field's own (unscaled) units.
 function Window:_weatherSize()
-    if self.WeatherMode == "UI" then
-        return Vector2.new(self.Root.Size.X.Offset, self.Root.Size.Y.Offset)
-    end
+    if self.WeatherMode == "UI" then return Vector2.new(self.Root.Size.X.Offset, self.Root.Size.Y.Offset) end
     return self.Gui.AbsoluteSize
 end
 
@@ -17636,9 +13464,7 @@ function Window:_rebuildWeather()
     end
     self._weatherParticles = {}
     local definition = WEATHER[self.Weather]
-    if not definition then
-        return
-    end
+    if not definition then return end
     -- The glow along the bottom: red heat for hell fire, a soft tint for the
     -- others that ask for one.
     self._backdropHeat.BackgroundColor3 = definition.Glow or Color3.fromRGB(255, 60, 15)
@@ -17650,17 +13476,10 @@ function Window:_rebuildWeather()
         if definition.Text then
             property = "TextTransparency"
             instance = create("TextLabel", {
-                AnchorPoint = Vector2.new(0.5, 0.5),
-                BackgroundTransparency = 1,
-                Text = "",
-                TextColor3 = Color3.fromRGB(90, 255, 140),
-                TextTransparency = 1,
-                FontFace = Font.fromEnum(Enum.Font.Code),
-                TextXAlignment = Enum.TextXAlignment.Center,
-                TextYAlignment = Enum.TextYAlignment.Top,
-                LineHeight = 1,
-                ZIndex = 2,
-                Parent = self._weatherField,
+                AnchorPoint = Vector2.new(0.5, 0.5), BackgroundTransparency = 1, Text = "",
+                TextColor3 = Color3.fromRGB(90, 255, 140), TextTransparency = 1,
+                FontFace = Font.fromEnum(Enum.Font.Code), TextXAlignment = Enum.TextXAlignment.Center,
+                TextYAlignment = Enum.TextYAlignment.Top, LineHeight = 1, ZIndex = 2, Parent = self._weatherField,
             })
             -- A fading tail and a pale leading glyph.
             create("UIGradient", {
@@ -17671,8 +13490,7 @@ function Window:_rebuildWeather()
                     ColorSequenceKeypoint.new(1, Color3.fromRGB(235, 255, 240)),
                 }),
                 Transparency = NumberSequence.new({
-                    NumberSequenceKeypoint.new(0, 1),
-                    NumberSequenceKeypoint.new(0.6, 0.45),
+                    NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.6, 0.45),
                     NumberSequenceKeypoint.new(1, 0),
                 }),
                 Parent = instance,
@@ -17680,28 +13498,20 @@ function Window:_rebuildWeather()
         elseif definition.Petal then
             property = "BackgroundTransparency"
             instance = create("Frame", {
-                AnchorPoint = Vector2.new(0.5, 0.5),
-                BackgroundColor3 = Color3.fromRGB(255, 190, 210),
-                BackgroundTransparency = 1,
-                BorderSizePixel = 0,
-                ZIndex = 2,
-                Parent = self._weatherField,
+                AnchorPoint = Vector2.new(0.5, 0.5), BackgroundColor3 = Color3.fromRGB(255, 190, 210),
+                BackgroundTransparency = 1, BorderSizePixel = 0, ZIndex = 2, Parent = self._weatherField,
             })
             corner(instance, UDim.new(1, 0))
             create("UIGradient", {
-                Rotation = 35,
-                Color = ColorSequence.new(Color3.new(1, 1, 1), Color3.fromRGB(235, 200, 215)),
+                Rotation = 35, Color = ColorSequence.new(Color3.new(1, 1, 1), Color3.fromRGB(235, 200, 215)),
                 Parent = instance,
             })
         else
             property = "ImageTransparency"
             instance = create("ImageLabel", {
-                AnchorPoint = Vector2.new(0.5, 0.5),
-                BackgroundTransparency = 1,
-                Image = definition.Image,
+                AnchorPoint = Vector2.new(0.5, 0.5), BackgroundTransparency = 1, Image = definition.Image,
                 ImageTransparency = 1,
-                ScaleType = definition.Stretch and Enum.ScaleType.Stretch or Enum.ScaleType.Fit,
-                ZIndex = 2,
+                ScaleType = definition.Stretch and Enum.ScaleType.Stretch or Enum.ScaleType.Fit, ZIndex = 2,
                 Parent = self._weatherField,
             })
         end
@@ -17714,9 +13524,7 @@ end
 function Window:_stepBackdrop(deltaTime)
     local target = self._backdropShown and 1 or 0
     local fade = self._backdropFade
-    if fade == target and target == 0 then
-        return
-    end
+    if fade == target and target == 0 then return end
     if fade < target then
         fade = math.min(fade + deltaTime / 0.45, target)
     elseif fade > target then
@@ -17757,9 +13565,7 @@ function Window:_stepBackdrop(deltaTime)
         particle.Y += particle.VY * deltaTime * speed
         particle.Rotation += particle.Spin * deltaTime * speed
         local margin = math.max(particle.Size.X, particle.Size.Y)
-        if particle.Life then
-            particle.Age += deltaTime
-        end
+        if particle.Life then particle.Age += deltaTime end
         if (particle.Life and particle.Age > particle.Life)
             or (not particle.Life and ((particle.VY > 0 and particle.Y > height + margin) or (particle.VY < 0 and particle.Y < -margin))) then
             seedParticle(kind, particle, width, height, false)
@@ -17806,9 +13612,7 @@ function Window:_stepBackdrop(deltaTime)
 end
 
 function Window:_refreshBackdrop(gust)
-    if not self._backdrop then
-        return
-    end
+    if not self._backdrop then return end
     local shown = self._backdropEnabled and self._introDone and self.Open and not self.Minimized and not self._destroyed
     if shown and not self._backdropShown then
         self._backdrop.Visible = true
@@ -17819,40 +13623,30 @@ function Window:_refreshBackdrop(gust)
                 seedParticle(self.Weather, particle, size.X, size.Y, true)
             end
         end
-        if gust then
-            self._weatherKick = 1
-        end
+        if gust then self._weatherKick = 1 end
     end
     self._backdropShown = shown == true
 end
 
 function Window:SetBackdrop(enabled)
-    if not self._backdrop then
-        return
-    end
+    if not self._backdrop then return end
     self._backdropEnabled = enabled ~= false
     self:_refreshBackdrop(true)
 end
 
 function Window:SetBackdropTint(amount)
-    if not self._backdrop then
-        return
-    end
+    if not self._backdrop then return end
     self._backdropTint = math.clamp(tonumber(amount) or 0.45, 0, 1)
 end
 
 -- Turns the black tint on or off, leaving the weather running.
 function Window:SetDim(enabled)
-    if not self._backdrop then
-        return
-    end
+    if not self._backdrop then return end
     self._backdropDim = enabled ~= false
 end
 
 function Window:SetWeatherMode(mode)
-    if not self._backdrop then
-        return
-    end
+    if not self._backdrop then return end
     mode = weatherMode(mode)
     local field = self._weatherField
     if mode == "UI" then
@@ -17863,43 +13657,29 @@ function Window:SetWeatherMode(mode)
         field.ZIndex = 2
         field.Parent = self._backdrop
     end
-    if mode == self.WeatherMode then
-        return
-    end
+    if mode == self.WeatherMode then return end
     self.WeatherMode = mode
     self:_rebuildWeather()
-    if self._backdropShown then
-        self._weatherKick = 1
-    end
+    if self._backdropShown then self._weatherKick = 1 end
 end
 
 function Window:SetWeather(name)
-    if not self._backdrop then
-        return
-    end
+    if not self._backdrop then return end
     local kind = weatherName(name)
-    if kind == self.Weather then
-        return
-    end
+    if kind == self.Weather then return end
     self.Weather = kind
     self:_rebuildWeather()
-    if self._backdropShown then
-        self._weatherKick = 1
-    end
+    if self._backdropShown then self._weatherKick = 1 end
 end
 
 function Window:SetWeatherDensity(density)
-    if not self._backdrop then
-        return
-    end
+    if not self._backdrop then return end
     self._weatherDensity = math.clamp(tonumber(density) or 1, 0, 3)
     self:_rebuildWeather()
 end
 
 function Window:SetWeatherSpeed(speed)
-    if not self._backdrop then
-        return
-    end
+    if not self._backdrop then return end
     self._weatherSpeed = math.clamp(tonumber(speed) or 1, 0.1, 3)
 end
 
@@ -17920,8 +13700,7 @@ local Mini = {
     Height = TOUCH and 36 or 32,
     Wide = 340, -- expanded and activity
     Radius = 34, -- corner of the expanded and activity cards
-    Bars = 4,
-    Pinned = 6,
+    Bars = 4, Pinned = 6,
 }
 
 -- The morph is carried by a plain "ghost" panel drawn over the window. The
@@ -17929,16 +13708,10 @@ local Mini = {
 -- again mid-animation: the ghost covers it, the window is hidden underneath,
 -- and on the way back the window is shown under the ghost before it clears.
 local function makeGhost(window, position, size, radius)
-    if window._ghost then
-        window._ghost:Destroy()
-    end
+    if window._ghost then window._ghost:Destroy() end
     local ghost = create("Frame", {
-        Position = UDim2.fromOffset(position.X, position.Y),
-        Size = UDim2.fromOffset(size.X, size.Y),
-        BackgroundColor3 = Theme.Background,
-        BackgroundTransparency = 1,
-        BorderSizePixel = 0,
-        ZIndex = 29,
+        Position = UDim2.fromOffset(position.X, position.Y), Size = UDim2.fromOffset(size.X, size.Y),
+        BackgroundColor3 = Theme.Background, BackgroundTransparency = 1, BorderSizePixel = 0, ZIndex = 29,
         Parent = window.Gui,
     })
     local ghostCorner = Library._fixedCorner(ghost, UDim.new(0, radius))
@@ -17949,8 +13722,7 @@ end
 
 local function morphGhost(ghost, ghostCorner, position, size, radius, duration)
     tween(ghost, {
-        Position = UDim2.fromOffset(position.X, position.Y),
-        Size = UDim2.fromOffset(size.X, size.Y),
+        Position = UDim2.fromOffset(position.X, position.Y), Size = UDim2.fromOffset(size.X, size.Y),
     }, duration, Enum.EasingStyle.Quint)
     tween(ghostCorner, { CornerRadius = UDim.new(0, radius) }, duration, Enum.EasingStyle.Quint)
 end
@@ -17959,32 +13731,21 @@ local function dissolve(window, ghost, ghostStroke, duration)
     tween(ghost, { BackgroundTransparency = 1 }, duration, Enum.EasingStyle.Quad)
     tween(ghostStroke, { Transparency = 1 }, duration, Enum.EasingStyle.Quad)
     task.delay(duration + 0.02, function()
-        if window._ghost == ghost then
-            window._ghost = nil
-        end
+        if window._ghost == ghost then window._ghost = nil end
         ghost:Destroy()
     end)
 end
 
 function Window:_buildMiniBar()
-    if self.MiniBar then
-        return self.MiniBar
-    end
+    if self.MiniBar then return self.MiniBar end
     local gui = self.Gui
 
     -- The island itself: a themed pill hanging from the top of the screen. It
     -- is a canvas so its rounded shape clips whatever layer is showing.
     local island = create("CanvasGroup", {
-        Name = "Island",
-        AnchorPoint = Vector2.new(0.5, 0),
-        Position = UDim2.new(0.5, 0, 0, Mini.Top),
-        Size = UDim2.fromOffset(Mini.Width, Mini.Height),
-        BackgroundColor3 = Theme.Background,
-        BorderSizePixel = 0,
-        GroupTransparency = 1,
-        Visible = false,
-        ZIndex = 30,
-        Parent = gui,
+        Name = "Island", AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, Mini.Top),
+        Size = UDim2.fromOffset(Mini.Width, Mini.Height), BackgroundColor3 = Theme.Background, BorderSizePixel = 0,
+        GroupTransparency = 1, Visible = false, ZIndex = 30, Parent = gui,
     })
     local islandCorner = Library._fixedCorner(island, UDim.new(0, Mini.Height / 2))
     local islandScale = create("UIScale", { Parent = island })
@@ -17999,12 +13760,8 @@ function Window:_buildMiniBar()
     -- grows around them.
     local function layer(name)
         return create("CanvasGroup", {
-            Name = name,
-            AnchorPoint = Vector2.new(0.5, 0),
-            Position = UDim2.fromScale(0.5, 0),
-            Size = UDim2.new(0, Mini.Wide, 0, 400),
-            BackgroundTransparency = 1,
-            GroupTransparency = 1,
+            Name = name, AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.fromScale(0.5, 0),
+            Size = UDim2.new(0, Mini.Wide, 0, 400), BackgroundTransparency = 1, GroupTransparency = 1,
             Parent = island,
         })
     end
@@ -18013,253 +13770,144 @@ function Window:_buildMiniBar()
     -- A raised theme surface, lit from the top, so the pill isn't a flat
     -- slab; it fades with the layer, leaving the open card on Background.
     local compact = create("CanvasGroup", {
-        Name = "Compact",
-        Size = UDim2.fromScale(1, 1),
-        BackgroundColor3 = Theme.Surface2,
-        BorderSizePixel = 0,
+        Name = "Compact", Size = UDim2.fromScale(1, 1), BackgroundColor3 = Theme.Surface2, BorderSizePixel = 0,
         Parent = island,
     })
     create("UIGradient", {
-        Rotation = 90,
-        Color = ColorSequence.new(Color3.fromRGB(255, 255, 255), Color3.fromRGB(120, 120, 120)),
+        Rotation = 90, Color = ColorSequence.new(Color3.fromRGB(255, 255, 255), Color3.fromRGB(120, 120, 120)),
         Parent = compact,
     })
     -- The logo sits in a soft accent disc, like an app glyph.
     local logoDisc = create("Frame", {
-        AnchorPoint = Vector2.new(0, 0.5),
-        Position = UDim2.new(0, 5, 0.5, 0),
-        Size = UDim2.fromOffset(Mini.Height - 10, Mini.Height - 10),
-        BackgroundColor3 = Theme.Accent,
-        BackgroundTransparency = 0.82,
-        BorderSizePixel = 0,
-        Parent = compact,
+        AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, 5, 0.5, 0),
+        Size = UDim2.fromOffset(Mini.Height - 10, Mini.Height - 10), BackgroundColor3 = Theme.Accent,
+        BackgroundTransparency = 0.82, BorderSizePixel = 0, Parent = compact,
     })
     corner(logoDisc, UDim.new(1, 0))
     local logo = create("ImageLabel", {
-        AnchorPoint = Vector2.new(0.5, 0.5),
-        Position = UDim2.fromScale(0.5, 0.5),
-        Size = UDim2.fromOffset(16, 16),
-        BackgroundTransparency = 1,
-        ImageColor3 = Theme.Accent,
-        ScaleType = Enum.ScaleType.Fit,
-        Parent = logoDisc,
+        AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(16, 16),
+        BackgroundTransparency = 1, ImageColor3 = Theme.Accent, ScaleType = Enum.ScaleType.Fit, Parent = logoDisc,
     })
     applyIcon(logo, self._logoIcon, true)
     -- The script's name beside the logo, so the pill reads at a glance.
     local miniTitle = label({
-        AnchorPoint = Vector2.new(0, 0.5),
-        Position = UDim2.new(0, Mini.Height + 2, 0.5, 0),
-        Size = UDim2.new(1, -Mini.Height - 2 - 72, 0, 18),
-        Text = self.Title,
-        TextSize = 13,
-        FontFace = Fonts.Bold,
-        TextColor3 = Theme.Text,
-        Parent = compact,
+        AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, Mini.Height + 2, 0.5, 0),
+        Size = UDim2.new(1, -Mini.Height - 2 - 72, 0, 18), Text = self.Title, TextSize = 13, FontFace = Fonts.Bold,
+        TextColor3 = Theme.Text, Parent = compact,
     })
     local meter = create("Frame", {
-        AnchorPoint = Vector2.new(1, 0.5),
-        Position = UDim2.new(1, -14, 0.5, 0),
-        Size = UDim2.fromOffset(0, 18),
-        AutomaticSize = Enum.AutomaticSize.X,
-        BackgroundTransparency = 1,
-        Parent = compact,
+        AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -14, 0.5, 0), Size = UDim2.fromOffset(0, 18),
+        AutomaticSize = Enum.AutomaticSize.X, BackgroundTransparency = 1, Parent = compact,
     })
     create("UIListLayout", {
-        FillDirection = Enum.FillDirection.Horizontal,
-        HorizontalAlignment = Enum.HorizontalAlignment.Right,
-        VerticalAlignment = Enum.VerticalAlignment.Center,
-        SortOrder = Enum.SortOrder.LayoutOrder,
-        Padding = UDim.new(0, 7),
-        Parent = meter,
+        FillDirection = Enum.FillDirection.Horizontal, HorizontalAlignment = Enum.HorizontalAlignment.Right,
+        VerticalAlignment = Enum.VerticalAlignment.Center, SortOrder = Enum.SortOrder.LayoutOrder,
+        Padding = UDim.new(0, 7), Parent = meter,
     })
     local barsHolder = create("Frame", {
-        Size = UDim2.fromOffset(Mini.Bars * 3 + (Mini.Bars - 1) * 2, 16),
-        BackgroundTransparency = 1,
-        Visible = false,
-        LayoutOrder = 1,
-        Parent = meter,
+        Size = UDim2.fromOffset(Mini.Bars * 3 + (Mini.Bars - 1) * 2, 16), BackgroundTransparency = 1, Visible = false,
+        LayoutOrder = 1, Parent = meter,
     })
     local bars = {}
     for index = 1, Mini.Bars do
         local bar = create("Frame", {
-            AnchorPoint = Vector2.new(0, 0.5),
-            Position = UDim2.new(0, (index - 1) * 5, 0.5, 0),
-            Size = UDim2.fromOffset(3, 3),
-            BackgroundColor3 = Theme.Muted,
-            BorderSizePixel = 0,
-            Parent = barsHolder,
+            AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, (index - 1) * 5, 0.5, 0),
+            Size = UDim2.fromOffset(3, 3), BackgroundColor3 = Theme.Muted, BorderSizePixel = 0, Parent = barsHolder,
         })
         corner(bar, UDim.new(1, 0))
         bars[index] = bar
     end
     local countLabel = label({
-        Size = UDim2.fromOffset(0, 18),
-        AutomaticSize = Enum.AutomaticSize.X,
-        Text = "",
-        TextSize = 13,
-        FontFace = Fonts.Bold,
-        TextTruncate = Enum.TextTruncate.None,
-        Visible = false,
-        LayoutOrder = 2,
+        Size = UDim2.fromOffset(0, 18), AutomaticSize = Enum.AutomaticSize.X, Text = "", TextSize = 13,
+        FontFace = Fonts.Bold, TextTruncate = Enum.TextTruncate.None, Visible = false, LayoutOrder = 2,
         Parent = meter,
     })
     -- Idle (nothing running): a health dot tinted by frame rate and the
     -- session clock, so the pill never sits empty.
     local idleDot = create("Frame", {
-        Size = UDim2.fromOffset(6, 6),
-        BackgroundColor3 = Theme.Accent,
-        BorderSizePixel = 0,
-        LayoutOrder = -1,
+        Size = UDim2.fromOffset(6, 6), BackgroundColor3 = Theme.Accent, BorderSizePixel = 0, LayoutOrder = -1,
         Parent = meter,
     })
     corner(idleDot, UDim.new(1, 0))
     local idleLabel = label({
-        Size = UDim2.fromOffset(0, 18),
-        AutomaticSize = Enum.AutomaticSize.X,
-        Text = "0s",
-        TextSize = 12,
-        FontFace = Fonts.Bold,
-        TextColor3 = Theme.Muted,
-        TextTruncate = Enum.TextTruncate.None,
-        LayoutOrder = 0,
+        Size = UDim2.fromOffset(0, 18), AutomaticSize = Enum.AutomaticSize.X, Text = "0s", TextSize = 12,
+        FontFace = Fonts.Bold, TextColor3 = Theme.Muted, TextTruncate = Enum.TextTruncate.None, LayoutOrder = 0,
         Parent = meter,
     })
 
     -- Expanded, on hover: the player's session.
     local expanded = layer("Expanded")
     local expandedList = create("Frame", {
-        Position = UDim2.fromOffset(16, 14),
-        Size = UDim2.new(1, -32, 0, 0),
-        AutomaticSize = Enum.AutomaticSize.Y,
-        BackgroundTransparency = 1,
-        Parent = expanded,
+        Position = UDim2.fromOffset(16, 14), Size = UDim2.new(1, -32, 0, 0), AutomaticSize = Enum.AutomaticSize.Y,
+        BackgroundTransparency = 1, Parent = expanded,
     })
     create("UIListLayout", {
-        SortOrder = Enum.SortOrder.LayoutOrder,
-        Padding = UDim.new(0, 8),
-        Parent = expandedList,
+        SortOrder = Enum.SortOrder.LayoutOrder, Padding = UDim.new(0, 8), Parent = expandedList,
     })
     -- The open card is the player's session, like a now-playing card: who
     -- and where on top with the session clock, two wide meters for frame
     -- rate and ping, then chips for the server and what's running.
     local top = create("Frame", {
-        Size = UDim2.new(1, 0, 0, 48),
-        BackgroundTransparency = 1,
-        LayoutOrder = 1,
-        Parent = expandedList,
+        Size = UDim2.new(1, 0, 0, 48), BackgroundTransparency = 1, LayoutOrder = 1, Parent = expandedList,
     })
     local face = create("ImageLabel", {
-        Size = UDim2.fromOffset(48, 48),
-        BackgroundColor3 = Theme.Surface3,
-        BorderSizePixel = 0,
-        Image = "rbxthumb://type=AvatarHeadShot&id=" .. tostring(LocalPlayer.UserId) .. "&w=150&h=150",
-        Parent = top,
+        Size = UDim2.fromOffset(48, 48), BackgroundColor3 = Theme.Surface3, BorderSizePixel = 0,
+        Image = "rbxthumb://type=AvatarHeadShot&id=" .. tostring(LocalPlayer.UserId) .. "&w=150&h=150", Parent = top,
     })
     corner(face, UDim.new(0, 12))
     local facePlaceholder = create("ImageLabel", {
-        AnchorPoint = Vector2.new(0.5, 0.5),
-        Position = UDim2.fromScale(0.5, 0.5),
-        Size = UDim2.fromOffset(20, 20),
-        BackgroundTransparency = 1,
-        ImageColor3 = Theme.Muted,
-        ImageTransparency = 1,
-        ScaleType = Enum.ScaleType.Fit,
+        AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(20, 20),
+        BackgroundTransparency = 1, ImageColor3 = Theme.Muted, ImageTransparency = 1, ScaleType = Enum.ScaleType.Fit,
         Parent = face,
     })
     applyIcon(facePlaceholder, "user")
     self:_trackAvatar(face, facePlaceholder)
     local nameLabel = label({
-        Position = UDim2.fromOffset(60, 5),
-        Size = UDim2.new(1, -150, 0, 20),
-        TextSize = 15,
-        FontFace = Fonts.Bold,
-        TextColor3 = Theme.Text,
-        Parent = top,
+        Position = UDim2.fromOffset(60, 5), Size = UDim2.new(1, -150, 0, 20), TextSize = 15, FontFace = Fonts.Bold,
+        TextColor3 = Theme.Text, Parent = top,
     })
     self:_trackName(nameLabel, "Display")
     local tabLabel = label({
-        Position = UDim2.fromOffset(60, 26),
-        Size = UDim2.new(1, -150, 0, 15),
-        Text = "",
-        TextSize = 12,
-        FontFace = Fonts.Regular,
-        TextColor3 = Theme.Muted,
-        Parent = top,
+        Position = UDim2.fromOffset(60, 26), Size = UDim2.new(1, -150, 0, 15), Text = "", TextSize = 12,
+        FontFace = Fonts.Regular, TextColor3 = Theme.Muted, Parent = top,
     })
-    task.spawn(function()
-        tabLabel.Text = detectGameName()
-    end)
+    task.spawn(function() tabLabel.Text = detectGameName() end)
     local sessionLabel = label({
-        AnchorPoint = Vector2.new(1, 0),
-        Position = UDim2.new(1, 0, 0, 3),
-        Size = UDim2.fromOffset(90, 24),
-        Text = "0s",
-        TextSize = 20,
-        FontFace = Fonts.Bold,
-        TextColor3 = Theme.Text,
-        TextXAlignment = Enum.TextXAlignment.Right,
-        Parent = top,
+        AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, 0, 0, 3), Size = UDim2.fromOffset(90, 24),
+        Text = "0s", TextSize = 20, FontFace = Fonts.Bold, TextColor3 = Theme.Text,
+        TextXAlignment = Enum.TextXAlignment.Right, Parent = top,
     })
     label({
-        AnchorPoint = Vector2.new(1, 0),
-        Position = UDim2.new(1, 0, 0, 27),
-        Size = UDim2.fromOffset(90, 14),
-        Text = "session",
-        TextSize = 12,
-        FontFace = Fonts.Regular,
-        TextColor3 = Theme.Muted,
-        TextXAlignment = Enum.TextXAlignment.Right,
-        Parent = top,
+        AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, 0, 0, 27), Size = UDim2.fromOffset(90, 14),
+        Text = "session", TextSize = 12, FontFace = Fonts.Regular, TextColor3 = Theme.Muted,
+        TextXAlignment = Enum.TextXAlignment.Right, Parent = top,
     })
 
     -- Two readouts: a large number with its unit, a caption, and a thin
     -- line under them that fills and tints with how healthy it is.
     local meters = create("Frame", {
-        Size = UDim2.new(1, 0, 0, 42),
-        BackgroundTransparency = 1,
-        LayoutOrder = 2,
-        Parent = expandedList,
+        Size = UDim2.new(1, 0, 0, 42), BackgroundTransparency = 1, LayoutOrder = 2, Parent = expandedList,
     })
     local function meterPill(position, caption)
         local cell = create("Frame", {
-            Position = position,
-            Size = UDim2.new(0.5, -10, 1, 0),
-            BackgroundTransparency = 1,
-            Parent = meters,
+            Position = position, Size = UDim2.new(0.5, -10, 1, 0), BackgroundTransparency = 1, Parent = meters,
         })
         local value = label({
-            Size = UDim2.new(1, -70, 0, 24),
-            Text = "",
-            TextSize = 20,
-            FontFace = Fonts.Bold,
-            TextColor3 = Theme.Text,
-            RichText = true,
-            Parent = cell,
+            Size = UDim2.new(1, -70, 0, 24), Text = "", TextSize = 20, FontFace = Fonts.Bold, TextColor3 = Theme.Text,
+            RichText = true, Parent = cell,
         })
         label({
-            AnchorPoint = Vector2.new(1, 0),
-            Position = UDim2.new(1, 0, 0, 6),
-            Size = UDim2.fromOffset(70, 14),
-            Text = caption,
-            TextSize = 12,
-            TextColor3 = Theme.Muted,
-            TextXAlignment = Enum.TextXAlignment.Right,
+            AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, 0, 0, 6), Size = UDim2.fromOffset(70, 14),
+            Text = caption, TextSize = 12, TextColor3 = Theme.Muted, TextXAlignment = Enum.TextXAlignment.Right,
             Parent = cell,
         })
         local track = create("Frame", {
-            AnchorPoint = Vector2.new(0, 1),
-            Position = UDim2.new(0, 0, 1, -4),
-            Size = UDim2.new(1, 0, 0, 3),
-            BackgroundColor3 = Theme.Surface3,
-            BorderSizePixel = 0,
-            Parent = cell,
+            AnchorPoint = Vector2.new(0, 1), Position = UDim2.new(0, 0, 1, -4), Size = UDim2.new(1, 0, 0, 3),
+            BackgroundColor3 = Theme.Surface3, BorderSizePixel = 0, Parent = cell,
         })
         corner(track, UDim.new(1, 0))
         local fill = create("Frame", {
-            Size = UDim2.fromScale(0, 1),
-            BackgroundColor3 = Theme.Success,
-            BorderSizePixel = 0,
-            Parent = track,
+            Size = UDim2.fromScale(0, 1), BackgroundColor3 = Theme.Success, BorderSizePixel = 0, Parent = track,
         })
         corner(fill, UDim.new(1, 0))
         return fill, value
@@ -18269,57 +13917,32 @@ function Window:_buildMiniBar()
 
     -- Chips: a muted name and a bold value, the running count in accent.
     local chips = create("Frame", {
-        Size = UDim2.new(1, 0, 0, 30),
-        BackgroundTransparency = 1,
-        LayoutOrder = 3,
-        Parent = expandedList,
+        Size = UDim2.new(1, 0, 0, 30), BackgroundTransparency = 1, LayoutOrder = 3, Parent = expandedList,
     })
     create("UIListLayout", {
-        FillDirection = Enum.FillDirection.Horizontal,
-        VerticalAlignment = Enum.VerticalAlignment.Center,
-        SortOrder = Enum.SortOrder.LayoutOrder,
-        Padding = UDim.new(0, 8),
-        Parent = chips,
+        FillDirection = Enum.FillDirection.Horizontal, VerticalAlignment = Enum.VerticalAlignment.Center,
+        SortOrder = Enum.SortOrder.LayoutOrder, Padding = UDim.new(0, 8), Parent = chips,
     })
     local function chipOf(order, name, color)
         local chipFrame = create("Frame", {
-            Size = UDim2.fromOffset(0, 30),
-            AutomaticSize = Enum.AutomaticSize.X,
-            BackgroundColor3 = Theme.Surface2,
-            BorderSizePixel = 0,
-            LayoutOrder = order,
-            Parent = chips,
+            Size = UDim2.fromOffset(0, 30), AutomaticSize = Enum.AutomaticSize.X, BackgroundColor3 = Theme.Surface2,
+            BorderSizePixel = 0, LayoutOrder = order, Parent = chips,
         })
         corner(chipFrame, UDim.new(1, 0))
         padding(chipFrame, 14, 14)
         create("UIListLayout", {
-            FillDirection = Enum.FillDirection.Horizontal,
-            VerticalAlignment = Enum.VerticalAlignment.Center,
-            SortOrder = Enum.SortOrder.LayoutOrder,
-            Padding = UDim.new(0, 7),
-            Parent = chipFrame,
+            FillDirection = Enum.FillDirection.Horizontal, VerticalAlignment = Enum.VerticalAlignment.Center,
+            SortOrder = Enum.SortOrder.LayoutOrder, Padding = UDim.new(0, 7), Parent = chipFrame,
         })
         label({
-            Size = UDim2.new(0, 0, 1, 0),
-            AutomaticSize = Enum.AutomaticSize.X,
-            Text = name,
-            TextSize = 12,
-            FontFace = Fonts.Regular,
-            TextColor3 = Theme.Muted,
-            TextTruncate = Enum.TextTruncate.None,
-            LayoutOrder = 1,
-            Parent = chipFrame,
+            Size = UDim2.new(0, 0, 1, 0), AutomaticSize = Enum.AutomaticSize.X, Text = name, TextSize = 12,
+            FontFace = Fonts.Regular, TextColor3 = Theme.Muted, TextTruncate = Enum.TextTruncate.None,
+            LayoutOrder = 1, Parent = chipFrame,
         })
         return label({
-            Size = UDim2.new(0, 0, 1, 0),
-            AutomaticSize = Enum.AutomaticSize.X,
-            Text = "",
-            TextSize = 12,
-            FontFace = Fonts.Bold,
-            TextColor3 = color or Theme.Text,
-            TextTruncate = Enum.TextTruncate.None,
-            LayoutOrder = 2,
-            Parent = chipFrame,
+            Size = UDim2.new(0, 0, 1, 0), AutomaticSize = Enum.AutomaticSize.X, Text = "", TextSize = 12,
+            FontFace = Fonts.Bold, TextColor3 = color or Theme.Text, TextTruncate = Enum.TextTruncate.None,
+            LayoutOrder = 2, Parent = chipFrame,
         })
     end
     local playersValue = chipOf(1, "Players")
@@ -18329,36 +13952,18 @@ function Window:_buildMiniBar()
     -- Pinned statuses are no longer shown here; the holder stays so the
     -- refresh below has somewhere to keep its rows.
     local rowsHolder = create("Frame", {
-        Size = UDim2.new(1, 0, 0, 0),
-        BackgroundTransparency = 1,
-        Visible = false,
-        LayoutOrder = 4,
+        Size = UDim2.new(1, 0, 0, 0), BackgroundTransparency = 1, Visible = false, LayoutOrder = 4,
         Parent = expandedList,
     })
-    create("UIListLayout", {
-        SortOrder = Enum.SortOrder.LayoutOrder,
-        Padding = UDim.new(0, 2),
-        Parent = rowsHolder,
-    })
+    create("UIListLayout", { SortOrder = Enum.SortOrder.LayoutOrder, Padding = UDim.new(0, 2), Parent = rowsHolder, })
     -- What's running, by name, so the count above has something behind it.
     local runningNames = label({
-        Size = UDim2.new(1, 0, 0, 15),
-        Text = "",
-        TextSize = 12,
-        FontFace = Fonts.Regular,
-        TextColor3 = Theme.Muted,
-        RichText = true,
-        Visible = false,
-        LayoutOrder = 4,
-        Parent = expandedList,
+        Size = UDim2.new(1, 0, 0, 15), Text = "", TextSize = 12, FontFace = Fonts.Regular, TextColor3 = Theme.Muted,
+        RichText = true, Visible = false, LayoutOrder = 4, Parent = expandedList,
     })
     local hint = label({
-        Size = UDim2.new(1, 0, 0, 14),
-        TextSize = 12,
-        FontFace = Fonts.Regular,
-        TextColor3 = Theme.Muted,
-        LayoutOrder = 5,
-        Parent = expandedList,
+        Size = UDim2.new(1, 0, 0, 14), TextSize = 12, FontFace = Fonts.Regular, TextColor3 = Theme.Muted,
+        LayoutOrder = 5, Parent = expandedList,
     })
 
     -- Frame rate is counted every frame; the card's values refresh twice a
@@ -18383,9 +13988,7 @@ function Window:_buildMiniBar()
             Size = UDim2.fromScale(math.clamp(fps / 60, 0.05, 1), 1),
             BackgroundColor3 = Library._healthColor(fps, 50, 30),
         }, 0.4, Enum.EasingStyle.Quint)
-        local okPing, ping = pcall(function()
-            return math.floor(LocalPlayer:GetNetworkPing() * 1000)
-        end)
+        local okPing, ping = pcall(function() return math.floor(LocalPlayer:GetNetworkPing() * 1000) end)
         ping = okPing and ping or 0
         pingValue.Text = ping .. string.format(unit, "ms")
         -- Lower ping fills more: 40ms or less is full, 400ms and up is low.
@@ -18399,9 +14002,7 @@ function Window:_buildMiniBar()
     end
     task.spawn(function()
         while island.Parent do
-            if island.Visible and self.Minimized then
-                refreshSession()
-            end
+            if island.Visible and self.Minimized then refreshSession() end
             task.wait(0.5)
         end
     end)
@@ -18409,68 +14010,36 @@ function Window:_buildMiniBar()
     -- Activity: a notification that arrives while minimized drops in here.
     local activity = layer("Activity")
     local activityList = create("Frame", {
-        Position = UDim2.fromOffset(16, 13),
-        Size = UDim2.new(1, -32, 0, 0),
-        AutomaticSize = Enum.AutomaticSize.Y,
-        BackgroundTransparency = 1,
-        Parent = activity,
+        Position = UDim2.fromOffset(16, 13), Size = UDim2.new(1, -32, 0, 0), AutomaticSize = Enum.AutomaticSize.Y,
+        BackgroundTransparency = 1, Parent = activity,
     })
     local activityChip = create("Frame", {
-        Size = UDim2.fromOffset(34, 34),
-        BackgroundColor3 = Theme.Accent,
-        BackgroundTransparency = 0.85,
-        BorderSizePixel = 0,
-        Parent = activityList,
+        Size = UDim2.fromOffset(34, 34), BackgroundColor3 = Theme.Accent, BackgroundTransparency = 0.85,
+        BorderSizePixel = 0, Parent = activityList,
     })
     corner(activityChip, UDim.new(1, 0))
     local activityIcon = create("ImageLabel", {
-        AnchorPoint = Vector2.new(0.5, 0.5),
-        Position = UDim2.fromScale(0.5, 0.5),
-        Size = UDim2.fromOffset(17, 17),
-        BackgroundTransparency = 1,
-        ImageColor3 = Theme.Accent,
-        ScaleType = Enum.ScaleType.Fit,
-        Parent = activityChip,
+        AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(17, 17),
+        BackgroundTransparency = 1, ImageColor3 = Theme.Accent, ScaleType = Enum.ScaleType.Fit, Parent = activityChip,
     })
     local activityText = create("Frame", {
-        Position = UDim2.fromOffset(46, 0),
-        Size = UDim2.new(1, -46, 0, 0),
-        AutomaticSize = Enum.AutomaticSize.Y,
-        BackgroundTransparency = 1,
-        Parent = activityList,
+        Position = UDim2.fromOffset(46, 0), Size = UDim2.new(1, -46, 0, 0), AutomaticSize = Enum.AutomaticSize.Y,
+        BackgroundTransparency = 1, Parent = activityList,
     })
     create("UIListLayout", {
-        SortOrder = Enum.SortOrder.LayoutOrder,
-        Padding = UDim.new(0, 1),
-        Parent = activityText,
+        SortOrder = Enum.SortOrder.LayoutOrder, Padding = UDim.new(0, 1), Parent = activityText,
     })
     local activityTitle = label({
-        Size = UDim2.new(1, 0, 0, 18),
-        TextSize = 14,
-        FontFace = Fonts.Bold,
-        LayoutOrder = 1,
-        Parent = activityText,
+        Size = UDim2.new(1, 0, 0, 18), TextSize = 14, FontFace = Fonts.Bold, LayoutOrder = 1, Parent = activityText,
     })
     local activityBody = label({
-        Size = UDim2.new(1, 0, 0, 0),
-        AutomaticSize = Enum.AutomaticSize.Y,
-        TextSize = 12,
-        FontFace = Fonts.Regular,
-        TextColor3 = Theme.Muted,
-        TextWrapped = true,
-        TextTruncate = Enum.TextTruncate.None,
-        TextYAlignment = Enum.TextYAlignment.Top,
-        MaxVisibleGraphemes = 140,
-        LayoutOrder = 2,
-        Parent = activityText,
+        Size = UDim2.new(1, 0, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, TextSize = 12, FontFace = Fonts.Regular,
+        TextColor3 = Theme.Muted, TextWrapped = true, TextTruncate = Enum.TextTruncate.None,
+        TextYAlignment = Enum.TextYAlignment.Top, MaxVisibleGraphemes = 140, LayoutOrder = 2, Parent = activityText,
     })
 
     local hit = create("TextButton", {
-        Size = UDim2.fromScale(1, 1),
-        BackgroundTransparency = 1,
-        Text = "",
-        AutoButtonColor = false,
-        ZIndex = 10,
+        Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Text = "", AutoButtonColor = false, ZIndex = 10,
         Parent = island,
     })
 
@@ -18508,9 +14077,7 @@ function Window:_buildMiniBar()
     local function anchorPixels()
         local view = gui.AbsoluteSize
         local anchor = self._islandAnchor
-        if not anchor then
-            return Vector2.new(view.X / 2, Mini.Top)
-        end
+        if not anchor then return Vector2.new(view.X / 2, Mini.Top) end
         return Vector2.new(anchor.X * view.X, anchor.Y * view.Y)
     end
     local function islandSpot(size, from)
@@ -18535,9 +14102,7 @@ function Window:_buildMiniBar()
     end
     self._islandReset = function()
         self._islandAnchor = nil
-        if island.Visible then
-            placeIsland(Vector2.new(island.Size.X.Offset, island.Size.Y.Offset), 0.35)
-        end
+        if island.Visible then placeIsland(Vector2.new(island.Size.X.Offset, island.Size.Y.Offset), 0.35) end
     end
 
     local function setMode(name, instant)
@@ -18551,12 +14116,8 @@ function Window:_buildMiniBar()
         local duration = instant and 0 or (growing and 0.5 or 0.38)
         -- A snap must stop a morph still in flight, or it keeps writing the
         -- old shape over the new one.
-        if sizeTween then
-            sizeTween:Cancel()
-        end
-        if cornerTween then
-            cornerTween:Cancel()
-        end
+        if sizeTween then sizeTween:Cancel() end
+        if cornerTween then cornerTween:Cancel() end
         placeIsland(size, duration)
         sizeTween = tween(island, { Size = UDim2.fromOffset(size.X, size.Y) }, duration, growing and Enum.EasingStyle.Back or Enum.EasingStyle.Quint)
         cornerTween = tween(islandCorner, { CornerRadius = UDim.new(0, radius) }, duration, Enum.EasingStyle.Quint)
@@ -18607,15 +14168,11 @@ function Window:_buildMiniBar()
             target.GroupTransparency = 0
             -- Compact fills the island from its corner; only the wide
             -- layers hang from the centre.
-            if target ~= compact then
-                target.Position = UDim2.fromScale(0.5, 0)
-            end
+            if target ~= compact then target.Position = UDim2.fromScale(0.5, 0) end
         else
             -- The new layer rises a few pixels into place as it fades in, so
             -- the content reads as arriving with the shape, not popping in.
-            if target ~= compact then
-                target.Position = UDim2.new(0.5, 0, 0, 6)
-            end
+            if target ~= compact then target.Position = UDim2.new(0.5, 0, 0, 6) end
             task.delay(0.1, function()
                 if modeToken == token then
                     tween(target, { GroupTransparency = 0 }, 0.22, Enum.EasingStyle.Quad)
@@ -18642,9 +14199,7 @@ function Window:_buildMiniBar()
     end
 
     self._islandSettle = function()
-        if self.Minimized and island.Visible and not dragging then
-            settleMode()
-        end
+        if self.Minimized and island.Visible and not dragging then settleMode() end
     end
 
     -- Called by Minimize once the window is out of the way: the island is
@@ -18660,21 +14215,15 @@ function Window:_buildMiniBar()
     end
 
     hit.MouseEnter:Connect(function()
-        if usingTouch() or dragging then
-            return
-        end
+        if usingTouch() or dragging then return end
         hovered = true
         hoverToken += 1
         local token = hoverToken
         -- Already open (the pointer left and came back within the grace):
         -- just stay. Otherwise lean in a touch, and only open once the
         -- pointer rests, so sweeping past the island doesn't burst it open.
-        if mode == "Expanded" then
-            return
-        end
-        if not pressed then
-            tween(islandScale, { Scale = 1.04 }, 0.18, Enum.EasingStyle.Quint)
-        end
+        if mode == "Expanded" then return end
+        if not pressed then tween(islandScale, { Scale = 1.04 }, 0.18, Enum.EasingStyle.Quint) end
         task.delay(0.12, function()
             if hoverToken == token and hovered and self.Minimized and not dragging then
                 self:_refreshMini()
@@ -18687,24 +14236,18 @@ function Window:_buildMiniBar()
         hovered = false
         hoverToken += 1
         local token = hoverToken
-        if not pressed then
-            tween(islandScale, { Scale = 1 }, 0.25, Enum.EasingStyle.Quint)
-        end
+        if not pressed then tween(islandScale, { Scale = 1 }, 0.25, Enum.EasingStyle.Quint) end
         -- A grace period: the card shifts while it morphs and clamps on
         -- screen, so a pointer grazing its edge shouldn't snap it shut.
         task.delay(mode == "Expanded" and 0.28 or 0.1, function()
-            if hoverToken == token and not hovered and self.Minimized then
-                settleMode()
-            end
+            if hoverToken == token and not hovered and self.Minimized then settleMode() end
         end)
     end)
     -- Press and pull to move the island anywhere on screen. It folds to the
     -- pill while carried, lifts a little, and a drop near its home at the top
     -- centre snaps back there. A drag never counts as the click that restores.
     hit.InputBegan:Connect(function(input)
-        if not isPress(input) then
-            return
-        end
+        if not isPress(input) then return end
         pressed = true
         dragged = false
         tween(islandScale, { Scale = 0.95 }, 0.12, Enum.EasingStyle.Quad)
@@ -18714,14 +14257,10 @@ function Window:_buildMiniBar()
         end
     end)
     self:_listen("Changed", function(input)
-        if not dragFrom or not isMove(input) or not self.Minimized then
-            return
-        end
+        if not dragFrom or not isMove(input) or not self.Minimized then return end
         local delta = Vector2.new(input.Position.X, input.Position.Y) - dragFrom
         if not dragging then
-            if delta.Magnitude < (TOUCH and 10 or 6) then
-                return
-            end
+            if delta.Magnitude < (TOUCH and 10 or 6) then return end
             dragging, dragged = true, true
             hovered = false
             setMode("Compact")
@@ -18737,9 +14276,7 @@ function Window:_buildMiniBar()
         island.Position = UDim2.fromOffset(spot.X, spot.Y)
     end)
     table.insert(self._connections, UserInputService.InputEnded:Connect(function(input)
-        if not isPress(input) then
-            return
-        end
+        if not isPress(input) then return end
         dragFrom = nil
         if pressed then
             pressed = false
@@ -18757,9 +14294,7 @@ function Window:_buildMiniBar()
             self:_writeConfigSettings({ IslandPosition = anchor and { X = anchor.X, Y = anchor.Y } or false })
             hovered = not usingTouch() and pointInside(pointerPosition(), island)
             task.delay(0.1, function()
-                if self.Minimized and not dragging then
-                    settleMode()
-                end
+                if self.Minimized and not dragging then settleMode() end
             end)
         end
     end))
@@ -18774,9 +14309,7 @@ function Window:_buildMiniBar()
             dragged = false
             return
         end
-        if self.Minimized then
-            self:Restore()
-        end
+        if self.Minimized then self:Restore() end
     end)
     -- Restore hides the island under the pointer, so MouseLeave never fires.
     self._miniUnhover = function()
@@ -18787,18 +14320,14 @@ function Window:_buildMiniBar()
         -- Clicked open while expanded: once the island has faded out, fold it
         -- back to the pill so the next minimize starts from it.
         task.delay(0.15, function()
-            if not self.Minimized then
-                setMode("Compact", true)
-            end
+            if not self.Minimized then setMode("Compact", true) end
         end)
     end
 
     -- A notification while minimized: the island opens to show it for a few
     -- seconds, then folds back.
     self._islandActivity = function(opts)
-        if not self.Minimized or not island.Visible then
-            return
-        end
+        if not self.Minimized or not island.Visible then return end
         local color = NOTIFY_COLORS[opts.Type] or Theme.Accent
         activityTitle.Text = tostring(opts.Title or "Notification")
         activityTitle.TextColor3 = NOTIFY_COLORS[opts.Type] or Theme.Text
@@ -18809,9 +14338,7 @@ function Window:_buildMiniBar()
             icon = ({ Success = "circle-check", Warning = "triangle-alert", Error = "circle-x" })[opts.Type] or "bell"
         end
         applyIcon(activityIcon, icon)
-        if not activityIcon:GetAttribute("CustomIcon") then
-            activityIcon.ImageColor3 = color
-        end
+        if not activityIcon:GetAttribute("CustomIcon") then activityIcon.ImageColor3 = color end
         activityChip.BackgroundColor3 = color
         activityLive = true
         activityToken += 1
@@ -18826,9 +14353,7 @@ function Window:_buildMiniBar()
         task.delay(math.clamp(tonumber(opts.Duration) or 3, 1.5, 5), function()
             if activityToken == token then
                 activityLive = false
-                if self.Minimized and not hovered then
-                    settleMode()
-                end
+                if self.Minimized and not hovered then settleMode() end
             end
         end)
     end
@@ -18850,36 +14375,21 @@ function Window:_buildMiniBar()
     -- trailing) and the running meter buds off into its own little circle
     -- beside it. One activity alone stays in the single pill.
     local pinValue = label({
-        AnchorPoint = Vector2.new(1, 0.5),
-        Position = UDim2.new(1, -14, 0.5, 0),
-        Size = UDim2.new(1, -52, 0, 18),
-        TextSize = 13,
-        FontFace = Fonts.Bold,
-        TextXAlignment = Enum.TextXAlignment.Right,
-        RichText = true,
-        TextTransparency = 1,
-        Parent = compact,
+        AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -14, 0.5, 0), Size = UDim2.new(1, -52, 0, 18),
+        TextSize = 13, FontFace = Fonts.Bold, TextXAlignment = Enum.TextXAlignment.Right, RichText = true,
+        TextTransparency = 1, Parent = compact,
     })
     local bubble = create("TextButton", {
-        Name = "IslandBubble",
-        AnchorPoint = Vector2.new(0.5, 0.5),
-        Size = UDim2.fromOffset(0, 0),
-        BackgroundColor3 = Theme.Surface2,
-        BorderSizePixel = 0,
-        Text = "",
-        AutoButtonColor = false,
-        Visible = false,
-        ZIndex = 30,
-        Parent = gui,
+        Name = "IslandBubble", AnchorPoint = Vector2.new(0.5, 0.5), Size = UDim2.fromOffset(0, 0),
+        BackgroundColor3 = Theme.Surface2, BorderSizePixel = 0, Text = "", AutoButtonColor = false, Visible = false,
+        ZIndex = 30, Parent = gui,
     })
     corner(bubble, UDim.new(1, 0))
     local split = create("NumberValue", { Value = 0 })
     local splitOn = false
     local pinnedLead = nil
     local function setSplit(on)
-        if on == splitOn then
-            return
-        end
+        if on == splitOn then return end
         splitOn = on
         barsHolder.Parent = on and bubble or meter
         barsHolder.AnchorPoint = on and Vector2.new(0.5, 0.5) or Vector2.new(0, 0)
@@ -18897,9 +14407,7 @@ function Window:_buildMiniBar()
         local t = split.Value * merge.Value
         local shown = island.Visible and t > 0.02 and island.GroupTransparency < 0.5
         bubble.Visible = shown
-        if not shown then
-            return
-        end
+        if not shown then return end
         local origin = gui.AbsolutePosition
         local pos, size = island.AbsolutePosition - origin, island.AbsoluteSize
         local d = math.min(size.Y, Mini.Height)
@@ -18921,18 +14429,14 @@ function Window:_buildMiniBar()
         bubble.BackgroundTransparency = island.GroupTransparency
     end)
     bubble.MouseButton1Click:Connect(function()
-        if self.Minimized then
-            self:Restore()
-        end
+        if self.Minimized then self:Restore() end
     end)
 
     local cardRows = {}
     function self:_refreshMini()
         local count = 0
         for _, element in pairs(Library.Flags) do
-            if element._type == "Toggle" and element.Value == true then
-                count += 1
-            end
+            if element._type == "Toggle" and element.Value == true then count += 1 end
         end
         if count ~= running then
             local rising = count > running
@@ -18940,9 +14444,7 @@ function Window:_buildMiniBar()
             countLabel.Text = tostring(count)
             for _, bar in ipairs(bars) do
                 tween(bar, { BackgroundColor3 = count > 0 and Theme.Accent or Theme.Muted }, 0.25)
-                if count == 0 then
-                    tween(bar, { Size = UDim2.fromOffset(3, 3) }, 0.25)
-                end
+                if count == 0 then tween(bar, { Size = UDim2.fromOffset(3, 3) }, 0.25) end
             end
             -- A small bump, like a live activity updating.
             if rising and mode == "Compact" and island.Visible then
@@ -19001,9 +14503,7 @@ function Window:_buildMiniBar()
 
         local list = {}
         for _, handle in ipairs(self._pinned) do
-            if (not handle._isShown or handle:_isShown()) and #list < Mini.Pinned then
-                table.insert(list, handle)
-            end
+            if (not handle._isShown or handle:_isShown()) and #list < Mini.Pinned then table.insert(list, handle) end
         end
         rowsHolder.Visible = false
         for index = 1, math.max(#list, #cardRows) do
@@ -19012,29 +14512,19 @@ function Window:_buildMiniBar()
             if handle then
                 if not row then
                     local frame = create("Frame", {
-                        Size = UDim2.new(1, 0, 0, 18),
-                        BackgroundTransparency = 1,
-                        LayoutOrder = index,
+                        Size = UDim2.new(1, 0, 0, 18), BackgroundTransparency = 1, LayoutOrder = index,
                         Parent = rowsHolder,
                     })
                     row = {
                         Frame = frame,
                         Key = label({
-                            Size = UDim2.new(0.5, -4, 1, 0),
-                            TextSize = 12,
-                            FontFace = Fonts.Regular,
-                            TextColor3 = Theme.Muted,
-                            RichText = true,
-                            Parent = frame,
+                            Size = UDim2.new(0.5, -4, 1, 0), TextSize = 12, FontFace = Fonts.Regular,
+                            TextColor3 = Theme.Muted, RichText = true, Parent = frame,
                         }),
                         Value = label({
-                            AnchorPoint = Vector2.new(1, 0),
-                            Position = UDim2.fromScale(1, 0),
-                            Size = UDim2.new(0.5, -4, 1, 0),
-                            TextSize = 12,
-                            TextXAlignment = Enum.TextXAlignment.Right,
-                            RichText = true,
-                            Parent = frame,
+                            AnchorPoint = Vector2.new(1, 0), Position = UDim2.fromScale(1, 0),
+                            Size = UDim2.new(0.5, -4, 1, 0), TextSize = 12,
+                            TextXAlignment = Enum.TextXAlignment.Right, RichText = true, Parent = frame,
                         }),
                     }
                     cardRows[index] = row
@@ -19045,9 +14535,7 @@ function Window:_buildMiniBar()
                 -- Carries the status's own colour: its Color, or its tone
                 -- for the tinted styles (badge, dot, bar).
                 local color = handle._shownColor and handle._shownColor() or Theme.Text
-                if row.Value.TextColor3 ~= color then
-                    tween(row.Value, { TextColor3 = color }, 0.2)
-                end
+                if row.Value.TextColor3 ~= color then tween(row.Value, { TextColor3 = color }, 0.2) end
             elseif row then
                 row.Frame.Visible = false
             end
@@ -19057,9 +14545,7 @@ function Window:_buildMiniBar()
             task.defer(function()
                 if mode == "Expanded" and (hovered or self.IslandStyle == "Always Show") and self.Minimized then
                     local size = shapeFor("Expanded")
-                    if math.abs(size.Y - island.Size.Y.Offset) > 1 then
-                        setMode("Expanded")
-                    end
+                    if math.abs(size.Y - island.Size.Y.Offset) > 1 then setMode("Expanded") end
                 end
             end)
         end
@@ -19071,9 +14557,7 @@ function Window:_buildMiniBar()
 end
 
 function Window:Minimize()
-    if self.Minimized or not self._introDone or not self.Open or self._destroyed then
-        return
-    end
+    if self.Minimized or not self._introDone or not self.Open or self._destroyed then return end
     self.Minimized = true
     self._minimizeGeneration = (self._minimizeGeneration or 0) + 1
     local generation = self._minimizeGeneration
@@ -19107,9 +14591,7 @@ function Window:Minimize()
     bar.GroupTransparency = 1
 
     task.delay(0.11, function()
-        if self._minimizeGeneration ~= generation or self._destroyed then
-            return
-        end
+        if self._minimizeGeneration ~= generation or self._destroyed then return end
         -- 2. Covered by the ghost, the window is hidden and the ghost folds
         -- down into the island.
         self.Root.Visible = false
@@ -19117,9 +14599,7 @@ function Window:Minimize()
         local target, size = self:_miniLand(fromPosition + fromSize / 2)
         morphGhost(ghost, ghostCorner, target, size, math.floor(size.Y / 2), 0.36)
         task.delay(0.3, function()
-            if self._minimizeGeneration ~= generation or self._destroyed then
-                return
-            end
+            if self._minimizeGeneration ~= generation or self._destroyed then return end
             -- 3. The island fades in on top as the ghost lands.
             self._miniScale.Scale = 0.9
             tween(self._miniScale, { Scale = 1 }, 0.3, Enum.EasingStyle.Quint)
@@ -19128,9 +14608,7 @@ function Window:Minimize()
             -- Always Show: once landed as the pill, swell open into the card.
             if self.IslandStyle == "Always Show" then
                 task.delay(0.22, function()
-                    if self._minimizeGeneration == generation and self._islandSettle then
-                        self._islandSettle()
-                    end
+                    if self._minimizeGeneration == generation and self._islandSettle then self._islandSettle() end
                 end)
             end
         end)
@@ -19145,9 +14623,7 @@ function Window:Minimize()
 end
 
 function Window:Restore()
-    if not self.Minimized or self._destroyed then
-        return
-    end
+    if not self.Minimized or self._destroyed then return end
     self.Minimized = false
     self._minimizeGeneration = (self._minimizeGeneration or 0) + 1
     local generation = self._minimizeGeneration
@@ -19173,14 +14649,10 @@ function Window:Restore()
         fromSize = self._miniOrb.AbsoluteSize
     end
     if bar and bar.Visible then
-        if self._miniUnhover then
-            self._miniUnhover()
-        end
+        if self._miniUnhover then self._miniUnhover() end
         tween(bar, { GroupTransparency = 1 }, 0.12, Enum.EasingStyle.Quad)
         task.delay(0.12, function()
-            if self._minimizeGeneration == generation then
-                bar.Visible = false
-            end
+            if self._minimizeGeneration == generation then bar.Visible = false end
         end)
     end
 
@@ -19195,9 +14667,7 @@ function Window:Restore()
     -- Shown under the ghost a little early so its first frames are drawn
     -- while still covered, then the ghost clears to reveal it.
     task.delay(0.3, function()
-        if self._minimizeGeneration ~= generation or self._destroyed then
-            return
-        end
+        if self._minimizeGeneration ~= generation or self._destroyed then return end
         self.Scale.Scale = fit
         self.BodyStroke.Transparency = 0
         self.Root.Visible = true
@@ -19211,15 +14681,11 @@ end
 
 -- The minimized island can be dragged anywhere; its spot is remembered in
 -- the config folder. These lock it in place or send it back to the top.
-function Window:SetIslandDraggable(enabled)
-    self._islandLocked = enabled == false
-end
+function Window:SetIslandDraggable(enabled) self._islandLocked = enabled == false end
 
 function Window:ResetIslandPosition()
     self._islandAnchor = nil
-    if self._islandReset then
-        self._islandReset()
-    end
+    if self._islandReset then self._islandReset() end
     self:_writeConfigSettings({ IslandPosition = false })
 end
 
@@ -19232,21 +14698,13 @@ function Window:SetMinimized(minimized)
 end
 
 function Window:Toggle(open)
-    if not self._introDone then
-        return
-    end
+    if not self._introDone then return end
     if self.Minimized then
-        if open ~= false then
-            self:Restore()
-        end
+        if open ~= false then self:Restore() end
         return
     end
-    if open == nil then
-        open = not self.Open
-    end
-    if open == self.Open then
-        return
-    end
+    if open == nil then open = not self.Open end
+    if open == self.Open then return end
     self.Open = open
     self:_refreshToggleButton()
     self:_refreshBackdrop(open)
@@ -19276,9 +14734,7 @@ function Window:Toggle(open)
         tween(self.Shadow, { ImageTransparency = self._shadowRest }, 0.3)
         -- Shown under the ghost once it covers the spot, then revealed.
         task.delay(0.2, function()
-            if self._minimizeGeneration ~= generation or self._destroyed then
-                return
-            end
+            if self._minimizeGeneration ~= generation or self._destroyed then return end
             self.Scale.Scale = fit
             self.BodyStroke.Transparency = 0
             self.Root.Visible = true
@@ -19299,9 +14755,7 @@ function Window:Toggle(open)
         tween(ghostStroke, { Transparency = 0 }, 0.08, Enum.EasingStyle.Quad)
         tween(self.Shadow, { ImageTransparency = 1 }, 0.16)
         task.delay(0.08, function()
-            if self._minimizeGeneration ~= generation or self._destroyed then
-                return
-            end
+            if self._minimizeGeneration ~= generation or self._destroyed then return end
             self.Root.Visible = false
             morphGhost(ghost, ghostCorner, centre - shrunk / 2, shrunk, Library._radius(10), 0.2)
             dissolve(self, ghost, ghostStroke, 0.16)
@@ -19311,59 +14765,37 @@ end
 
 function Window:SetKeepOnScreen(enabled)
     self.KeepOnScreen = enabled ~= false
-    if self.KeepOnScreen then
-        self:_clampToScreen()
-    end
+    if self.KeepOnScreen then self:_clampToScreen() end
 end
 
 function Window:SetKeybind(keyCode)
     self.Keybind = keyCode
-    if self._keyChipLabel then
-        self._keyChipLabel.Text = keyName(keyCode)
-    end
+    if self._keyChipLabel then self._keyChipLabel.Text = keyName(keyCode) end
 end
 
 function Window:Notify(opts)
     opts = normalize(opts, { Text = "Content", Message = "Content", Image = "Icon" })
-    if self.Minimized and self._islandActivity then
-        self._islandActivity(opts)
-    end
+    if self.Minimized and self._islandActivity then self._islandActivity(opts) end
     local duration = opts.Duration or 4
     local titleColor = NOTIFY_COLORS[opts.Type] or Theme.Text
 
     self._notifyOrder = self._notifyOrder + 1
     local outer = create("Frame", {
-        Size = UDim2.new(1, 0, 0, 0),
-        BackgroundTransparency = 1,
-        LayoutOrder = self._notifyOrder,
+        Size = UDim2.new(1, 0, 0, 0), BackgroundTransparency = 1, LayoutOrder = self._notifyOrder,
         Parent = self.NotifyHolder,
     })
     local slide = create("Frame", {
-        Position = UDim2.fromOffset(320, 0),
-        Size = UDim2.new(1, 0, 0, 0),
-        AutomaticSize = Enum.AutomaticSize.Y,
-        BackgroundTransparency = 1,
-        Parent = outer,
+        Position = UDim2.fromOffset(320, 0), Size = UDim2.new(1, 0, 0, 0), AutomaticSize = Enum.AutomaticSize.Y,
+        BackgroundTransparency = 1, Parent = outer,
     })
     local shadow = create("ImageLabel", {
-        Position = UDim2.fromOffset(-20, -20),
-        Size = UDim2.new(1, 40, 1, 40),
-        BackgroundTransparency = 1,
-        Image = Assets.Shadow,
-        ImageColor3 = Color3.new(0, 0, 0),
-        ImageTransparency = 1,
-        ScaleType = Enum.ScaleType.Slice,
-        SliceCenter = Rect.new(49, 49, 450, 450),
-        ZIndex = 0,
-        Parent = slide,
+        Position = UDim2.fromOffset(-20, -20), Size = UDim2.new(1, 40, 1, 40), BackgroundTransparency = 1,
+        Image = Assets.Shadow, ImageColor3 = Color3.new(0, 0, 0), ImageTransparency = 1,
+        ScaleType = Enum.ScaleType.Slice, SliceCenter = Rect.new(49, 49, 450, 450), ZIndex = 0, Parent = slide,
     })
     local toast = create("CanvasGroup", {
-        Size = UDim2.new(1, 0, 0, 0),
-        AutomaticSize = Enum.AutomaticSize.Y,
-        BackgroundColor3 = Theme.Background,
-        BorderSizePixel = 0,
-        GroupTransparency = 1,
-        Parent = slide,
+        Size = UDim2.new(1, 0, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, BackgroundColor3 = Theme.Background,
+        BorderSizePixel = 0, GroupTransparency = 1, Parent = slide,
     })
     corner(toast, UDim.new(0, 10))
     local toastStroke = stroke(toast, Theme.Stroke)
@@ -19371,9 +14803,7 @@ function Window:Notify(opts)
     glow(toast, UDim2.fromOffset(260, 120), UDim2.new(1, -10, 0, -10), 0.86, 90)
 
     local inner = create("Frame", {
-        Size = UDim2.new(1, 0, 0, 0),
-        AutomaticSize = Enum.AutomaticSize.Y,
-        BackgroundTransparency = 1,
+        Size = UDim2.new(1, 0, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, BackgroundTransparency = 1,
         Parent = toast,
     })
     padding(inner, 16, 16, 14, 24)
@@ -19384,61 +14814,32 @@ function Window:Notify(opts)
         titleOffset = 24
     end
     label({
-        Position = UDim2.fromOffset(titleOffset, 0),
-        Size = UDim2.new(1, -28 - titleOffset, 0, 16),
-        Text = opts.Title or "Notification",
-        TextSize = 14,
-        TextColor3 = titleColor,
-        Parent = inner,
+        Position = UDim2.fromOffset(titleOffset, 0), Size = UDim2.new(1, -28 - titleOffset, 0, 16),
+        Text = opts.Title or "Notification", TextSize = 14, TextColor3 = titleColor, Parent = inner,
     })
     local closeButton = create("TextButton", {
-        AnchorPoint = Vector2.new(1, 0),
-        Position = UDim2.new(1, 6, 0, -5),
-        Size = UDim2.fromOffset(24, 24),
-        BackgroundTransparency = 1,
-        Text = "×",
-        TextColor3 = Theme.Muted,
-        TextSize = 22,
-        FontFace = Fonts.Bold,
-        AutoButtonColor = false,
-        Parent = inner,
+        AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, 6, 0, -5), Size = UDim2.fromOffset(24, 24),
+        BackgroundTransparency = 1, Text = "×", TextColor3 = Theme.Muted, TextSize = 22, FontFace = Fonts.Bold,
+        AutoButtonColor = false, Parent = inner,
     })
-    closeButton.MouseEnter:Connect(function()
-        tween(closeButton, { TextColor3 = Theme.Text }, 0.15)
-    end)
-    closeButton.MouseLeave:Connect(function()
-        tween(closeButton, { TextColor3 = Theme.Muted }, 0.2)
-    end)
+    closeButton.MouseEnter:Connect(function() tween(closeButton, { TextColor3 = Theme.Text }, 0.15) end)
+    closeButton.MouseLeave:Connect(function() tween(closeButton, { TextColor3 = Theme.Muted }, 0.2) end)
     if opts.Content then
         label({
-            Position = UDim2.fromOffset(titleOffset, 21),
-            Size = UDim2.new(1, -titleOffset, 0, 0),
-            AutomaticSize = Enum.AutomaticSize.Y,
-            Text = opts.Content,
-            TextSize = 13,
-            FontFace = Fonts.Regular,
-            TextColor3 = Theme.Muted,
-            TextWrapped = true,
-            TextTruncate = Enum.TextTruncate.None,
-            TextYAlignment = Enum.TextYAlignment.Top,
-            Parent = inner,
+            Position = UDim2.fromOffset(titleOffset, 21), Size = UDim2.new(1, -titleOffset, 0, 0),
+            AutomaticSize = Enum.AutomaticSize.Y, Text = opts.Content, TextSize = 13, FontFace = Fonts.Regular,
+            TextColor3 = Theme.Muted, TextWrapped = true, TextTruncate = Enum.TextTruncate.None,
+            TextYAlignment = Enum.TextYAlignment.Top, Parent = inner,
         })
     end
 
     local track = create("Frame", {
-        AnchorPoint = Vector2.new(0, 1),
-        Position = UDim2.new(0, 16, 1, -8),
-        Size = UDim2.new(1, -32, 0, 3),
-        BackgroundColor3 = Theme.Surface3,
-        BorderSizePixel = 0,
-        Parent = toast,
+        AnchorPoint = Vector2.new(0, 1), Position = UDim2.new(0, 16, 1, -8), Size = UDim2.new(1, -32, 0, 3),
+        BackgroundColor3 = Theme.Surface3, BorderSizePixel = 0, Parent = toast,
     })
     corner(track, UDim.new(1, 0))
     local progress = create("Frame", {
-        Size = UDim2.fromScale(1, 1),
-        BackgroundColor3 = Theme.Accent,
-        BorderSizePixel = 0,
-        Parent = track,
+        Size = UDim2.fromScale(1, 1), BackgroundColor3 = Theme.Accent, BorderSizePixel = 0, Parent = track,
     })
     corner(progress, UDim.new(1, 0))
 
@@ -19454,9 +14855,7 @@ function Window:Notify(opts)
 
     local dismissed = false
     local function dismiss()
-        if dismissed then
-            return
-        end
+        if dismissed then return end
         dismissed = true
         for index, entry in ipairs(self._toasts) do
             if entry == dismiss then
@@ -19471,9 +14870,7 @@ function Window:Notify(opts)
         task.delay(0.22, function()
             outer.ClipsDescendants = true
             tween(outer, { Size = UDim2.new(1, 0, 0, -4) }, 0.22, Enum.EasingStyle.Quint)
-            task.delay(0.24, function()
-                outer:Destroy()
-            end)
+            task.delay(0.24, function() outer:Destroy() end)
         end)
     end
 
@@ -19490,9 +14887,7 @@ function Window:Notify(opts)
 end
 
 function Window:Destroy(instant)
-    if self._destroyed then
-        return
-    end
+    if self._destroyed then return end
     self:_flushAutoSave(true)
     self._destroyed = true
     for index, entry in ipairs(Library.Windows) do
@@ -19502,16 +14897,12 @@ function Window:Destroy(instant)
         end
     end
     for _, connection in ipairs(self._connections) do
-        pcall(function()
-            connection:Disconnect()
-        end)
+        pcall(function() connection:Disconnect() end)
     end
     self._connections = {}
     self._inputListeners = { Began = {}, Changed = {}, Ended = {}, Render = {} }
     self._frameSteps = {}
-    if self._pendingFlags then
-        self._pendingFlags = {}
-    end
+    if self._pendingFlags then self._pendingFlags = {} end
     -- Switch this window's toggles off so their feature loops stop with it,
     -- instead of running on beside a re-executed copy.
     for _, element in pairs(Library.Flags) do
@@ -19537,21 +14928,15 @@ function Window:Destroy(instant)
         end
     end
     local registry = Library._registry()
-    if registry and registry[self._registryKey] == self then
-        registry[self._registryKey] = nil
-    end
+    if registry and registry[self._registryKey] == self then registry[self._registryKey] = nil end
 
     local gui = self.Gui
     local removed = false
     local function remove()
-        if removed then
-            return
-        end
+        if removed then return end
         removed = true
         if not pcall(gui.Destroy, gui) then
-            pcall(function()
-                gui.Enabled = false
-            end)
+            pcall(function() gui.Enabled = false end)
         end
     end
     if instant then
@@ -19562,18 +14947,14 @@ function Window:Destroy(instant)
     -- if any of it fails the gui is removed straight away instead of being
     -- left frozen on screen.
     local ok, err = pcall(function()
-        if self._dialog then
-            self._dialog.Close()
-        end
+        if self._dialog then self._dialog.Close() end
         self:_closePopups()
         local fit = self._fitScale or 1
         tween(self.Scale, { Scale = fit * 0.92 }, 0.22, Enum.EasingStyle.Quint)
         self:_fade(1, 0.2)
         tween(self.BodyStroke, { Transparency = 1 }, 0.12)
         tween(self.Shadow, { ImageTransparency = 1 }, 0.2)
-        if self.MiniBar and self.MiniBar.Visible then
-            tween(self.MiniBar, { GroupTransparency = 1 }, 0.18)
-        end
+        if self.MiniBar and self.MiniBar.Visible then tween(self.MiniBar, { GroupTransparency = 1 }, 0.18) end
         if self._backdrop then
             -- Frame steps are already cut, so the weather stops where it is.
             self._weatherField.Visible = false
@@ -19600,9 +14981,7 @@ Window.Unload = Window.Destroy
 function Library:Destroy()
     for index = #Library.Windows, 1, -1 do
         local window = Library.Windows[index]
-        if window then
-            window:Destroy()
-        end
+        if window then window:Destroy() end
     end
 end
 
@@ -19634,9 +15013,7 @@ function Library.FormatHealth(value)
     end
     local suffixes = { "", "K", "M", "B", "T", "Qd", "Qn", "Sx", "Sp", "Oc", "No", "Dc" }
     local tier = math.floor(math.log10(number) / 3)
-    if tier >= #suffixes then
-        return string.format("%.2e", number):gsub("e%+?0*(%d+)", "e%1"):gsub("%.00e", "e")
-    end
+    if tier >= #suffixes then return string.format("%.2e", number):gsub("e%+?0*(%d+)", "e%1"):gsub("%.00e", "e") end
     local scaled = number / 1000 ^ tier
     if scaled >= 999.95 then tier += 1; scaled /= 1000 end
     if tier >= #suffixes then return string.format("%.1e", number):gsub("e%+", "e") end
@@ -19777,9 +15154,7 @@ function Tab:EnemySelector(opts)
     local style, palette, portraitTones = {}, {}, {}
     local function syncStyle()
         local theme = Library.Theme or Theme
-        local function color(key, fallback)
-            return typeof(theme[key]) == "Color3" and theme[key] or fallback
-        end
+        local function color(key, fallback) return typeof(theme[key]) == "Color3" and theme[key] or fallback end
         style.Backdrop = color("Background", Color3.fromRGB(15,15,15))
         style.Sheet = color("Surface", style.Backdrop)
         style.Surface = color("Surface2", style.Sheet)
@@ -20949,9 +16324,7 @@ function Library.StyleAngelTabs(tab, skin)
     skin.round(selected, 10)
     tween(edge, {Color=Theme.Accent, Transparency=0.6}, 0)
     tween(selected, {BackgroundColor3=Theme.Accent, BackgroundTransparency=0.86}, 0)
-    create("UIGradient", {
-        Rotation = 80, Transparency = NumberSequence.new(0,0.52), Parent = selected,
-    })
+    create("UIGradient", { Rotation = 80, Transparency = NumberSequence.new(0,0.52), Parent = selected, })
     -- The same soft pool of light glides with the active pill. It lives under
     -- the scroller so the light fades past the button without clipping.
     local light = skin.glow(page, Theme.Accent, UDim2.fromOffset(136,60), UDim2.fromOffset(0,0), 0.79)
@@ -21170,8 +16543,7 @@ function Library.StyleAngelDetails(w, skin)
     card.Name, card.ClipsDescendants = "AngelDetails", true
     skin.round(card, 14)
     local header = create("TextButton", {
-        Size = UDim2.new(1, 0, 0, 54), BackgroundTransparency = 1,
-        AutoButtonColor = false, Text = "", Parent = card,
+        Size = UDim2.new(1, 0, 0, 54), BackgroundTransparency = 1, AutoButtonColor = false, Text = "", Parent = card,
     })
     local emblem = glowIcon(header, "info", Theme.Accent, UDim2.new(0, 16, 0.5, 0))
     skin.glow(emblem, Theme.Accent, UDim2.fromOffset(49, 44), UDim2.fromScale(0.5, 0.5), 0.75, 0)
@@ -21190,8 +16562,7 @@ function Library.StyleAngelDetails(w, skin)
         BackgroundTransparency = 1, Visible = false, Parent = card,
     })
     create("Frame", {
-        Size = UDim2.new(1, 0, 0, 1), BorderSizePixel = 0,
-        BackgroundColor3 = Theme.Stroke, Parent = body,
+        Size = UDim2.new(1, 0, 0, 1), BorderSizePixel = 0, BackgroundColor3 = Theme.Stroke, Parent = body,
     })
     local function line(name, y)
         label({
@@ -21497,29 +16868,33 @@ function Library.StyleAngelRoster(sheet)
     corner(line,UDim.new(0,12))
     create("UIGradient",{Transparency=NumberSequence.new(0,1),Rotation=90,Parent=line})
     for _,item in ipairs(footer:GetChildren()) do
-        if item:IsA("TextLabel") and item.Position.Y.Offset==10 then
-            item.FontFace,item.TextSize=Fonts.Bold,14
-        end
+        if item:IsA("TextLabel") and item.Position.Y.Offset==10 then item.FontFace,item.TextSize=Fonts.Bold,14 end
     end
     for _,item in ipairs(sheet:GetChildren()) do
         if item:IsA("TextLabel") and item.TextSize==18 then item.FontFace=Fonts.Bold end
     end
 end
 
--- Keep the layout at its settled dimensions. A single progress value drives
--- both directions, including a reversal before the previous tween finishes.
+-- Keep the canvas texture and text at their settled dimensions. Only a plain
+-- clipping frame expands; one progress value also supports mid-flight reversal.
 function Library.StyleAngelMotion(w)
-    w._angelMotionTimes={Open=.43,Close=.22}
     if w._angelAperture or not w._fader then return end
+    w._angelMotionTimes={Open=.34,Close=.19}
     w._angelAperture=true
     local native,mask,body=w.Toggle,w._fader,w.Body
     local full, center=UDim2.fromScale(1,1), UDim2.fromScale(.5,.5)
     local sequence, moving, motion=0,false,nil
-    local radius=mask:FindFirstChildOfClass("UICorner") or corner(mask,UDim.new(0,10))
+    local clip=create("Frame",{
+        Name="Aperture",AnchorPoint=Vector2.new(.5,.5),Position=center,Size=full,
+        BackgroundTransparency=1,ClipsDescendants=true,ZIndex=2,Parent=mask,
+    })
+    w._angelMotionClip=clip
+    local radius=corner(clip,UDim.new(0,10))
+    local x0,y0,restRadius=.1,.1,Library._radius(10)
     local progress=create("NumberValue",{Name="Expansion",Value=w.Open and 1 or 0,Parent=mask})
     local veil=create("Frame",{
         Name="IntroTint",Size=full,BackgroundColor3=Theme.Background,BorderSizePixel=0,
-        BackgroundTransparency=1,Active=false,ZIndex=15,Visible=false,Parent=mask,
+        BackgroundTransparency=1,Active=false,ZIndex=15,Visible=false,Parent=clip,
     })
     local emblem=create("ImageLabel",{
         Name="Mark",Size=UDim2.fromOffset(30,30),AnchorPoint=Vector2.new(.5,.5),
@@ -21528,10 +16903,14 @@ function Library.StyleAngelMotion(w)
     applyIcon(emblem,w._logoIcon,true)
     local halo=Library.AngelLight(veil,"Icon",emblem,"ImageColor3",center)
     halo.Size=UDim2.fromOffset(145,103)
-    local edge=stroke(mask,Theme.Accent,1)
+    local edge=stroke(clip,Theme.Accent,1)
     local function smooth(x)
         x=math.clamp(x,0,1)
         return x*x*(3-2*x)
+    end
+    local function snap(fraction,extent)
+        if extent<2 then return fraction end
+        return 1-2*math.round((1-fraction)*extent*.5)/extent
     end
     local function draw(p)
         -- Width leads height, with a slow approach to the final bounds.
@@ -21540,11 +16919,9 @@ function Library.StyleAngelMotion(w)
         local show=smooth((p-.075)/.32)
         local mark=smooth((p-.06)/.19)
         local fade=smooth(p/.16)
-        local x0=math.min(.32,78/math.max(1,body.Size.X.Offset))
-        local y0=math.min(.26,48/math.max(1,body.Size.Y.Offset))
-        mask.Size=UDim2.fromScale(x0+(1-x0)*width,y0+(1-y0)*height)
-        mask.Position=UDim2.new(.5,0,.5,math.round((1-height)*14))
-        radius.CornerRadius=UDim.new(0,math.round(24+(Library._radius(10)-24)*width))
+        local pixels=w.Root.AbsoluteSize
+        clip.Size=UDim2.fromScale(snap(x0+(1-x0)*width,pixels.X),snap(y0+(1-y0)*height,pixels.Y))
+        radius.CornerRadius=UDim.new(0,math.round(24+(restRadius-24)*width))
         mask.GroupTransparency=.68*(1-fade)
         veil.Visible=show<1
         veil.BackgroundTransparency=show
@@ -21583,9 +16960,11 @@ function Library.StyleAngelMotion(w)
             local size=self.Root.AbsoluteSize/math.max(.01,self.Scale.Scale)
             body.Size=UDim2.fromOffset(math.round(size.X),math.round(size.Y))
             body.AnchorPoint,body.Position=Vector2.new(.5,.5),center
-            mask.AnchorPoint=Vector2.new(.5,.5)
+            mask.AnchorPoint,mask.Position,mask.Size=Vector2.zero,UDim2.new(),full
+            x0,y0=math.min(.32,78/math.max(1,body.Size.X.Offset)),math.min(.26,48/math.max(1,body.Size.Y.Offset))
+            restRadius=Library._radius(10)
             progress.Value=open and 0 or 1
-            body.Parent=mask
+            body.Parent=clip
             moving=true
         end
         self.Open=open
@@ -21631,8 +17010,7 @@ do
     local indigo = table.clone(Library.ThemePresets.Default)
     for name, hex in pairs({
         Background="0C0D15", Surface="10111B", Surface2="131520", Surface3="212432",
-        Stroke="292C3F", StrokeHover="4B5072", Accent="96A1FF", AccentDark="727FF6",
-        Text="F3F4FD", Muted="AAADC3",
+        Stroke="292C3F", StrokeHover="4B5072", Accent="96A1FF", AccentDark="727FF6", Text="F3F4FD", Muted="AAADC3",
     }) do
         indigo[name] = Color3.fromHex(hex)
     end
@@ -21811,9 +17189,7 @@ do
                 Position = UDim2.fromOffset(tab._titleX, 33), Size = UDim2.fromOffset(174, 14), TextSize = 11,
                 TextColor3 = Theme.Muted, Text = tab == w.Home and w.Title or w.AngelBrand or "Angel Hub", Parent = page,
             })
-            local function fitTitle()
-                sub.Size = UDim2.new(1, title.Size.X.Offset, 0, 14)
-            end
+            local function fitTitle() sub.Size = UDim2.new(1, title.Size.X.Offset, 0, 14) end
             title:GetPropertyChangedSignal("Size"):Connect(fitTitle)
             fitTitle()
             skin.glow(page, Theme.Accent, UDim2.fromOffset(58, 56), UDim2.fromOffset(34, 31), 0.76)
@@ -21952,9 +17328,7 @@ return function(group, window, isQuest)
         gui.Parent = parent
         return gui
     end
-    local function round(parent, r)
-        object("UICorner", parent, { CornerRadius = UDim.new(0, r) })
-    end
+    local function round(parent, r) object("UICorner", parent, { CornerRadius = UDim.new(0, r) }) end
     local panel = object("Frame", root, {
         Name="Portrait", Position=UDim2.fromOffset(13,10), Size=UDim2.fromOffset(104,98),
         BorderSizePixel=0, ClipsDescendants=true,
@@ -21986,8 +17360,7 @@ return function(group, window, isQuest)
     view.Position, view.Size = UDim2.new(), UDim2.fromScale(1,1)
     view.Ambient, view.LightColor = Color3.new(.72,.72,.72), Color3.new(1,1,1)
     local placeholder = object("TextLabel",panel,{
-        BackgroundTransparency=1, ZIndex=3, Text="", Size=UDim2.fromScale(1,1),
-        TextSize=24, FontFace=name.FontFace,
+        BackgroundTransparency=1, ZIndex=3, Text="", Size=UDim2.fromScale(1,1), TextSize=24, FontFace=name.FontFace,
     })
     local function align(label, y, height, size, minimum)
         label.Position,label.Size = UDim2.fromOffset(130,y),UDim2.new(1,-143,0,height)
@@ -22138,9 +17511,7 @@ return function(window, labelFrame)
         object.Parent = parent
         return object
     end
-    local function round(object)
-        create("UICorner", object, { CornerRadius = UDim.new(0, 12) })
-    end
+    local function round(object) create("UICorner", object, { CornerRadius = UDim.new(0, 12) }) end
     labelFrame.AutomaticSize = Enum.AutomaticSize.None
     labelFrame.Size, labelFrame.Text = UDim2.new(1, 0, 0, 120), ""
     local previous = labelFrame:FindFirstChild("StarWorld")
@@ -22153,8 +17524,7 @@ return function(window, labelFrame)
     round(art)
     local rim = create("UIStroke", art, { Transparency = .70 })
     local shade = create("Frame", art, {
-        BackgroundColor3 = Color3.fromRGB(8, 10, 18), BorderSizePixel = 0,
-        Size = UDim2.fromScale(1, 1), ZIndex = z+1,
+        BackgroundColor3 = Color3.fromRGB(8, 10, 18), BorderSizePixel = 0, Size = UDim2.fromScale(1, 1), ZIndex = z+1,
     })
     round(shade)
     create("UIGradient", shade, {
@@ -22233,9 +17603,7 @@ return function(deps, controls, roster)
             FontFace=roster.FontFace, BackgroundTransparency=1, TextTruncate=Enum.TextTruncate.AtEnd,
             TextColor3=roster.TextColor3, ZIndex=parent.ZIndex+3})
     end
-    local function accent()
-        return w._indicatorPill and w._indicatorPill.BackgroundColor3 or roster.TextColor3
-    end
+    local function accent() return w._indicatorPill and w._indicatorPill.BackgroundColor3 or roster.TextColor3 end
     local assets, rows = {}, {}
     for _, tab in ipairs(w.Tabs) do
         for _, sub in ipairs(tab._subTabs or {}) do
@@ -22391,8 +17759,7 @@ function Library.CreatePriorityPanel(page, options)
     left:CreateLabel({Text = "Drag to reorder. Highest priority runs first."})
     local order = left:CreateOrderList({
         Name = "Priority order", Items = items, Numbered = true, Arrows = false,
-        MaxRows = opts.MaxRows or 6, Flag = opts.Flag, RowHeight = 44, RowGap = 7,
-        Callback = opts.Callback,
+        MaxRows = opts.MaxRows or 6, Flag = opts.Flag, RowHeight = 44, RowGap = 7, Callback = opts.Callback,
     })
     local icons = {}
     for _, key in ipairs(items) do
@@ -22407,6 +17774,1920 @@ function Library.CreatePriorityPanel(page, options)
     render()
     return order, render
 end
+-- BEGIN ANGEL PRESENTATION FACTORIES
+Library.AngelPresentationVersion = 2
+Library.AngelModules = {}
+-- FarmView
+Library.AngelModules.createFarmView = (function()
+-- One presentation path for the selected farm roster and tracked objectives.
+return function(deps)
+    local Enemy = assert(deps.Enemy, "FarmView needs the enemy data adapter")
+    local runtime, cfg, window = deps.Runtime, deps.Config, deps.Window
+    local selector, controls = deps.Selector, deps.Group
+    local function at(object, ...)
+        for i = 1, select("#", ...) do object = object and object:FindFirstChild((select(i,...))) end
+        return object
+    end
+    local catalog = runtime.createQuestCatalog({ Config = cfg, Scroll = function()
+        return at(deps.PlayerGui, "UI","Frames","Quests","Main","Quests","Scroll")
+    end })
+    runtime.questCatalog = catalog
+    local function list()
+        local names = {}
+        for _, entry in ipairs(catalog.refresh()) do table.insert(names, entry.Name) end
+        return names
+    end
+    local names = list()
+    local signature = table.concat(names,"\0")
+    local function changed(values)
+        if #values == #names and #names > 0 then catalog.set(nil) else catalog.set(values) end
+        if deps.SelectionChanged then deps.SelectionChanged() end
+    end
+    local pick = controls:CreateDropdown({
+        Name = "Choose quests", Flag = "QuestSelection", Multi = true, Options = names,
+        CurrentOption = catalog.selection(), MaxRows = 6, NoneText = "Select quests",
+        Tooltip = "Choose one or more worlds. Completed quests are skipped.", Callback = changed,
+    })
+    local status = controls:CreateStatus({ Name = "Quest progress", Style = "Badge", Tone = "Accent", Value = "—" })
+    local carousel = deps.Library.CreatePreviewCarousel
+    local farmView = carousel(deps.Targets, window, false, deps.Created)
+    local questView = carousel(deps.Quests, window, true, deps.Created)
+    local function readObjectives()
+        local hud = at(deps.PlayerGui,"UI","HUD","Right","Quest","Main")
+        local header = at(hud,"Title","Name")
+        local tracked = header and tonumber(header.ContentText:match("#(%d+)%s*$"))
+        local goals = {}
+        for _, objective in ipairs(hud and hud:GetChildren() or {}) do
+            local info = at(objective, "Info")
+            if not info or not info:IsA("TextLabel") or not objective.Visible then continue end
+            local name, n, m = info.ContentText:match("^Kill (.-)%s*%[(%d+)%s*/%s*(%d+)%]")
+            if not name then name,n,m = info.ContentText:match("^Derrote (.-)%s*%[(%d+)%s*/%s*(%d+)%]") end
+            if name then table.insert(goals,{Name=name, Done=tonumber(n), Total=tonumber(m),
+                Order=objective.LayoutOrder, Y=info.AbsolutePosition.Y}) end
+        end
+        table.sort(goals,function(a,b)
+            if a.Order ~= b.Order then return a.Order < b.Order end
+            if a.Y ~= b.Y then return a.Y < b.Y end
+            return a.Name < b.Name
+        end)
+        return tracked, goals
+    end
+    local key = Enemy.id
+    local pinAt, visitAt, lastQuest, lastTracked = 0, 0, nil, nil
+    local function refresh(now)
+        local nextNames = list()
+        local stamp = table.concat(nextNames,"\0")
+        if stamp ~= signature and not pick.Open then
+            names, signature = nextNames, stamp
+            pick:Refresh(names, false, true)
+            pick:Set(catalog.selection(), true)
+        end
+        local tracked, goals = readObjectives()
+        local target = catalog.next(tracked)
+        local owner, world, current, inRange, rows = deps.Read()
+        local byId, nearby = {}, {}
+        for _, entry in ipairs(selector:GetEnemies()) do
+            byId[entry.Id] = entry
+        end
+        for _, row in ipairs(rows or {}) do
+            local k = row.Id or key(world,row.Name)
+            if k ~= key(world,row.Name) or not Enemy.alive(row) then continue end
+            if not nearby[k] or (row.Distance or math.huge) < (nearby[k].Distance or math.huge) then nearby[k] = row end
+        end
+        local function data(entry, objective)
+            local live = nearby[entry.Id]
+            local item = {
+                Id = entry.Id, Name = entry.Name, Model = entry.Model or live and live.Model,
+                Tier = entry.Tier, Map = entry.World, Count = entry.Count,
+                Health = live and live.Health or entry.Health, MaxHealth = live and live.MaxHealth or entry.MaxHealth,
+                Distance = live and live.Distance and math.floor(live.Distance+.5),
+            }
+            if objective then
+                item.Done, item.Total = objective.Done, objective.Total
+                item.State = objective.Done >= objective.Total and "Complete" or "In progress"
+            elseif owner == "farm" and current == entry.Id and entry.WorldId == world then
+                item.State, item.InRange = "Active", inRange
+            end
+            return item
+        end
+        local items, selected = {}, nil
+        for _, id in ipairs(selector:Get()) do
+            local entry = byId[id]
+            if entry then
+                table.insert(items, data(entry))
+                if owner == "farm" and entry.Id == current and entry.WorldId == world then selected = #items end
+            end
+        end
+        farmView(items,selected)
+        local candidates, chosen = {}, nil
+        if tracked and catalog.allows(tracked) then
+            for _, objective in ipairs(goals) do
+                local k = key(tracked,objective.Name)
+                local entry = byId[k] or {Id=k, Name=objective.Name, WorldId=tracked}
+                table.insert(candidates,data(entry,objective))
+                if objective.Done < objective.Total and (not chosen or owner == "quest" and current == k) then
+                    chosen = #candidates
+                end
+            end
+        end
+        questView(candidates,chosen)
+        local caption = target and (target.Progress ~= "" and target.Progress or "Available")
+            or (#names == 0 and "Loading" or #catalog.selection() == 0 and "Select quests" or "None pending")
+        if status:Get() ~= caption then status:Set(caption) end
+        local id = target and target.Id
+        if lastQuest ~= id or lastTracked ~= tracked then pinAt, visitAt = 0, 0 end
+        lastQuest, lastTracked = id, tracked
+        if deps.Sync then deps.Sync(id, tracked) end
+        if not id or not deps.Enabled() or owner ~= "quest" then return end
+        local function valid() return deps.Enabled() and catalog.allows(id) and deps.Alive() end
+        if id ~= tracked and now >= pinAt then
+            pinAt = now + 6
+            deps.UI.pinQuest(target,valid)
+        elseif id == tracked and world and world ~= id and now >= visitAt then
+            visitAt = now + 8
+            deps.UI.visit(id,false,valid)
+        end
+    end
+    return refresh
+end
+end)()
+-- ShopWindow
+Library.AngelModules.bindShopWindow = (function()
+-- Teleport can load a shop's products without showing the shared GameShop frame.
+return function(pg, track, later)
+    local pending, owned, stopped
+    local watchers, bound = {}, setmetatable({}, {__mode = "k"})
+    local function release(hide)
+        local frame = owned
+        owned = nil
+        for _, link in ipairs(watchers) do link:Disconnect() end
+        table.clear(watchers)
+        if hide and frame and frame.Parent then frame.Visible = false end
+    end
+    local function show(frame, close)
+        owned = frame
+        local function watch(event, fn) table.insert(watchers, event:Connect(fn)) end
+        watch(close.Activated, function() release(true) end)
+        watch(frame:GetPropertyChangedSignal("Visible"), function()
+            if not frame.Visible then release(false) end
+        end)
+        for _, panel in ipairs(frame.Parent:GetChildren()) do
+            if panel ~= frame and panel:IsA("GuiObject") then
+                watch(panel:GetPropertyChangedSignal("Visible"), function()
+                    if panel.Visible then release(true) end
+                end)
+            end
+        end
+        frame.Visible = true
+    end
+    local function request(button, key)
+        local ui = pg:FindFirstChild("UI")
+        local frames = ui and ui:FindFirstChild("Frames")
+        local menu = frames and frames:FindFirstChild("Teleport")
+        local frame = frames and frames:FindFirstChild("GameShop")
+        local main = frame and frame:FindFirstChild("Main")
+        local header = main and main:FindFirstChild("Header")
+        local title = header and header:FindFirstChild("Title")
+        local close = main and main:FindFirstChild("Close")
+        if not menu or not button:IsDescendantOf(menu) or not title or not close or frame.Visible then return end
+        local token = {}
+        pending = token
+        local function check(attempt)
+            if stopped or pending ~= token or not frame:IsDescendantOf(pg) or frame.Visible then return end
+            for _, panel in ipairs(frames:GetChildren()) do
+                if panel ~= menu and panel:IsA("GuiObject") and panel.Visible then return end
+            end
+            if not menu.Visible and main.Visible and title.ContentText:gsub("%s", "") == key then
+                show(frame, close)
+            elseif attempt < 8 then
+                later(.1, function() check(attempt + 1) end)
+            end
+        end
+        later(.16, function() check(1) end)
+    end
+    local function bind(obj)
+        local key = obj.Name:match("^System_GameShop_(.+)$")
+        if not key or bound[obj] or not obj:IsA("GuiButton") then return end
+        bound[obj] = true
+        track(obj.Activated, function() request(obj, key) end)
+    end
+    track(pg.DescendantAdded, bind)
+    local ui = pg:FindFirstChild("UI")
+    local frames = ui and ui:FindFirstChild("Frames")
+    local menu = frames and frames:FindFirstChild("Teleport")
+    if menu then for _, obj in ipairs(menu:GetDescendants()) do bind(obj) end end
+    return function()
+        stopped = true
+        release(true)
+    end
+end
+end)()
+-- PotionOptions
+Library.AngelModules.createPotionOptions = (function()
+-- Timed effects and opt-in inventory use have separate controls.
+return function(deps, modes, titles, group, preset, badge, paint)
+    local cfg, runtime = deps.Config, deps.Runtime
+    local page = runtime.potionsTab
+    local setup = group(page, "left", "Potions", "flask-conical")
+    local live = group(page, "right", "Active effects", "timer")
+    local api, control, rows, inventory, errorText
+    local nextRead, lastMode, releasing, released = 0, nil, false, false
+    local selections, cards = {}, {}
+    local function allowed() return releasing or not released and deps.Alive() end
+    local function connect()
+        local ok, result = pcall(function()
+            return runtime.createPotionEffects(runtime.storage:FindFirstChild("Shared"), allowed, cfg)
+        end)
+        if ok and type(result) == "table" and type(result.read) == "function" then
+            api, errorText = result, nil
+            return true
+        end
+        errorText = tostring(result)
+        return false
+    end
+    connect()
+    control = runtime.createPotionControl({Config=cfg, Toggle=function(row, paused)
+        return api and api.toggle(row, paused) == true
+    end})
+    local stock = runtime.createPotionStock({Config=cfg, Owned=control.owned, Use=function(row, amount)
+        return not releasing and not released and deps.Alive() and api.use(row,amount)
+    end})
+    local stockBox = group(page, "right", "Inventory", "package")
+    local spend = preset.toggle(stockBox,"autoUsePotion",{
+        Name="Auto Use Potion", Default=false, Flag="AutoUsePotion",
+        Tooltip="Use the entire stack of each potion that reaches the minimum, independently of mode profiles.",
+    })
+    preset.slider(stockBox,"potionUseThreshold",{
+        Name="Minimum stack", Min=1, Max=100, Increment=1, Default=100, Flag="PotionUseThreshold",
+    })
+    stockBox:CreateLabel({Text="Uses each full stack at the minimum, even outside a mode."})
+    local stockState = badge(stockBox,"Auto Use")
+    local stockCount = badge(stockBox,"In stock")
+    local activity = badge(live, "Activity", "Dot")
+    local status = badge(live, "Control")
+    local empty = live:CreateLabel({Text="Waiting for effects"})
+    local function selected(value)
+        local result, seen = {}, {}
+        for _, name in ipairs(type(value) == "table" and value or {}) do
+            if type(name) == "string" and not seen[name] and table.find(api and api.options or {},name) then
+                seen[name] = true
+                table.insert(result,name)
+            end
+        end
+        return result
+    end
+    local master = preset.toggle(setup,"autoPotion",{
+        Name="Manage Potions", Default=true, Flag="AutoPotion",
+        Tooltip="Run the effects selected for the active mode and pause them after leaving.",
+    })
+    setup:CreateLabel({Text="Resumes existing timed effects inside each mode and pauses them outside. Auto Use activates inventory at the minimum."})
+    local profile = group(page,"left","Mode potions","flask-conical")
+    for _,row in ipairs(modes) do
+        local id, title = row[1], row[2]
+        local key = "potions_" .. id
+        if type(cfg[key]) ~= "table" then cfg[key] = {} end
+        if api then cfg[key] = selected(cfg[key]) end
+        selections[id] = profile:CreateDropdown({
+            Name=title,Options=api and api.options or {},CurrentOption=cfg[key],
+            Multi=true,AllowNone=true,Stacked=false,MaxRows=7,Flag="PotionSelected_" .. id,
+            Callback=function(value) if api then cfg[key] = selected(value) end end,
+        })
+        runtime.controls[key] = selections[id]
+    end
+    local function duration(seconds)
+        local value = math.max(0,math.floor(tonumber(seconds) or 0))
+        if value >= 3600 then return string.format("%dh %02dm",math.floor(value/3600),math.floor(value/60)%60) end
+        return string.format("%dm %02ds",math.floor(value/60),value%60)
+    end
+    local function makeCard(row)
+        local card = live:CreateStatus({Name=row.label,Value="",Style="Badge",Tone="Muted",Flash=false})
+        if card._frame and row.icon then
+            local holder = card._frame:FindFirstChildWhichIsA("Frame")
+            if holder then
+                for _, child in ipairs(holder:GetChildren()) do
+                    if child:IsA("TextLabel") then
+                        child.Position += UDim2.fromOffset(24,0)
+                        child.Size -= UDim2.fromOffset(24,0)
+                    end
+                end
+                local icon = Instance.new("ImageLabel")
+                icon.Name, icon.BackgroundTransparency = "PotionIcon", 1
+                icon.Image = type(row.icon)=="number" and "rbxassetid://" .. row.icon or tostring(row.icon)
+                icon.Size, icon.Position = UDim2.fromOffset(18,18), UDim2.new(0,0,.5,-9)
+                icon.ZIndex, icon.Parent = holder.ZIndex + 2, holder
+            end
+        end
+        return card
+    end
+    local function actualMode(now, current, opening)
+        if not cfg.autoPotion then return nil end
+        local trial, raid = runtime.trialState, runtime.raidController
+        if trial and trial.active then return "trial" end
+        if raid and raid.active then return "raid" end
+        if not titles[current] or runtime.returningFromTrial
+            or now < (runtime.manualUntil or 0) or runtime.pendingMap or now < (runtime.travelUntil or 0) then return nil end
+        if current == "star" then return opening and "star" or nil end
+        local gate, combat = runtime.modeGate, runtime.farmController
+        if gate and (not gate.ready or gate.owner ~= current) then return nil end
+        if not combat or not combat.enabled or (combat.count or 0) <= 0 then return nil end
+        if current == "boss" then
+            local boss = runtime.worldBoss
+            return cfg.boss and boss and boss.active and not boss.returning and current or nil
+        elseif current == "farm" then return cfg.farm and current or nil
+        elseif current == "quest" then return (cfg.quests or cfg.all) and current or nil
+        elseif current == "raidKey" then return runtime.raidKeys and runtime.raidKeys.active and current or nil end
+        return nil
+    end
+    local function step(now, mode)
+        if not api then return false end
+        local ok, result, stacks = pcall(api.read)
+        rows, inventory = ok and result or nil, stacks
+        if not ok then errorText = tostring(result); return false end
+        local worked, err = pcall(function()
+            stock.poll(now, inventory, false)
+            control.poll(now, mode, rows)
+            if not releasing and not released and not control.pending and now >= control.nextAt
+                and cfg.autoUsePotion and not (runtime.reconnect and runtime.reconnect.reason) then
+                if stock.poll(now, inventory, true) then control.nextAt = now + 1 end
+            end
+        end)
+        if not worked then errorText = tostring(err) end
+        if api and ok and worked then errorText = nil end
+        return ok and worked
+    end
+    local function render()
+        paint(activity,lastMode and titles[lastMode] or "Idle",lastMode and "Accent" or "Muted")
+        local caption = control.state
+        if caption == "Waiting for effects" then
+            local pick = lastMode and cfg["potions_" .. lastMode] or {}
+            for _,row in ipairs(inventory or {}) do
+                if table.find(pick,row.label) and row.seconds <= 0 then
+                    caption = cfg.autoUsePotion and ("%s · %s/%s in stock"):format(row.label,row.stock,cfg.potionUseThreshold)
+                        or ("%s · inactive · %s in stock"):format(row.label,row.stock)
+                    break
+                end
+            end
+        end
+        paint(status,errorText and "Waiting for effects" or caption,
+            errorText and "Muted" or next(control.owned) and "Success" or "Muted")
+        local total, kinds = 0, 0
+        for _,row in ipairs(inventory or {}) do
+            if row.stock > 0 then total += row.stock; kinds += 1 end
+        end
+        paint(stockState,stock.state or "Standby",cfg.autoUsePotion and "Accent" or "Muted")
+        paint(stockCount,tostring(total).." · "..kinds.." types","Muted")
+        local present = {}
+        for _, row in ipairs(rows or {}) do
+            local card = cards[row.id]
+            if not card then card=makeCard(row); cards[row.id]=card end
+            card:SetVisible(true)
+            paint(card,duration(row.seconds) .. " · " .. (row.paused and "Paused" or control.owned[row.id] and "Managed" or "Running"),
+                row.paused and "Muted" or "Success")
+            present[row.id] = true
+        end
+        for id, card in pairs(cards) do if not present[id] then card:SetVisible(false) end end
+        empty:SetVisible(next(present)==nil)
+        local message = rows == nil and "Waiting for effects" or "No timed potion effects. Existing effects appear here automatically."
+        if empty:Get() ~= message then empty:Set(message) end
+    end
+    local function poll(now, current, opening)
+        if released or releasing then return end
+        if not api and now >= nextRead then
+            nextRead = now + 3
+            if connect() then
+                for _, row in ipairs(modes) do
+                    local key, pick = "potions_" .. row[1], selections[row[1]]
+                    pick:Refresh(api.options,true,true)
+                    cfg[key] = selected(cfg[key])
+                    pick:Set(cfg[key],true)
+                end
+            end
+        end
+        lastMode = actualMode(now,current,opening)
+        step(now,lastMode)
+        local ok, err = pcall(render)
+        if not ok then errorText = tostring(err) end
+    end
+    local function stop()
+        cfg.autoPotion, cfg.autoUsePotion = false, false
+        spend:Set(false,true)
+        master:Set(false,true)
+        if not released and not releasing then poll(os.clock(),nil,false) end
+    end
+    local function release()
+        if released then return next(control.owned)==nil and control.pending==nil end
+        if not api or not next(control.owned) and not control.pending and not stock.pending then
+            released, lastMode = true, nil
+            return next(control.owned)==nil and control.pending==nil
+        end
+        releasing, lastMode = true, nil
+        local count = 0
+        for _ in pairs(control.owned) do count += 1 end
+        local deadline = os.clock() + math.min(20,math.max(10,count*.6+9))
+        local done, worker
+        worker = task.spawn(function()
+            repeat
+                step(os.clock(),nil)
+                if not next(control.owned) and not control.pending and not stock.pending then break end
+                task.wait(.15)
+            until os.clock() >= deadline
+            done = true
+        end)
+        while not done and os.clock() < deadline do task.wait(.05) end
+        if not done then pcall(task.cancel,worker) end
+        releasing, released = false, true
+        return next(control.owned)==nil and control.pending==nil
+    end
+    local function inspect()
+        local effects = {}
+        for _, row in ipairs(rows or {}) do
+            table.insert(effects,{Id=row.id,Name=row.label,Seconds=row.seconds,Paused=row.paused,Managed=control.owned[row.id]~=nil})
+        end
+        return {Enabled=cfg.autoPotion==true,Mode=lastMode,State=control.state,Error=errorText,
+            Use=cfg.autoUsePotion,Threshold=cfg.potionUseThreshold,Stock=stock.state,
+            Pending=control.pending and table.clone(control.pending),Effects=effects,Managed=table.clone(control.owned)}
+    end
+    return {poll=poll,stop=stop,inspect=inspect,release=release}
+end
+end)()
+-- TeamPassives
+Library.AngelModules.paintTeamPassives = (function()
+local function newIcon(slot)
+    local icon = Instance.new("ImageLabel")
+    icon.Name, icon.ZIndex = "TeamPassive", slot.ZIndex + 5
+    icon.BackgroundTransparency, icon.BorderSizePixel = 1, 0
+    icon.AnchorPoint, icon.Position = Vector2.new(1, 0), UDim2.new(1, -6, 0, 6)
+    icon.Size, icon.ScaleType = UDim2.fromOffset(16, 16), Enum.ScaleType.Fit
+    Instance.new("UIGradient", icon).Enabled = false
+    icon.Parent = slot
+    return icon
+end
 
+local function paint(slot, card)
+    local main = card and card:FindFirstChild("Main")
+    local traits = main and main:FindFirstChild("Traits")
+    local source = traits and traits.Visible and traits:FindFirstChild("Icon")
+    local icon = slot:FindFirstChild("TeamPassive")
+    if not source or not source:IsA("ImageLabel") or not source.Visible or source.ImageTransparency >= 1
+        or source.Image == "" or source.Image == "rbxassetid://0" then
+        if icon then icon:Destroy() end
+        return
+    end
+    icon = icon or newIcon(slot)
+    icon.Image, icon.ImageColor3, icon.ImageTransparency = source.Image, source.ImageColor3, source.ImageTransparency
+    icon.ImageRectOffset, icon.ImageRectSize = source.ImageRectOffset, source.ImageRectSize
+    local tint = icon.UIGradient
+    for _, g in ipairs(source:GetChildren()) do
+        if g:IsA("UIGradient") and g.Enabled then
+            tint.Color, tint.Transparency = g.Color, g.Transparency
+            tint.Rotation, tint.Offset, tint.Enabled = g.Rotation, g.Offset, true
+            return
+        end
+    end
+    tint.Enabled = false
+end
+
+-- Rebuilt slots can be appended out of order. A hero name may occur more than once.
+return function(roster, list)
+    local slots = {}
+    for _, child in ipairs(roster:GetChildren()) do
+        if child.Name == "Hero" and child:IsA("Frame") then table.insert(slots, child) end
+    end
+    table.sort(slots, function(a, b)
+        local p, q = a.Position, b.Position
+        if p.Y.Offset ~= q.Y.Offset then return p.Y.Offset < q.Y.Offset end
+        return p.X.Scale < q.X.Scale
+    end)
+    for i, slot in ipairs(slots) do paint(slot, list[i] and list[i].card) end
+end
+end)()
+-- ItemOptions
+Library.AngelModules.createItemOptions = (function()
+return function(deps)
+    local cfg, runtime = deps.Config, deps.Runtime
+    local keep = "Keep current"
+    local modes = {
+        { "trial", "Trial", "Drop" }, { "raid", "Raid" }, { "boss", "World Boss" },
+        { "raidKey", "Raid keys" }, { "farm", "Farm" }, { "quest", "Quests" }, { "star", "Star" },
+    }
+    local titles, controls = {}, {}
+    local restoreRequested, current, wanted
+    local function wants(preset) return cfg.teamEnabled and wanted == preset and not restoreRequested end
+    local native = runtime.createNativeTeam({
+        Config=cfg, Shared=runtime.storage:FindFirstChild("Shared"), Player=deps.PlayerGui.Parent,
+        Alive=deps.Alive, Wants=wants, CreateEquipment=runtime.createTeamEquipment,
+    })
+    local ui = runtime.createItemControls({
+        PlayerGui = deps.PlayerGui, Alive = deps.Alive, InvokeButton = runtime.invokeNativeButton,
+        CanRemoteStar = runtime.canRemoteStar, ApproachStar = runtime.approachStar,
+        Wants = wants, Native=native, Snapshot=cfg.teamOriginal,
+    })
+    local team = runtime.createTeamLoadout(ui)
+    local star = runtime.createStarOpening(ui)
+    local function group(page, side, name, icon)
+        local box = page[side == "left" and "AddLeftGroupbox" or "AddRightGroupbox"](page, {Name=name,Icon=icon})
+        if deps.Created then deps.Created(box) end
+        return box
+    end
+    local function badge(box, name, style)
+        return box:CreateStatus({ Name = name, Style = style or "Badge", Value = "—",
+            Tone = "Muted", Pulse = false, Flash = false })
+    end
+    local function paint(ctl, text, tone)
+        if ctl:Get() ~= text then ctl:Set(text) end
+        if ctl.Tone ~= tone then ctl:SetTone(tone) end
+    end
+    local preset = runtime.createUiPresets({ Config = cfg, Controls = runtime.controls })
+    local auto = group(deps.Star, "left", "Auto Star", "sparkles")
+    local starBanner = auto:CreateLabel({Text=""})
+    local banner = deps.Library.CreateStarBanner(deps.Window, starBanner._frame)
+    local worlds, worldList, worldStamp = {}, {}, nil
+    local function readWorlds()
+        local list, names = ui.starWorlds(), {}
+        for _, world in ipairs(list) do table.insert(names,world.Name) end
+        worlds = list
+        return #names > 0 and names or { "Waiting for worlds" }
+    end
+    local function selectedWorld()
+        for _, world in ipairs(worlds) do if world.Name == cfg.starWorld then return world end end
+        return nil
+    end
+    local function preferred()
+        local here = deps.World()
+        for _, world in ipairs(worlds) do
+            if world.Id == here then return world.Name end
+        end
+        return worldList[1]
+    end
+    worldList = readWorlds()
+    worldStamp = table.concat(worldList,"|")
+    local resetVisit = star.reset
+    local pick = preset.dropdown(auto,"starWorld",{
+        Name="World", Options=worldList, Default=preferred(), AllowNone=false, Flag="StarWorld",
+        Callback=function() resetVisit(); banner(selectedWorld(),false,false) end,
+    })
+    local autoSwitch = preset.toggle(auto, "autoStar", {Name="Auto Star", Flag="AutoStar", Default=false,
+        Callback=resetVisit,
+        Tooltip="Visit the selected island, approach its star and start Automatic. Resume after higher priority activities."})
+    local opening = badge(auto, "Opening", "Dot")
+    auto:CreateLabel({Text="Uses your star currency while enabled."})
+    local retry = auto:CreateButton({Name="Retry travel", Icon="rotate-ccw", Visible=false, Callback=resetVisit})
+
+    local setup = group(deps.Team, "left", "Equip Best", "user-check")
+    local enabled = preset.toggle(setup, "teamEnabled", { Name="Switch by mode", Flag="TeamEnabled", Default=false,
+        Tooltip="Save your current heroes before switching. Automatically restore them when the activity ends." })
+    local function choices()
+        local values = ui.options()
+        if #values == 0 then values = {"Power","Damage","Cash","Drop","Luck","XP"} end
+        table.insert(values, 1, keep)
+        return values
+    end
+    local options = choices()
+    local version = table.concat(options, "|")
+    for _, row in ipairs(modes) do
+        local id, title = row[1], row[2]
+        titles[id] = title
+        controls[id] = preset.dropdown(setup, "team_" .. id, {
+            Name = title, Options = options, Default = row[3] or keep, Stacked = false,
+            AllowNone = false, Flag = "TeamPreset_" .. id, MaxRows = 7,
+        })
+    end
+    local potions = runtime.createPotionOptions(deps, modes, titles, group, preset, badge, paint)
+    runtime.potions = potions
+    local live = group(deps.Team, "right", "Current team", "users")
+    local roster = live:CreateLabel({ Text = "" })
+    local modeLabel = badge(live, "Activity", "Dot")
+    local selected = badge(live, "Preset")
+    local previous = badge(live, "Original team")
+    local info = live:CreateLabel({ Text = "Your heroes return when the mode ends." })
+    local restore = live:CreateButton({ Name = "Restore team", Icon = "rotate-ccw", Visible = false,
+        Callback = function() restoreRequested = true end })
+    -- Source2 creates the slots after reading the list, including on the initial draw.
+    local pendingRoster
+    local function paintRoster()
+        if not pendingRoster then return end
+        runtime.paintTeamPassives(roster._frame, pendingRoster)
+        pendingRoster = nil
+    end
+    local style = deps.Library.CreateItemStyle({
+        Window = deps.Window, ReadRoster = function()
+            pendingRoster = ui.ReadRoster()
+            return pendingRoster
+        end,
+        Palette = {
+            trial={"Trial","A789FF"}, raid={"Auto Raid","FF927C"}, boss={"World Boss","FFCD6E"},
+            raidKey={"Farm keys","61DEC8"}, farm={"Target","7DB7FF"}, quest={"Quests","87DD95"}, star={"Auto Star","FF96CA"},
+        },
+    }, controls, roster._frame)
+    paintRoster()
+    local function updateCatalog()
+        local names = readWorlds()
+        local key = table.concat(names,"|")
+        if not pick.Open and key ~= worldStamp then
+            worldList, worldStamp = names, key
+            pick:Refresh(names,true,true)
+            if not selectedWorld() and not cfg.autoStar then pick:Set(preferred()) end
+        end
+        local latest = choices()
+        local stamp = table.concat(latest, "|")
+        if version == stamp then return end
+        for _, control in pairs(controls) do if control.Open then return end end
+        for id, control in pairs(controls) do
+            control:Refresh(latest, true, true)
+            if not table.find(latest, cfg["team_" .. id]) then control:Set(keep) end
+        end
+        version = stamp
+    end
+    local nextCatalog, remoteStar = 0, false
+    local function poll(now)
+        if now >= nextCatalog then
+            nextCatalog = now + 3
+            remoteStar = runtime.canRemoteStar and runtime.canRemoteStar() == true
+            updateCatalog()
+        end
+        local world = selectedWorld()
+        local here = deps.World()
+        local interrupted = runtime.trialState.active or runtime.raidController.active or runtime.returningFromTrial
+        runtime.starAvailable = star.available(now, world and world.Id, here, interrupted, remoteStar)
+        runtime.starBackground = cfg.autoStar and remoteStar and ui.opening()
+        runtime.starRemotePending = cfg.autoStar and remoteStar and star.started and star.active and not star.confirmed
+        current = deps.Mode()
+        local near = world ~= nil and (world.Id == here or remoteStar) and ui.nearStar()
+        local function permitted()
+            local gate = runtime.modeGate.poll(os.clock())
+            return gate.ready and (gate.owner == "star" or remoteStar and
+                (gate.owner == "farm" or gate.owner == "quest" or gate.owner == "boss"))
+        end
+        local function valid()
+            return deps.Alive() and cfg.autoStar and world and cfg.starWorld == world.Name
+                and deps.World() == here and permitted()
+        end
+        potions.poll(now, current, ui.opening() and not runtime.starBackground)
+        local title = titles[current]
+        wanted = cfg.teamEnabled and title and cfg["team_" .. current] or nil
+        if restoreRequested then
+            team.restore(now)
+            restoreRequested = false
+        else
+            team.poll(now, title, wanted)
+        end
+        local ready = not team.restoring and (not wanted or wanted == keep or team.state == "Current team"
+            or team.state == tostring(title) .. " · " .. tostring(wanted))
+        local starState = star.route(now, cfg.autoStar, permitted(), here, ready, valid)
+        retry:SetVisible(cfg.autoStar and star.visits >= 3 and not near)
+        paint(opening, starState, star.confirmed and "Success" or cfg.autoStar and "Accent" or "Muted")
+        banner(world,near,star.confirmed and world ~= nil and (world.Id == here or remoteStar))
+        style(current, near, star.confirmed)
+        paintRoster()
+        paint(modeLabel, title or "Idle", title and "Accent" or "Muted")
+        paint(selected, wanted or keep, wanted and wanted ~= keep and "Accent" or "Muted")
+        paint(previous, team.hasSnapshot and "Saved" or "Unchanged", team.hasSnapshot and "Success" or "Muted")
+        local message = team.state
+        if message == "Current team" then message = "Your heroes return when the mode ends."
+        elseif message == "Restore failed · Retry manually" then message = "Check your heroes and retry Restore team."
+        elseif team.hasSnapshot and ready then message = "Your original heroes will return automatically." end
+        if info:Get() ~= message then info:Set(message) end
+        restore:SetVisible(team.hasSnapshot)
+    end
+    local function stop()
+        potions.stop()
+        cfg.autoStar, cfg.teamEnabled = false, false
+        autoSwitch:Set(false, true)
+        enabled:Set(false, true)
+        restoreRequested = team.hasSnapshot
+    end
+    return { poll = poll, stop = stop, team = team, star = star, ui = ui }
+end
+end)()
+-- ClientInterface
+Library.AngelModules.createClientInterface = (function()
+-- Game data and actions are supplied by the caller.
+return function(context)
+    local Enemy = context.Enemy
+    local Runtime = context.Runtime
+    local runtime = context.runtime
+    local cfg = context.cfg
+    local pg = context.pg
+    local window = context.window
+    local Library = context.Library
+    local savedPicks = context.savedPicks
+    local entries = context.entries
+    local currentWorld = context.currentWorld
+    local worldNames = context.worldNames
+    local readCatalog = context.readCatalog
+    local setFilter = context.setFilter
+    local mode = context.mode
+    local shortcut = context.shortcut
+    local addTrialOptions = context.addTrialOptions
+    local bossDestination = context.bossDestination
+    local note = context.note
+    local maps = context.maps
+    local showOnMap = context.showOnMap
+    local track = context.track
+    local bossMessage = context.bossMessage
+    local Session = context.Session
+    local trial = context.trial
+    local shadows = context.shadows
+    local rebuild = context.rebuild
+    local syncDefinitions = context.syncDefinitions
+    local readMaps = context.readMaps
+    local updateReport = context.updateReport
+    local farm, targets, quests, modeTab, starPage, teamPage, misc, bossTab = Runtime.organizeTabs()
+    local function toggle(group, name, key, cb)
+        return group:CreateToggle({
+            Name = name, Flag = key, CurrentValue = cfg[key],
+            Callback = cb or function(value) cfg[key] = value end,
+        })
+    end
+    local farmCtl = targets:AddLeftGroupbox({ Name = "Farm", Icon = "swords" })
+    runtime.enemyTab, runtime.enemyPage = farm, targets
+    local farmToggle = toggle(farmCtl, "Auto Farm", "farm", function(v) mode("farm", v) end)
+    runtime.controls.farm = farmToggle
+    local selection = farmCtl:CreateEnemySelector({
+        Name = "Enemies", Flag = "FarmEnemies", Default = savedPicks, Enemies = entries(), EmptyLabel = "Select",
+        WorldPages = true, RememberPage = true, ShowPriority = true, CompactRoster = true,
+        CurrentWorld = currentWorld, Worlds = worldNames,
+        OnOpen = function(ctl)
+            readCatalog()
+            ctl:Refresh(entries())
+        end,
+        Callback = function(values) setFilter(values) end,
+    })
+    runtime.selector = selection
+    if #savedPicks > 0 then setFilter(selection:Get()) end
+    local qCtl = quests:AddLeftGroupbox({ Name = "Quests", Icon = "scroll-text" })
+    local qToggle, allToggle
+    allToggle = toggle(qCtl, "Auto Quests", "all", function(v)
+        if v then
+            qToggle:Set(false, true)
+            cfg.quests = false
+            runtime.questZone = nil
+        end
+        mode("all", v)
+    end)
+    qToggle = toggle(qCtl, "One Quest", "quests", function(v)
+        if v then
+            allToggle:Set(false, true)
+            cfg.all = false
+            runtime.questZone = runtime.zone
+        end
+        mode("quests", v)
+    end)
+    shortcut(qCtl, "Quests", "scroll", "Quests")
+    qCtl:CreateButton({
+        Name = "Maps", Icon = "map-pin",
+        Callback = function() farm:SelectSubTab(targets) end,
+    })
+    local trialToggle, refreshTrial = addTrialOptions(modeTab)
+    local refreshTrialExit = Runtime.addTrialExitOptions(modeTab)
+    local refreshRaid = Runtime.addRaidOptions(runtime.raidTab)
+    local refreshGame = Runtime.addGameOptions(misc)
+    local refreshPriority = Runtime.addPriorityOptions(runtime.priorityTab)
+    local bossBox = bossTab:AddLeftGroupbox({ Name = "World Boss", Icon = "crown" })
+    local bossNow = bossTab:AddRightGroupbox({ Name = "Target", Icon = "crosshair" })
+    local bossToggle = toggle(bossBox, "Auto Boss", "boss", function(v)
+        runtime.bossGuide, runtime.shownBoss = nil, nil
+        mode("boss", v)
+    end)
+    bossBox:CreateButton({
+        Name = "Show in Worlds  ↗", Icon = "map-pin",
+        Callback = function()
+            local id = bossDestination(os.clock())
+            if not id then
+                note("No active boss.")
+                return
+            end
+            if id == maps.here then
+                note("Already here.")
+                return
+            end
+            local item = maps.byId[id]
+            if not item or item.status ~= "Open" then
+                note("Map unavailable.")
+                return
+            end
+            local previous = maps.chosen
+            maps.chosen = id
+            showOnMap()
+            maps.chosen = previous
+        end,
+    })
+    bossBox:CreateLabel({ Text = "Use Teleport in Worlds." })
+    runtime.controls.boss = bossToggle
+    local refreshBossSelection = Runtime.addWorldBossOptions(bossBox)
+    local bossState = bossNow:CreateLabel({ Text = "No active target" })
+    track(game:GetService("TextChatService").MessageReceived, function(message) bossMessage(message, os.clock()) end)
+    cfg.star = false
+    runtime.items = Runtime.createItemOptions({
+        Runtime = Runtime, Config = cfg, PlayerGui = pg, Window = window, Library = Library,
+        Star = starPage, Team = teamPage,
+        World = function() return not maps.inTransit and Runtime.loadedWorld() or nil end,
+        Alive = function() return not runtime.done and Session.current() and not window._destroyed end,
+        Mode = function()
+            local gate = runtime.modeGate.poll(os.clock())
+            if not gate.ready then return nil end
+            if trial.active then return "trial" end
+            if runtime.raidController.active then return "raid" end
+            if gate.owner == "trial" or gate.owner == "raidEntry" then return nil end
+            return gate.owner
+        end,
+    })
+    local refreshFarmView = Runtime.createFarmView({
+        Enemy=Enemy, Runtime=Runtime, Config=cfg, Window=window, Selector=selection, PlayerGui=pg, Library=Library,
+        Targets=targets, Quests=quests, Group=qCtl, UI=runtime.items.ui,
+        Enabled=function() return (cfg.all or cfg.quests) and Runtime.canRun("quest") end,
+        Alive=function() return not runtime.done and Session.current() end,
+        Sync=function(id) runtime.questPending = id ~= nil end,
+        Read=function()
+            local f = runtime.farmController
+            return runtime.modeGate.owner, maps.here, f.targetId, f.count, runtime.previewRows
+        end,
+    })
+    Runtime.addWorker("items", function(now)
+        if runtime.items.busy then return end
+        runtime.items.busy = true
+        Session.spawn(function()
+            local ok, err = pcall(function() runtime.items.poll(now); refreshFarmView(now) end)
+            runtime.items.busy = false
+            if not ok and err ~= runtime.items.lastError then
+                runtime.items.lastError = err
+                warn("Angel Hub · Items", err)
+            end
+        end)
+    end, 0.3, 0.45)
+    local perf = misc:AddLeftGroupbox({ Name = "Display", Icon = "monitor" })
+    toggle(perf, "No shadows", "shadows", shadows)
+    local sync = misc:AddRightGroupbox({ Name = "Sync", Icon = "refresh-cw" })
+    local info = sync:CreateLabel({ Text = "Syncing…" })
+    sync:CreateButton({
+        Name = "Refresh", Icon = "refresh-cw",
+        Callback = function()
+            runtime.selectorKey = nil
+            rebuild()
+            syncDefinitions()
+            readMaps()
+            updateReport()
+            readCatalog()
+            selection:SetFilter("", "All")
+        end,
+    })
+    return {
+        farm=farm, farmToggle=farmToggle, allToggle=allToggle, qToggle=qToggle, trialToggle=trialToggle,
+        bossToggle=bossToggle, selection=selection, refreshTrial=refreshTrial, refreshTrialExit=refreshTrialExit,
+        refreshRaid=refreshRaid, refreshGame=refreshGame, refreshPriority=refreshPriority,
+        refreshBossSelection=refreshBossSelection, bossState=bossState, info=info,
+    }
+end
+end)()
+-- ClientStyle
+Library.AngelModules.styleClientInterface = (function()
+return function(window, Library, Runtime)
+    local runtime = Runtime
+    -- Theme-aware presets apply to existing controls and future selector cards.
+    for role, strength in pairs({Metric=.08,Graph=.065,Active=.08,Stripe=.07,Rarity=.065,Selection=.085,Chip=.055,Icon=.055}) do
+        local preset = Library.AngelLights and Library.AngelLights[role]
+        if preset then preset[3] = strength end
+    end
+    local styled, styleError = pcall(window.ApplyAngelStyle, window)
+    if not styled then warn("[Angel Hub] Interface", styleError) end
+    runtime.stopResizeGrip = Runtime.createResizeGrip(window)
+    runtime.stopMotion = Runtime.stabilizeMotion(window)
+    if type(Library.AngelLight) == "function" then
+        runtime.stopControlGlow = Runtime.createControlGlow(window, Library)
+        runtime.stopAccentControls = Runtime.styleAccentControls(window, Library)
+    end
+end
+end)()
+-- ResizeGrip
+Library.AngelModules.createResizeGrip = (function()
+-- Match the resize decoration to the window without changing its input target.
+return function(window, types)
+    local root, grip = window.Root, window._grip
+    local body = window.Body or root
+    local source = body and body:FindFirstChildOfClass("UICorner")
+        or root and root:FindFirstChildOfClass("UICorner")
+    local arc, radius, outline
+    for _, child in ipairs(grip and grip:GetChildren() or {}) do
+        if child:IsA("Frame") and child.BackgroundTransparency == 1 then
+            local c, s = child:FindFirstChildOfClass("UICorner"), child:FindFirstChildOfClass("UIStroke")
+            if c and s then arc, radius, outline = child, c, s; break end
+        end
+    end
+    if not root or not grip or not source or not arc then return function() end end
+    local dimensions, scalar, vector, enums = UDim2, UDim, Vector2, Enum
+    if types then dimensions, scalar, vector, enums = types.UDim2, types.UDim, types.Vector2, types.Enum end
+    local active, connections = true, {}
+    local function align()
+        if not active or not root.Parent or not grip.Parent or not arc.Parent then return end
+        local scale = window.Scale and window.Scale.Scale or 1
+        if type(scale) ~= "number" or scale ~= scale or scale <= 0 then return end
+        local size = math.min(body.AbsoluteSize.X, body.AbsoluteSize.Y) / scale
+        if size <= 0 then return end
+        local r = math.clamp(source.CornerRadius.Offset + source.CornerRadius.Scale * size, 0, size / 2)
+        local x = (root.AbsolutePosition.X + root.AbsoluteSize.X - grip.AbsolutePosition.X) / scale
+        local y = (root.AbsolutePosition.Y + root.AbsoluteSize.Y - grip.AbsolutePosition.Y) / scale
+        arc.AnchorPoint = vector.new(1, 1)
+        arc.Position = dimensions.fromOffset(x, y)
+        arc.Size = dimensions.fromOffset(2 * r + 4, 2 * r + 4)
+        radius.CornerRadius = scalar.new(0, r)
+        pcall(function()
+            outline.ApplyStrokeMode = enums.ApplyStrokeMode.Border
+            outline.BorderStrokePosition = enums.BorderStrokePosition.Inner
+        end)
+    end
+    local function watch(object, property)
+        if object then table.insert(connections, object:GetPropertyChangedSignal(property):Connect(align)) end
+    end
+    watch(source, "CornerRadius")
+    watch(root, "AbsolutePosition")
+    watch(root, "AbsoluteSize")
+    watch(body, "AbsoluteSize")
+    watch(grip, "AbsolutePosition")
+    watch(grip, "AbsoluteSize")
+    watch(window.Scale, "Scale")
+    align()
+    return function()
+        if not active then return end
+        active = false
+        for _, connection in ipairs(connections) do connection:Disconnect() end
+    end
+end
+end)()
+-- ControlGlow
+Library.AngelModules.createControlGlow = (function()
+-- Follow active controls and the populated portion of performance charts.
+return function(window, library, types)
+    local dimensions = types and types.UDim2 or UDim2
+    local make = types and types.New or Instance.new
+    local defer = types and types.Defer or task.defer
+    local active, scheduled, links, hosts, restores = true, false, {}, {}, {}
+    local seen = setmetatable({}, {__mode="k"})
+    local graphs = setmetatable({}, {__mode="k"})
+    local function watch(object, property, callback)
+        table.insert(links,object:GetPropertyChangedSignal(property):Connect(callback))
+    end
+    local function colored(value)
+        local _, saturation, brightness = value:ToHSV()
+        return saturation > .06 and brightness > .05
+    end
+    local function attach(frame, source, target, property, enabled)
+        if seen[source] then return end
+        seen[source] = true
+        local host, light
+        local function sync()
+            if not active or not source.Parent or not target.Parent then return end
+            local on = enabled() and source.Visible and target.Visible and colored(source[property])
+            if on and not host then
+                host = make("Frame")
+                host.Name, host.BackgroundTransparency, host.Active, host.Selectable = "SoftControlGlow", 1, false, false
+                host.Size, host.ZIndex, host.Parent = dimensions.fromOffset(0,0), 0, frame
+                light = library.AngelLight(host,"Icon",source,property,dimensions.fromOffset(0,0))
+                light.ImageTransparency = .975
+                table.insert(hosts,host)
+            end
+            if not host then return end
+            host.Visible = on
+            local scale = math.max(.01,window.Scale and window.Scale.Scale or 1)
+            local width, height = target.AbsoluteSize.X / scale, target.AbsoluteSize.Y / scale
+            host.Position = dimensions.fromOffset((target.AbsolutePosition.X-frame.AbsolutePosition.X)/scale+width/2,
+                (target.AbsolutePosition.Y-frame.AbsolutePosition.Y)/scale+height/2)
+            light.Size = dimensions.fromOffset(width+14,height+12)
+        end
+        watch(source,property,sync)
+        watch(source,"Visible",sync)
+        watch(target,"AbsolutePosition",sync)
+        watch(target,"AbsoluteSize",sync)
+        watch(frame,"AbsolutePosition",sync)
+        if property == "TextColor3" then watch(source,"Text",sync) end
+        if window.Scale then watch(window.Scale,"Scale",sync) end
+        sync()
+        return sync
+    end
+    local function graphLights()
+        local list = window.Home and window.Home.List
+        local stats = list and list:FindFirstChild("LiveStats",true)
+        for _, cell in ipairs(stats and stats:GetChildren() or {}) do
+            local glow = cell:FindFirstChild("Aura_Graph")
+            if glow and glow:IsA("ImageLabel") and not graphs[glow] then
+                local columns
+                for _, track in ipairs(cell:GetChildren()) do
+                    if track:IsA("Frame") then
+                        for _, child in ipairs(track:GetChildren()) do
+                            if child:IsA("Frame") and child:FindFirstChildOfClass("UIListLayout") then columns = child; break end
+                        end
+                    end
+                end
+                if columns then
+                    graphs[glow] = true
+                    local original, count, states = glow.Visible, 0, {}
+                    local alpha, pos, size = glow.ImageTransparency, glow.Position, glow.Size
+                    local total = 0
+                    for _, bar in ipairs(columns:GetChildren()) do
+                        if bar:IsA("Frame") and bar.LayoutOrder > 0 then total += 1 end
+                    end
+                    glow.Visible = false
+                    for _, bar in ipairs(columns:GetChildren()) do
+                        if bar:IsA("Frame") and bar.LayoutOrder > 0 then
+                            local function sync()
+                                if not active or not glow.Parent then return end
+                                local shown = bar.Visible and bar.AbsoluteSize.Y >= 1 and bar.BackgroundTransparency < .99
+                                if shown ~= (states[bar] == true) then
+                                    states[bar] = shown
+                                    count += shown and 1 or -1
+                                    local ratio = count / total
+                                    glow.Visible = original and count >= 2 and ratio >= .15
+                                    if glow.Visible and pos and size then
+                                        glow.ImageTransparency = 1 - math.min(.065,1-alpha) * ratio
+                                        glow.Size = dimensions.new(size.X.Scale*ratio,0,0,size.Y.Offset)
+                                        glow.Position = dimensions.new(1-ratio*.5,0,pos.Y.Scale,pos.Y.Offset)
+                                    end
+                                end
+                            end
+                            watch(bar,"AbsoluteSize",sync)
+                            watch(bar,"BackgroundTransparency",sync)
+                            watch(bar,"Visible",sync)
+                            sync()
+                        end
+                    end
+                    table.insert(restores,function()
+                        if glow.Parent then
+                            glow.Visible, glow.ImageTransparency = original, alpha
+                            if pos then glow.Position, glow.Size = pos, size end
+                        end
+                    end)
+                end
+            end
+        end
+    end
+    local function scan()
+        if not active then return end
+        graphLights()
+        for control in pairs(window._elements or {}) do
+            local frame = control._frame
+            if not control._destroyed and frame and frame.Parent then
+                if control._type == "Toggle" then
+                    for _, pill in ipairs(frame:GetChildren()) do
+                        if pill:IsA("Frame") and pill.AnchorPoint.X == 1 and pill.AnchorPoint.Y == .5
+                            and pill.Size.Y.Offset >= 18 and pill.Size.Y.Offset <= 26 and pill:FindFirstChildOfClass("UICorner") then
+                            local sync = attach(frame,pill,pill,"BackgroundColor3",function() return control:Get() == true end)
+                            if sync then
+                                local original = control.Set
+                                local function set(self,...)
+                                    local result = table.pack(original(self,...))
+                                    sync()
+                                    return table.unpack(result,1,result.n)
+                                end
+                                control.Set = set
+                                table.insert(restores,function() if control.Set == set then control.Set = original end end)
+                            end
+                        end
+                    end
+                elseif control._type == "Slider" or control._type == "Status" then
+                    for _, label in ipairs(frame:GetDescendants()) do
+                        local chip = label.Parent
+                        if label:IsA("TextLabel") and chip ~= frame and chip and chip:IsA("Frame")
+                            and chip:FindFirstChildOfClass("UICorner") then
+                            attach(frame,label,chip,"TextColor3",function()
+                                return label.Text:gsub("<[^>]*>",""):match("^%s*%d+%.?%d*%%%s*$") ~= nil
+                            end)
+                        end
+                    end
+                end
+            end
+        end
+    end
+    -- Team indicators, active tab marks and colored status dots. Never add an
+    -- extra layout item to a list, a chart or an inventory grid.
+    if window.Body then
+        for _, mark in ipairs(window.Body:GetDescendants()) do
+            if not mark:IsA("Frame") or mark.LayoutOrder ~= 0 then continue end
+            local x, y = mark.Size.X, mark.Size.Y
+            if x.Scale ~= 0 or y.Scale ~= 0 or x.Offset < 2 or x.Offset > 9 or y.Offset < 6 or y.Offset > 20 then continue end
+            local parent = mark.Parent
+            if not parent:IsA("GuiObject") or parent:FindFirstChildWhichIsA("UIGridStyleLayout") then continue end
+            if mark.Name == "ModeActive" or window._indicatorPill and mark.BackgroundColor3 == window._indicatorPill.BackgroundColor3 then
+                local sync = attach(parent,mark,mark,"BackgroundColor3",function() return mark.BackgroundTransparency < .65 end)
+                if sync then watch(mark,"BackgroundTransparency",sync) end
+            end
+        end
+    end
+    table.insert(links,window.Gui.DescendantAdded:Connect(function()
+        if scheduled or not active then return end
+        scheduled = true
+        defer(function() scheduled = false; scan() end)
+    end))
+    scan()
+    return function()
+        if not active then return end
+        active = false
+        for _, link in ipairs(links) do link:Disconnect() end
+        for _, restore in ipairs(restores) do restore() end
+        for _, host in ipairs(hosts) do host:Destroy() end
+    end
+end
+end)()
+-- StableMotion
+Library.AngelModules.stabilizeMotion = (function()
+-- FlowUI owns the pixel-aligned clipping frame; do not rewrite tweened bounds.
+return function(window, _dimensions)
+    local mask, root = window._fader, window.Root
+    local progress = mask and mask:FindFirstChild("Expansion")
+    if not progress or not window._angelAperture then return function() end end
+    local clip = window._angelMotionClip or mask
+    local times = window._angelMotionTimes
+    local oldOpen, oldClose = times and times.Open, times and times.Close
+    if times then times.Open, times.Close = .34, .19 end
+    local ornaments = {}
+    for _, child in ipairs(root:GetChildren()) do
+        if child.Name == "OuterLight" or child.Name == "FocusLight" or child == window._grip then
+            table.insert(ornaments, child)
+        end
+    end
+    local function revealing()
+        return not window._destroyed and mask.Visible and window.Body.Parent == clip
+            and clip.AnchorPoint.X == .5 and clip.AnchorPoint.Y == .5
+    end
+    local hidden = {}
+    local function update()
+        if revealing() then
+            for _, child in ipairs(ornaments) do
+                if child.Visible then hidden[child] = true; child.Visible = false end
+            end
+        else
+            for child in pairs(hidden) do if child.Parent then child.Visible = true end end
+            table.clear(hidden)
+        end
+    end
+    local onToggle = mask:GetPropertyChangedSignal("Visible"):Connect(update)
+    update()
+    return function()
+        onToggle:Disconnect()
+        if times then times.Open, times.Close = oldOpen, oldClose end
+        for child in pairs(hidden) do if child.Parent then child.Visible = true end end
+    end
+end
+end)()
+-- AccentControls
+Library.AngelModules.styleAccentControls = (function()
+-- Active pill edges and small slider lights follow visual changes only.
+return function(window, library, types)
+    local dim, make = types and types.UDim2 or UDim2, types and types.New or Instance.new
+    local enum, defer = types and types.Enum or Enum, types and types.Defer or task.defer
+    local links, restores, hosts, seen = {}, {}, {}, setmetatable({}, {__mode="k"})
+    local active, queued = true, false
+    local function watch(object, property, callback)
+        table.insert(links, object:GetPropertyChangedSignal(property):Connect(callback))
+    end
+    local function remember(object, values)
+        local old = {}
+        for key, value in pairs(values) do
+            pcall(function() old[key] = object[key]; object[key] = value end)
+        end
+        table.insert(restores, function()
+            if object.Parent then for key, value in pairs(old) do pcall(function() object[key] = value end) end end
+        end)
+    end
+    local function hideHalos(parent)
+        for _, child in ipairs(parent:GetChildren()) do
+            if child:IsA("ImageLabel") and child.ZIndex <= 2 and child.BackgroundTransparency == 1 then
+                remember(child, {Visible=false})
+                watch(child, "Visible", function() if active and child.Visible then child.Visible = false end end)
+            end
+        end
+    end
+    local function pillStyle(control, pill)
+        local border = pill:FindFirstChildOfClass("UIStroke")
+        local original = border and border.Enabled
+        if border then
+            local values = {Thickness=1}
+            if enum and enum.LineJoinMode then values.LineJoinMode = enum.LineJoinMode.Round end
+            if enum and enum.BorderStrokePosition then values.BorderStrokePosition = enum.BorderStrokePosition.Inner end
+            remember(border, values)
+            table.insert(restores, function() if border.Parent then border.Enabled = original end end)
+        end
+        local function state()
+            if active and border and border.Parent then border.Enabled = original and control:Get() ~= true end
+        end
+        watch(pill, "BackgroundColor3", state)
+        hideHalos(pill)
+        for _, knob in ipairs(pill:GetChildren()) do
+            if knob:IsA("Frame") and knob.AnchorPoint.Y == .5 and knob:FindFirstChildOfClass("UICorner") then
+                local adjusting = false
+                local function contain()
+                    if not active or adjusting or not knob.Parent then return end
+                    local scale = math.max(.01, window.Scale and window.Scale.Scale or 1)
+                    local width = pill.Size.X.Scale == 0 and pill.Size.X.Offset or pill.AbsoluteSize.X / scale
+                    if width <= 0 then state(); return end
+                    local size = knob.Size.X.Scale * width + knob.Size.X.Offset
+                    local x = knob.Position.X.Scale * width + knob.Position.X.Offset
+                    local left = math.clamp(x, 2, math.max(2, width - size - 2))
+                    if math.abs(left - x) > .001 then
+                        adjusting = true
+                        knob.Position = dim.new(0,left,knob.Position.Y.Scale,knob.Position.Y.Offset)
+                        adjusting = false
+                    end
+                    state()
+                end
+                watch(knob,"Position",contain)
+                watch(knob,"Size",contain)
+                watch(pill,"AbsoluteSize",contain)
+                if window.Scale then watch(window.Scale,"Scale",contain) end
+                contain()
+            end
+        end
+        state()
+    end
+    local function light(frame, source, target, name, strength, extraWidth, extraHeight)
+        local host = make("Frame")
+        host.Name, host.BackgroundTransparency, host.Active, host.Selectable = name, 1, false, false
+        host.Size, host.ZIndex, host.Parent = dim.fromOffset(0,0), 0, frame
+        local glow = library.AngelLight(host,"Icon",source,"BackgroundColor3",dim.fromOffset(0,0))
+        glow.ImageTransparency = strength
+        table.insert(hosts,host)
+        local function sync()
+            if not active or not target.Parent then return end
+            local scale = math.max(.01,window.Scale and window.Scale.Scale or 1)
+            local width, height = target.AbsoluteSize.X / scale, target.AbsoluteSize.Y / scale
+            host.Visible = target.Visible and width > .1 and height > .1
+            host.Position = dim.fromOffset((target.AbsolutePosition.X-frame.AbsolutePosition.X)/scale+width/2,
+                (target.AbsolutePosition.Y-frame.AbsolutePosition.Y)/scale+height/2)
+            glow.Size = dim.fromOffset(width+extraWidth,height+extraHeight)
+        end
+        for _, key in ipairs({"AbsolutePosition","AbsoluteSize","Visible"}) do watch(target,key,sync) end
+        watch(frame,"AbsolutePosition",sync)
+        if window.Scale then watch(window.Scale,"Scale",sync) end
+        sync()
+    end
+    local function slider(frame)
+        for _, track in ipairs(frame:GetChildren()) do
+            if not track:IsA("Frame") or track.Size.Y.Offset < 3 or track.Size.Y.Offset > 36 then continue end
+            local fill, knob
+            for _, child in ipairs(track:GetChildren()) do
+                if child:IsA("Frame") then
+                    if child.Size.Y.Scale == 1 then fill = child
+                    elseif child.AnchorPoint.X == .5 and child.AnchorPoint.Y == .5 then knob = child end
+                end
+            end
+            if fill and knob then
+                hideHalos(track)
+                light(frame,fill,fill,"AccentFillGlow",.975,12,12)
+                light(frame,knob,knob,"AccentKnobGlow",.97,6,6)
+                return
+            end
+        end
+    end
+    local function scan()
+        if not active then return end
+        for control in pairs(window._elements or {}) do
+            local frame = control._frame
+            if seen[control] or control._destroyed or not frame or not frame.Parent then continue end
+            if control._type == "Toggle" then
+                seen[control] = true
+                for _, pill in ipairs(frame:GetChildren()) do
+                    if pill:IsA("Frame") and pill.AnchorPoint.X == 1 and pill.AnchorPoint.Y == .5
+                        and pill:FindFirstChildOfClass("UICorner") then pillStyle(control,pill) end
+                end
+            elseif control._type == "Slider" then
+                seen[control] = true
+                slider(frame)
+            end
+        end
+    end
+    table.insert(links,window.Gui.DescendantAdded:Connect(function()
+        if queued or not active then return end
+        queued = true
+        defer(function() queued = false; scan() end)
+    end))
+    scan()
+    return function()
+        if not active then return end
+        active = false
+        for _, link in ipairs(links) do link:Disconnect() end
+        for _, restore in ipairs(restores) do restore() end
+        for _, host in ipairs(hosts) do host:Destroy() end
+    end
+end
+end)()
+Library.AngelViews = {}
+function Library.AngelViews.navigation(context)
+local Runtime = context.Runtime
+local runtime = context.runtime
+local window = context.window
+local Session = context.Session
+local updateReport = context.updateReport
+-- app/Tabs
+function Runtime.organizeTabs()
+    local farm = window:CreateTab({ Name = "Farm", Icon = "swords" })
+    local target = farm:CreateSubTab({ Name = "Targets", Icon = "crosshair" })
+    local quests = farm:CreateSubTab({ Name = "Quests", Icon = "scroll-text" })
+    runtime.priorityTab = window:CreateTab({ Name = "Priority", Icon = "list-ordered" })
+    local gamemodes = window:CreateTab({ Name = "Gamemodes", Icon = "gamepad-2" })
+    runtime.gamemodesTab = gamemodes
+    local modeTab = gamemodes:CreateSubTab({ Name = "Trial", Icon = "timer" })
+    runtime.raidTab = gamemodes:CreateSubTab({ Name = "Raid", Icon = "swords" })
+    runtime.raidKeyTab = runtime.raidTab
+    local bossTab = gamemodes:CreateSubTab({ Name = "Boss", Icon = "crown" })
+    local items = window:CreateTab({ Name = "Items", Icon = "backpack" })
+    local star = items:CreateSubTab({ Name = "Star", Icon = "star" })
+    local team = items:CreateSubTab({ Name = "Team", Icon = "users" })
+    runtime.potionsTab = items:CreateSubTab({ Name = "Potions", Icon = "flask-conical" })
+    local settings = window:CreateSettingsTab()
+    -- Source2 calls the single-platform setting Mobile. Keep this hub's saved PC labels.
+    local button = Library.Flags.SettingsToggleButton
+    if button and button._window == window then
+        local set = button.Set
+        function window:_toggleButtonAllowed() return self._toggleEnabled and self._togglePlatform == "Both" end
+        function button:Get() return window._togglePlatform == "Both" and "PC & Mobile" or "PC" end
+        function button:Set(value, silent, ...)
+            if value == "Mobile" then value = "PC" elseif value == "Mobile & PC" then value = "PC & Mobile" end
+            if silent and self.Value == value then return end
+            return set(self, value, silent, ...)
+        end
+        button:Refresh({"PC", "PC & Mobile"}, false, true)
+        button:Set(button:Get(), true)
+        window:_refreshToggleButton()
+    end
+    local misc = settings:CreateSubTab({ Name = "Game", Icon = "gamepad-2" })
+    runtime.openGameSettings = function()
+        window:Toggle(true)
+        window:SelectTab(settings)
+        settings:SelectSubTab(misc)
+    end
+    return farm, target, quests, modeTab, star, team, misc, bossTab
+end
+local function note(text) window:Notify({ Title = "Angel Hub", Content = text, Duration = 3 }) end
+local function flash(obj)
+    if runtime.dismiss then runtime.dismiss() end
+    local stroke = Instance.new("UIStroke")
+    stroke.Color = Library.Theme.Accent
+    stroke.Thickness = 3
+    stroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+    stroke.Parent = obj
+    local function dismiss()
+        if runtime.dismiss == dismiss then runtime.dismiss = nil end
+        stroke:Destroy()
+    end
+    runtime.dismiss = dismiss
+    Session.delay(6, dismiss)
+end
+local function focus(key)
+    updateReport()
+    local label = runtime.buttons[key]
+    if not label or not label.Parent then
+        note("Show the game HUD first.")
+        return false
+    end
+    local obj = label:IsA("GuiButton") and label or label:FindFirstAncestorWhichIsA("GuiButton") or label
+    flash(obj)
+    window:Toggle(false)
+    return true
+end
+local function shortcut(group, name, icon, key)
+    group:CreateButton({
+        Name = name .. "  ↗", Icon = icon,
+        Callback = function() focus(key) end,
+    })
+end
+return {note=note,flash=flash,focus=focus,shortcut=shortcut}
+end
+function Library.AngelViews.trial(context)
+local Runtime = context.Runtime
+local runtime = context.runtime
+local cfg = context.cfg
+local window = context.window
+local trial = context.trial
+local mode = context.mode
+local pollTrial = context.pollTrial
+local flash = context.flash
+local showAuto = context.showAuto
+local trialExit = context.trialExit
+local levelSelected = context.levelSelected
+local cancelMove = context.cancelMove
+local trialAuto = context.trialAuto
+local trialStatus = context.trialStatus
+local updateText = context.updateText
+-- app/TrialOptions
+local function addTrialOptions(modeTab)
+    local start = modeTab:AddLeftGroupbox({ Name = "Trial", Icon = "timer" })
+    local run = modeTab:AddRightGroupbox({ Name = "Run", Icon = "flag" })
+    local trialToggle = start:CreateToggle({
+        Name = "Auto Trial", CurrentValue = cfg.trial,
+        Tooltip = "Join the next Trial and teleport to the largest enemy group. Keep Auto on for attacks.",
+        Callback = function(v)
+            mode("trial", v)
+            pollTrial(os.clock())
+        end,
+    })
+    runtime.controls.trial = trialToggle
+    local state = run:CreateLabel({ Text = "Off" })
+    local details = run:CreateLabel({ Text = "No run" })
+    local join = start:CreateButton({
+        Name = "Show Join  ↗", Icon = "log-in", Visible = false,
+        Callback = function()
+            pollTrial(os.clock())
+            if not trial.invite then return end
+            if runtime.joinButton ~= trial.invite then flash(trial.invite) end
+            window:Toggle(false)
+        end,
+    })
+    local auto = start:CreateButton({
+        Name = "Show Auto  ↗", Icon = "crosshair", Visible = false, Callback = showAuto,
+    })
+    local leave = run:CreateButton({
+        Name = "Show Exit  ↗", Icon = "log-out", Visible = false,
+        Callback = function()
+            local button = trialExit()
+            if button then
+                flash(button)
+                window:Toggle(false)
+            end
+        end,
+    })
+    local picker, levelCount = nil, 0
+    local function selectLevels(values)
+        cfg.trialDifficulties = if #values == #trial.levels then nil else table.clone(values)
+        if trial.active and not levelSelected(trial.runLevel) then cancelMove() end
+        pollTrial(os.clock())
+    end
+    local function refresh()
+        -- Wait for distinct difficulties on real invitations or a current room.
+        if #trial.levels > 1 and not picker then
+            picker = start:CreateDropdown({
+                Name = "Difficulty", Multi = true, Options = table.clone(trial.levels),
+                CurrentOption = table.clone(trial.levels), NoneText = "Pick difficulty", MaxRows = 5,
+                Callback = selectLevels,
+            })
+            levelCount = #trial.levels
+        elseif picker and not picker.Open and #trial.levels ~= levelCount then
+            levelCount = #trial.levels
+            picker:Refresh(table.clone(trial.levels), true, true)
+            if not cfg.trialDifficulties then picker:Set(table.clone(trial.levels), true) end
+        end
+        join:SetVisible(trial.invite ~= nil)
+        auto:SetVisible(trialAuto() ~= nil)
+        leave:SetVisible(trialExit() ~= nil)
+        local stage, info = trialStatus()
+        state:SetVisible(stage ~= "Off")
+        if stage ~= "Off" then updateText(state, stage) end
+        updateText(details, info)
+    end
+    refresh()
+    return trialToggle, refresh
+end
+return addTrialOptions
+end
+function Library.AngelViews.panels(context)
+local Runtime = context.Runtime
+local runtime = context.runtime
+local cfg = context.cfg
+local window = context.window
+local Session = context.Session
+local pg = context.pg
+local path = context.path
+local mode = context.mode
+local note = context.note
+local updateText = context.updateText
+-- ExitOptions
+-- One shared Wave/Room or Time control group; settings mirrors keep distinct flags.
+function Runtime.addExitControls(group, options)
+    options = options or {}
+    assert(options.Kind == "Raid" or options.Kind == "Trial", "Exit controls require Raid or Trial")
+    local raid = options.Kind == "Raid"
+    local prefix, stage = raid and "raid" or "trial", raid and "Wave" or "Room"
+    local flagPrefix = raid and "Raid" or "Trial"
+    local enabledKey, modeKey = prefix .. "AutoLeave", prefix .. "LeaveMode"
+    local stageKey, secondsKey = prefix .. "Leave" .. stage, prefix .. "LeaveSeconds"
+    local registered = options.Registry ~= false
+    local suffix = options.FlagSuffix or (registered and "" or "Settings")
+    local refresh
+    local presets = Runtime.createUiPresets({
+        Config = cfg, Controls = runtime.controls,
+        Changed = function(key, value)
+            if refresh then refresh() end
+            if options.OnChanged then
+                options.OnChanged(key, value)
+            else
+                local controller = raid and runtime.raidController or runtime.trialExit
+                if controller and type(controller.poll) == "function" then controller.poll(os.clock()) end
+            end
+        end,
+    })
+    local function params(key, flag, values)
+        values.Flag = flag .. suffix
+        values.RegistryKey = registered and key or false
+        return values
+    end
+    if options.Toggle ~= false then
+        presets.toggle(group, enabledKey, params(enabledKey, raid and "raidAutoLeave" or "TrialAutoLeave", {
+            Name = "Auto Leave", Default = raid,
+        }))
+    end
+    local mode = presets.dropdown(group, modeKey, params(modeKey, flagPrefix .. "LeaveMode", {
+        Name = "Leave by", Options = { stage, "Time" }, Default = stage,
+    }))
+    local stageControl = presets.slider(group, stageKey, params(stageKey, flagPrefix .. "Leave" .. stage, {
+        Name = "Leave at " .. stage:lower(), Min = 1, Max = 100, Increment = 1, Default = raid and 100 or 50,
+    }))
+    local seconds = presets.slider(group, secondsKey, params(secondsKey, flagPrefix .. "LeaveSeconds", {
+        Name = "Time in wave", Min = 1, Max = 600, Increment = 1, Suffix = "s", Default = 60,
+    }))
+    local function visibility(control, visible)
+        if type(control.SetVisible) == "function" then control:SetVisible(visible)
+        elseif control._frame then control._frame.Visible = visible end
+    end
+    local function sync(control, value)
+        if type(control.Set) ~= "function" then return end
+        local current = control.Value
+        if type(control.Get) == "function" then
+            local ok, found = pcall(control.Get, control)
+            if ok then current = found end
+        end
+        if current ~= value then control:Set(value, true) end
+    end
+    refresh = function()
+        local timed, enabled = cfg[modeKey] == "Time", cfg[enabledKey] == true
+        sync(mode, cfg[modeKey])
+        sync(stageControl, cfg[stageKey])
+        sync(seconds, cfg[secondsKey])
+        visibility(stageControl, not timed)
+        visibility(seconds, timed)
+        if type(stageControl.SetDisabled) == "function" then stageControl:SetDisabled(not enabled) end
+        if type(seconds.SetDisabled) == "function" then seconds:SetDisabled(not enabled) end
+    end
+    refresh()
+    return refresh
+end
+-- RaidOptions
+-- Map metadata is already cached for Farm keys. A visible map panel can add
+-- difficulties even if its world page has not loaded yet.
+function Runtime.raidDifficultyOptions()
+    local selected = Runtime.selectedNativeRaid()
+    local panel = selected and path(pg, "UI", "Frames", "Raid", "Main", "Difficult")
+    for _, entry in ipairs(runtime.raidWorlds.entries) do
+        local page = runtime.raidKeyNativePages[entry.WorldKey]
+        local raid = page and page.Raids and page.Raids[entry.RaidId]
+        if entry.LevelRaidId ~= entry.RaidId then entry.LevelRaidId, entry.LevelButtons = entry.RaidId, nil end
+        if panel and selected.WorldKey == entry.WorldKey and selected.RaidId == entry.RaidId then
+            entry.LevelButtons = Runtime.raidLevels.snapshot(panel:GetChildren())
+        end
+        entry.Difficulties = Runtime.raidLevels.read(raid, entry.LevelButtons)
+    end
+    return Runtime.raidLevels.selected(runtime.raidWorlds.entries, cfg.raidWorlds)
+end
+
+function Runtime.addRaidOptions(raidTab)
+    local start = raidTab:AddLeftGroupbox({ Name = "Auto Raid", Icon = "swords" })
+    runtime.raidAutomationGroup, runtime.raidWorldGroup = start, start
+    local exit = raidTab:AddRightGroupbox({ Name = "Exit rule", Icon = "log-out" })
+    local presets = Runtime.createUiPresets({ Config = cfg, Controls = runtime.controls,
+        Changed = function() runtime.raidController.poll(os.clock()) end })
+    presets.toggle(start, "raid", { Name = "Auto Raid", Default = false,
+        Callback = function(value) mode("raid", value) end })
+    local refreshKeys = Runtime.addRaidKeyOptions(raidTab)
+    local refreshLevels = Runtime.raidLevels.bind(presets, start, cfg, Runtime.raidDifficultyOptions)
+    local status = start:CreateLabel({ Text = "", Visible = false })
+    local function selectedWorlds()
+        local picked = {}
+        for _, entry in ipairs(runtime.raidWorlds.entries) do
+            if cfg.raidWorlds[entry.WorldKey] ~= false then table.insert(picked, entry.WorldKey) end
+        end
+        return picked
+    end
+    local function mapCards()
+        local cards = {}
+        for _, entry in ipairs(runtime.raidWorlds.entries) do
+            table.insert(cards, { Id = entry.WorldKey, Name = entry.Name, Image = entry.Image,
+                Subtitle = entry.RaidName, Detail = entry.Locked and "World locked" or "Available",
+                Disabled = entry.Locked, SortWorld = tonumber(entry.WorldKey), Category = "Raids" })
+        end
+        return cards
+    end
+    local picker = start:CreateEnemySelector({
+        Name = "Choose maps", EmptyLabel = "Select raid maps", MapCards = true,
+        Default = selectedWorlds(), Enemies = mapCards(), Provider = mapCards,
+        RefreshInterval = 1, Flag = "RaidMapSelection",
+        Callback = function(picks)
+            local enabled = {}
+            for _, key in ipairs(picks) do enabled[key] = true end
+            for _, entry in ipairs(runtime.raidWorlds.entries) do
+                runtime.raidWorlds.setEnabled(entry.WorldKey, enabled[entry.WorldKey] == true)
+            end
+            refreshLevels()
+            local lastPick = picks[#picks]
+            for _, entry in ipairs(runtime.raidWorlds.entries) do
+                if lastPick ~= nil and tostring(entry.WorldKey) == tostring(lastPick) then
+                    cfg.raidKeyWorld, cfg.raidKeyMap = entry.WorldKey, entry.Name
+                    local map = runtime.controls.raidKeyMap
+                    if map then map:Set(entry.Name) end
+                    break
+                end
+            end
+        end,
+    })
+    runtime.raidWorldPicker = picker
+    local registered = {}
+    local function registerWorlds()
+        for _, entry in ipairs(runtime.raidWorlds.entries) do
+            local key = entry.WorldKey
+            if not registered[key] then
+                runtime.controls["RaidWorld_" .. key] = { Set = function(_, enabled)
+                    runtime.raidWorlds.setEnabled(key, enabled == true)
+                    picker:Set(selectedWorlds(), true)
+                    refreshLevels()
+                end }
+                registered[key] = true
+            end
+        end
+    end
+    registerWorlds()
+    start:CreateButton({ Name = "Open selected raid", Icon = "external-link", Callback = function()
+        for _, key in ipairs(picker:Get()) do
+            if runtime.raidWorlds.open(key) then return end
+        end
+        note("Select an available raid map first.")
+    end })
+    local refreshExit = Runtime.addExitControls(exit, { Kind = "Raid" })
+    local leave = exit:CreateLabel({ Text = "Disabled" })
+    return function()
+        local raid, enabled = runtime.raidController, 0
+        registerWorlds()
+        refreshKeys()
+        refreshLevels()
+        for _, entry in ipairs(runtime.raidWorlds.entries) do
+            if not entry.Locked and cfg.raidWorlds[entry.WorldKey] ~= false then enabled += 1 end
+        end
+        refreshExit()
+        local message = enabled == 0 and "Choose a map below" or runtime.raidEntry and runtime.raidEntry.state
+        local showStatus = cfg.raid and message ~= nil and message ~= "Off"
+        status:SetVisible(showStatus)
+        if showStatus then updateText(status, message) end
+        local target = cfg.raidLeaveMode == "Time" and ("Time in wave · %ss / %ss"):format(
+            tostring(math.floor(raid.waveElapsed or 0)), tostring(cfg.raidLeaveSeconds))
+            or "Leave at wave " .. tostring(cfg.raidLeaveWave)
+        updateText(leave, cfg.raidAutoLeave and (target .. (raid.leaveState == "Requested" and " · Leaving" or "")) or "Disabled")
+    end
+end
+-- RaidKeyOptions
+function Runtime.addRaidKeyOptions(raidTab)
+    local group = raidTab:AddLeftGroupbox({ Name = "Farm keys", Icon = "key-round" })
+    runtime.raidKeyAdvancedGroup = group
+    local target
+    local catalog = Runtime.readRaidKeyCatalog()
+    local function names()
+        local result = {}
+        for _, entry in ipairs(catalog) do table.insert(result, entry.Name) end
+        return #result > 0 and result or { "Waiting for worlds" }
+    end
+    local function current()
+        for _, entry in ipairs(catalog) do if entry.Name == cfg.raidKeyMap then return entry end end
+        return nil
+    end
+    local function targets()
+        local result, entry = { "Auto" }, current()
+        for _, drop in ipairs(entry and entry.Drops or {}) do table.insert(result, drop.Name) end
+        return result
+    end
+    local function mapChanged()
+        local entry = current()
+        cfg.raidKeyWorld = entry and entry.WorldKey or nil
+        if target then
+            local options = targets()
+            target:Refresh(options, true, true)
+            if not table.find(options, cfg.raidKeyTarget) then target:Set("Auto") end
+        end
+    end
+    local presets = Runtime.createUiPresets({ Config = cfg, Controls = runtime.controls,
+        Changed = function() Runtime.updateKeyFarm(os.clock()) end })
+    presets.toggle(group, "raidKeyFarm", { Name = "Auto Farm Raid Keys", Default = false, Flag = "RaidKeyFarm" })
+    local mapNames = names()
+    local map = presets.dropdown(group, "raidKeyMap", {
+        Name = "Raid map", Options = mapNames, Default = mapNames[1], Flag = "RaidKeyMap", Callback = mapChanged,
+    })
+    mapChanged()
+    target = presets.dropdown(group, "raidKeyTarget", {
+        Name = "Enemy", Options = targets(), Default = "Auto", Flag = "RaidKeyTarget",
+    })
+    presets.slider(group, "raidKeyGoal", {
+        Name = "Stop at keys", Min = 1, Max = 50, Increment = 1, Default = 1, Flag = "RaidKeyGoal",
+    })
+    local mapVersion = table.concat(mapNames, "|")
+    local targetVersion = table.concat(targets(), "|")
+    return function()
+        catalog = Runtime.readRaidKeyCatalog()
+        local mapOptions = names()
+        local version = table.concat(mapOptions, "|")
+        if version ~= mapVersion then
+            mapVersion = version
+            map:Refresh(mapOptions, true, true)
+            if table.find(mapOptions, cfg.raidKeyMap) then mapChanged() else map:Set(mapOptions[1]) end
+        end
+        local targetOptions = targets()
+        version = table.concat(targetOptions, "|")
+        if version ~= targetVersion then
+            targetVersion = version
+            target:Refresh(targetOptions, true, true)
+            if not table.find(targetOptions, cfg.raidKeyTarget) then target:Set("Auto") end
+        end
+    end
+end
+-- TrialExitOptions
+function Runtime.addTrialExitOptions(tab)
+    local group = tab:AddLeftGroupbox({ Name = "Exit rule", Icon = "log-out" })
+    local refreshControls = Runtime.addExitControls(group, { Kind = "Trial" })
+    local state = group:CreateLabel({ Text = "Disabled" })
+    return function()
+        refreshControls()
+        local text = cfg.trialLeaveMode == "Time" and ("Time in wave · %ss / %ss"):format(
+            tostring(math.floor(runtime.trialExit.elapsed or 0)), tostring(cfg.trialLeaveSeconds)) or "Leave at room " .. tostring(cfg.trialLeaveRoom)
+        updateText(state, cfg.trialAutoLeave and text or "Disabled")
+    end
+end
+-- GameOptions
+function Runtime.addGameOptions(misc)
+    local exit = misc:AddLeftGroupbox({ Name = "Raid Exit", Icon = "log-out" })
+    local trialExit = misc:AddLeftGroupbox({ Name = "Trial Exit", Icon = "log-out" })
+    local gameplay = misc:AddRightGroupbox({ Name = "Gameplay", Icon = "gamepad-2" })
+    local presets = Runtime.createUiPresets({
+        Config = cfg, Controls = runtime.controls,
+        Changed = function(key)
+            if key == "autoReconnect" then
+                if runtime.reconnect then
+                    runtime.reconnect.poll(os.clock(), nil)
+                    Session.persist()
+                    runtime.refreshReconnect()
+                end
+                return
+            end
+            if runtime.raidController then runtime.raidController.poll(os.clock()) end
+            if runtime.trialExit then runtime.trialExit.poll(os.clock()) end
+            if key == "antiAfk" and runtime.antiAfk and runtime.antiAfk.poll then runtime.antiAfk.poll(os.clock()) end
+        end,
+    })
+    local refreshRaidExit = Runtime.addExitControls(exit, { Kind = "Raid", Toggle = false, Registry = false })
+    local refreshTrialExit = Runtime.addExitControls(trialExit, { Kind = "Trial", Toggle = false, Registry = false })
+    presets.toggle(gameplay, "antiAfk", { Name = "Anti AFK", Default = true, Flag = "AntiAfk" })
+    presets.toggle(gameplay, "autoReconnect", { Name = "Auto Reconnect", Default = true, Flag = "AutoReconnect" })
+    presets.toggle(gameplay, "trialReturnEnabled", {
+        Name = "Return after Trial", Default = true, Flag = "TrialReturnEnabled",
+    })
+    local afk = gameplay:CreateLabel({ Text = "Anti AFK · Waiting" })
+    local connection = gameplay:CreateLabel({ Text = "Reconnect · Checking" })
+    local returned = gameplay:CreateLabel({ Text = "Trial return · Waiting" })
+    local last
+    runtime.refreshReconnect = function()
+        local c = runtime.reconnect
+        if not c then return end
+        local status = c.state
+        if status == "Ready" and not c.canResume then status = "Rejoin only" end
+        if c.attempts > 0 then
+            status ..= " #" .. c.attempts
+            if not c.queued then status ..= " · Rejoin only" end
+        end
+        if last ~= status then
+            updateText(connection, "Reconnect · " .. status)
+            last = status
+        end
+    end
+    local function refresh()
+        refreshRaidExit()
+        refreshTrialExit()
+        updateText(afk, "Anti AFK · " .. (runtime.antiAfk and runtime.antiAfk.state or "Waiting"))
+        updateText(returned, "Trial return · " .. (runtime.trialReturn and runtime.trialReturn.state or "Waiting"))
+    end
+    refresh()
+    return refresh
+end
+-- PriorityOptions
+-- Activity order is separate from feature toggles and Farm enemy selection order.
+function Runtime.addPriorityOptions(tab)
+    local gate = assert(runtime.modeGate, "Priority options require ModeGate")
+    assert(type(gate.getOrder) == "function" and type(gate.setOrder) == "function", "Invalid ModeGate order API")
+    local modes = { "World Boss Raid", "Trial", "Auto Raid", "Auto Farm", "Quests", "Star" }
+    local canonical = {
+        ["World Boss Raid"] = "boss", Trial = "trial", ["Auto Raid"] = "raid",
+        ["Auto Farm"] = "farm", Quests = "quest", Star = "star",
+    }
+    local ownerNames = {
+        trial = "Trial", raid = "Auto Raid", raidKey = "Auto Raid · Keys", boss = "World Boss Raid",
+        quest = "Quests", farm = "Auto Farm", star = "Star", raidEntry = "Auto Raid · Entering",
+        ["return"] = "Returning", loading = "Loading", settling = "Settling",
+    }
+    local orderBox = tab:AddLeftGroupbox({ Name = "Activity order", Icon = "list-ordered" })
+    local statusBox = tab:AddRightGroupbox({ Name = "Current activity", Icon = "activity" })
+    orderBox:CreateLabel({ Text = "Drag to reorder. The first available activity runs." })
+    local ownerLabel = statusBox:CreateLabel({ Text = "Owner · Waiting" })
+    local stateLabel = statusBox:CreateLabel({ Text = "Waiting for an enabled activity" })
+    local waitingLabel = statusBox:CreateLabel({ Text = "Waiting · None" })
+
+    local orderControl
+    local appliedSignature
+    local refresh
+    runtime.controls = runtime.controls or {}
+    -- ModeGate owns normalization, duplicate removal, missing modes, and cfg.modePriority.
+    gate.setOrder(gate.getOrder())
+    local function signature(order) return table.concat(order,"\0") end
+    local function syncOrder()
+        local order = gate.getOrder()
+        local current = signature(order)
+        -- Get() changes while a row is held. Only external CONFIG changes may
+        -- call Set(), because native Set() ends the current drag.
+        if orderControl and current ~= appliedSignature then
+            appliedSignature = current
+            orderControl:Set(order,true)
+        end
+    end
+    local initialOrder = gate.getOrder()
+    appliedSignature = signature(initialOrder)
+    assert(type(orderBox.CreateOrderList)=="function","FlowUI OrderList is unavailable")
+    orderControl = orderBox:CreateOrderList({
+        Name = "Priority order", Items = initialOrder, Numbered = true, Arrows = false, MaxRows = 6,
+        Flag = "ModePriorityOrder", RowHeight = 44, RowGap = 7,
+        Tooltip = "A higher priority interrupts the current activity. Enabled activities resume in this order.",
+        Callback = function(order)
+            gate.setOrder(order)
+            if Session and type(Session.persist)=="function" then Session.persist() end
+            appliedSignature = signature(gate.getOrder())
+            if refresh then refresh() end
+        end,
+    })
+    runtime.controls.ModePriorityOrder = orderControl
+    orderBox:CreateButton({
+        Name = "Reset order", Icon = "rotate-ccw",
+        Callback = function()
+            gate.setOrder(table.clone(modes))
+            if Session and type(Session.persist)=="function" then Session.persist() end
+            syncOrder()
+            if refresh then refresh() end
+        end,
+    })
+    local ok, render = pcall(Library.StyleAngelPriority, orderBox.List, statusBox.List, orderControl._frame, {
+        Note = "Higher priorities interrupt active runs. Enabled modes resume automatically.",
+    })
+    if not ok then warn("[Angel Hub] Priority", render); render = nil end
+    local function featureEnabled(name)
+        if name == "Trial" then return cfg.trial == true end
+        if name == "Auto Raid" then return cfg.raid == true or cfg.raidKeyFarm == true end
+        if name == "World Boss Raid" then return cfg.boss == true end
+        if name == "Quests" then return cfg.quests == true or cfg.all == true end
+        if name == "Auto Farm" then return cfg.farm == true end
+        return name == "Star" and (cfg.autoStar == true or cfg.star == true)
+    end
+    refresh = function()
+        syncOrder()
+        local owner = gate.owner or gate.active
+        local waiting = {}
+        for _, name in ipairs(gate.getOrder()) do
+            if canonical[name] ~= owner and not (name == "Auto Raid" and (owner == "raidEntry" or owner == "raidKey"))
+                and featureEnabled(name) then table.insert(waiting, name) end
+        end
+        updateText(ownerLabel, "Owner · " .. (ownerNames[owner] or tostring(owner or "Waiting")))
+        local state = type(gate.state) == "string" and gate.state ~= "Off" and gate.state or "Waiting for an enabled activity"
+        updateText(stateLabel, state)
+        updateText(waitingLabel, #waiting > 0 and ("Waiting · " .. table.concat(waiting, " → ")) or "Waiting · No other enabled activities")
+        if render then render(ownerNames[owner] or tostring(owner or "Waiting"), state, waiting) end
+    end
+    runtime.priorityUI = {
+        Controls = {orderControl}, OrderList = orderControl, Frame = orderControl._frame,
+        Refresh = refresh, GetOrder = gate.getOrder,
+        SetOrder = function(order) gate.setOrder(order); syncOrder() end,
+        Snapshot = function()
+            local order, rows = gate.getOrder(), {}
+            if orderControl._frame then
+                for _, object in ipairs(orderControl._frame:GetDescendants()) do
+                    if object:IsA("TextLabel") and table.find(modes,object.Text) then
+                        local row = object.Parent
+                        local position, size = row.AbsolutePosition,row.AbsoluteSize
+                        table.insert(rows,{Mode=object.Text,Rank=table.find(order,object.Text),X=position.X,Y=position.Y,
+                            Width=size.X,Height=size.Y,GripX=position.X+math.min(13,size.X*.1),GripY=position.Y+size.Y*.5})
+                    end
+                end
+                table.sort(rows,function(a,b) return (a.Rank or 99)<(b.Rank or 99) end)
+            end
+            return {Order=order,Rows=rows}
+        end,
+    }
+    refresh()
+    return refresh
+end
+-- WorldBossOptions
+function Runtime.addWorldBossOptions(group)
+    local function entries() return Runtime.readWorldBossCatalog() end
+    local initial = cfg.bossTargets
+    if initial == nil then initial = {}; for _, entry in ipairs(entries()) do table.insert(initial, entry.Id) end end
+    local picker = group:CreateEnemySelector({
+        Name = "Choose world bosses", EmptyLabel = "Select world bosses", Default = initial,
+        Enemies = entries(), Provider = entries, RefreshInterval = 1, ShowPriority = true, Flag = "WorldBossTargets",
+        Callback = function(values)
+            cfg.bossTargets = table.clone(values)
+            Runtime.updateWorldBoss(os.clock())
+        end,
+    })
+    runtime.worldBossPicker, runtime.controls.bossTargets = picker, picker
+    return function()
+        if not picker.Open then picker:Refresh(entries()) end
+    end
+end
+end
+-- END ANGEL PRESENTATION FACTORIES
 return Library
 end)()
