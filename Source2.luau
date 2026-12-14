@@ -17776,6 +17776,8 @@ function Library.CreatePriorityPanel(page, options)
 end
 -- BEGIN ANGEL PRESENTATION FACTORIES
 Library.AngelPresentationVersion = 2
+Library.PotionRefillVersion = 1
+Library.TeamManualVersion = 1
 Library.AngelModules = {}
 -- FarmView
 Library.AngelModules.createFarmView = (function()
@@ -18010,17 +18012,15 @@ return function(deps, modes, titles, group, preset, badge, paint)
         return api and api.toggle(row, paused) == true
     end})
     local stock = runtime.createPotionStock({Config=cfg, Owned=control.owned, Use=function(row, amount)
-        return not releasing and not released and deps.Alive() and api.use(row,amount)
+        return amount == 1 and not releasing and not released and cfg.autoPotion and cfg.autoUsePotion and lastMode ~= nil
+            and deps.Alive() and api and api.RefillVersion == 1 and api.use(row,amount,lastMode)
     end})
     local stockBox = group(page, "right", "Inventory", "package")
     local spend = preset.toggle(stockBox,"autoUsePotion",{
         Name="Auto Use Potion", Default=false, Flag="AutoUsePotion",
-        Tooltip="Use the entire stack of each potion that reaches the minimum, independently of mode profiles.",
+        Tooltip="Use one selected potion for the current mode only when its saved effect has no time left.",
     })
-    preset.slider(stockBox,"potionUseThreshold",{
-        Name="Minimum stack", Min=1, Max=100, Increment=1, Default=100, Flag="PotionUseThreshold",
-    })
-    stockBox:CreateLabel({Text="Uses each full stack at the minimum, even outside a mode."})
+    stockBox:CreateLabel({Text="Replenishes one selected potion when its timer expires, only inside its mode."})
     local stockState = badge(stockBox,"Auto Use")
     local stockCount = badge(stockBox,"In stock")
     local activity = badge(live, "Activity", "Dot")
@@ -18040,7 +18040,7 @@ return function(deps, modes, titles, group, preset, badge, paint)
         Name="Manage Potions", Default=true, Flag="AutoPotion",
         Tooltip="Run the effects selected for the active mode and pause them after leaving.",
     })
-    setup:CreateLabel({Text="Resumes existing timed effects inside each mode and pauses them outside. Auto Use activates inventory at the minimum."})
+    setup:CreateLabel({Text="Resumes selected effects inside each mode and pauses them outside. Auto Use replenishes expired effects for the current mode."})
     local profile = group(page,"left","Mode potions","flask-conical")
     for _,row in ipairs(modes) do
         local id, title = row[1], row[2]
@@ -18104,11 +18104,11 @@ return function(deps, modes, titles, group, preset, badge, paint)
         rows, inventory = ok and result or nil, stacks
         if not ok then errorText = tostring(result); return false end
         local worked, err = pcall(function()
-            stock.poll(now, inventory, false)
+            stock.poll(now, inventory, false, mode)
             control.poll(now, mode, rows)
             if not releasing and not released and not control.pending and now >= control.nextAt
-                and cfg.autoUsePotion and not (runtime.reconnect and runtime.reconnect.reason) then
-                if stock.poll(now, inventory, true) then control.nextAt = now + 1 end
+                and cfg.autoPotion and cfg.autoUsePotion and mode and not (runtime.reconnect and runtime.reconnect.reason) then
+                if stock.poll(now, inventory, true, mode) then control.nextAt = now + 1 end
             end
         end)
         if not worked then errorText = tostring(err) end
@@ -18119,12 +18119,14 @@ return function(deps, modes, titles, group, preset, badge, paint)
         paint(activity,lastMode and titles[lastMode] or "Idle",lastMode and "Accent" or "Muted")
         local caption = control.state
         if caption == "Waiting for effects" then
-            local pick = lastMode and cfg["potions_" .. lastMode] or {}
-            for _,row in ipairs(inventory or {}) do
-                if table.find(pick,row.label) and row.seconds <= 0 then
-                    caption = cfg.autoUsePotion and ("%s · %s/%s in stock"):format(row.label,row.stock,cfg.potionUseThreshold)
-                        or ("%s · inactive · %s in stock"):format(row.label,row.stock)
-                    break
+            if cfg.autoUsePotion then caption = stock.state or caption
+            else
+                local pick = lastMode and cfg["potions_" .. lastMode] or {}
+                for _,row in ipairs(inventory or {}) do
+                    if table.find(pick,row.label) and row.seconds <= 0 then
+                        caption = ("No saved effect · %s in stock"):format(row.stock)
+                        break
+                    end
                 end
             end
         end
@@ -18134,7 +18136,7 @@ return function(deps, modes, titles, group, preset, badge, paint)
         for _,row in ipairs(inventory or {}) do
             if row.stock > 0 then total += row.stock; kinds += 1 end
         end
-        paint(stockState,stock.state or "Standby",cfg.autoUsePotion and "Accent" or "Muted")
+        paint(stockState,stock.state or "Standby",cfg.autoPotion and cfg.autoUsePotion and "Accent" or "Muted")
         paint(stockCount,tostring(total).." · "..kinds.." types","Muted")
         local present = {}
         for _, row in ipairs(rows or {}) do
@@ -18204,7 +18206,7 @@ return function(deps, modes, titles, group, preset, badge, paint)
             table.insert(effects,{Id=row.id,Name=row.label,Seconds=row.seconds,Paused=row.paused,Managed=control.owned[row.id]~=nil})
         end
         return {Enabled=cfg.autoPotion==true,Mode=lastMode,State=control.state,Error=errorText,
-            Use=cfg.autoUsePotion,Threshold=cfg.potionUseThreshold,Stock=stock.state,
+            Use=cfg.autoUsePotion,Stock=stock.state,
             Pending=control.pending and table.clone(control.pending),Effects=effects,Managed=table.clone(control.owned)}
     end
     return {poll=poll,stop=stop,inspect=inspect,release=release}
@@ -18454,7 +18456,7 @@ return function(deps)
         cfg.autoStar, cfg.teamEnabled = false, false
         autoSwitch:Set(false, true)
         enabled:Set(false, true)
-        restoreRequested = team.hasSnapshot
+        restoreRequested = false
     end
     return { poll = poll, stop = stop, team = team, star = star, ui = ui }
 end
